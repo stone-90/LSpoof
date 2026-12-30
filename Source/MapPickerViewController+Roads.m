@@ -255,8 +255,7 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
 // A route's line shows where someone starts and where they go, so it is only sent with a yes.
 - (void)askForRoadLookup:(dispatch_block_t)allowed {
     if (PersistenceManager.shared.roadLookupAllowed) { allowed(); return; }
-    NSString *message = [NSString stringWithFormat:LSLoc(@"The limits, lights, signs and tunnels come from OpenStreetMap. To find them, the line of your driving route, with its start and end, is sent to two public map servers: %@. ")
-                         "They also see your IP address, like any website. Nothing else is sent. The line only goes out while one of these is on; a place marked as a garage or drive-thru also asks for its building.", LSRoads.serverNames];
+    NSString *message = [NSString stringWithFormat:LSLoc(@"The limits, lights, signs and tunnels come from OpenStreetMap. To find them, the line of your driving route, with its start and end, is sent to two public map servers: %@. They also see your IP address, like any website. Nothing else is sent. The line only goes out while one of these is on; a place marked as a garage or drive-thru also asks for its building."), LSRoads.serverNames];
     [self confirmAction:LSLoc(@"Look up roads online?") message:message button:LSLoc(@"Look up roads") action:^{
         PersistenceManager.shared.roadLookupAllowed = YES;
         allowed();

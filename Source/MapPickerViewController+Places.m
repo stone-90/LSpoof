@@ -167,8 +167,7 @@ static NSString *LSTurnName(BOOL clockwise) { return clockwise ? @"Clockwise" : 
     }
     if (LSRoads.mayLookUpBuildings) { [self lookUpVisitOfPlace:place]; return; }
     __weak typeof(self) weakSelf = self;
-    NSString *message = [NSString stringWithFormat:LSLoc(@"The outline of the building, and a drive-thru’s lane, come from OpenStreetMap. To find them, the coordinates of this place are sent to a public map server: %@. ")
-                         "It also sees your IP address, like any website. Nothing else is sent. Other places you mark as a garage or drive-thru are looked up the same way.", LSRoads.buildingServerName];
+    NSString *message = [NSString stringWithFormat:LSLoc(@"The outline of the building, and a drive-thru’s lane, come from OpenStreetMap. To find them, the coordinates of this place are sent to a public map server: %@. It also sees your IP address, like any website. Nothing else is sent. Other places you mark as a garage or drive-thru are looked up the same way."), LSRoads.buildingServerName];
     [self confirmAction:LSLoc(@"Look up the building online?") message:message button:LSLoc(@"Look up") action:^{
         PersistenceManager.shared.buildingLookupAllowed = YES;
         [weakSelf lookUpVisitOfPlace:place];
