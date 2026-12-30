@@ -1,4 +1,5 @@
 #import "LSRoads.h"
+#import "LSLocalized.h"
 #import "LSRoadData.h"
 #import "PersistenceManager.h"
 #import "SessionController.h"
@@ -27,18 +28,18 @@ static const NSTimeInterval kLSTrafficLifetime = 15 * 60, kLSTrafficRetry = 5 * 
 
 NSString *LSHaltName(int kind) {
     switch (kind) {
-        case LSMotionHaltStopSign: return @"Stop sign";
-        case LSMotionHaltGate: return @"Gate";
-        case LSMotionHaltSpeaker: return @"At the speaker";
-        case LSMotionHaltWindow: return @"At the window";
-        default: return @"Red light";
+        case LSMotionHaltStopSign: return LSLoc(@"Stop sign");
+        case LSMotionHaltGate: return LSLoc(@"Gate");
+        case LSMotionHaltSpeaker: return LSLoc(@"At the speaker");
+        case LSMotionHaltWindow: return LSLoc(@"At the window");
+        default: return LSLoc(@"Red light");
     }
 }
 
 NSString *LSVisitState(LSRouteSimulator *engine) {
     switch (engine.visitKind) {
-        case LSVisitGarage: return [NSString stringWithFormat:@"In the garage, floor %d", engine.garageFloor];
-        case LSVisitDriveThru: return @"In the drive-thru";
+        case LSVisitGarage: return [NSString stringWithFormat:LSLoc(@"In the garage, floor %d"), engine.garageFloor];
+        case LSVisitDriveThru: return LSLoc(@"In the drive-thru");
         default: return nil;
     }
 }
@@ -48,8 +49,8 @@ NSString *LSVisitWait(LSRouteSimulator *engine) {
     NSUInteger index = engine.plannedStopsReached;   // The first place is From.
     if (!engine.isWaitingAtStop || !index || index >= places.count) return nil;
     LSPlaceVisit *visit = places[index].visit;
-    if (visit.kind == LSVisitGate) return @"Waiting at the gate";
-    return visit.kind == LSVisitGarage ? [NSString stringWithFormat:@"Parked on floor %d", visit.floors] : nil;
+    if (visit.kind == LSVisitGate) return LSLoc(@"Waiting at the gate");
+    return visit.kind == LSVisitGarage ? [NSString stringWithFormat:LSLoc(@"Parked on floor %d"), visit.floors] : nil;
 }
 
 NSString *LSVisitSymbol(int kind) {
@@ -63,19 +64,19 @@ NSString *LSVisitSymbol(int kind) {
 
 NSString *LSPlaybackState(LSRouteSimulator *engine, NSString *__autoreleasing *symbol, BOOL *heldUp, double *remaining) {
     BOOL paused = engine.isPaused, waiting = !paused && engine.isWaitingAtStop, halted = !paused && engine.isHeldUp, lost = !paused && engine.signalLost;
-    NSString *title = @"Moving", *image = @"location.north.line.fill";
+    NSString *title = LSLoc(@"Moving"), *image = @"location.north.line.fill";
     if (paused) {
-        title = @"Paused";
+        title = LSLoc(@"Paused");
         image = @"pause.circle.fill";
     } else if (halted) {
         title = LSHaltName(engine.heldUpBy);
         BOOL off = LSVisitState(engine) != nil; // At the speaker or the window.
         image = engine.heldUpBy == LSMotionHaltGate ? @"hand.raised.fill" : (off ? LSVisitSymbol(engine.visitKind) : @"exclamationmark.octagon.fill");
     } else if (lost) {
-        title = @"In a tunnel";
+        title = LSLoc(@"In a tunnel");
         image = @"antenna.radiowaves.left.and.right.slash";
     } else if (waiting) {
-        title = LSVisitWait(engine) ?: [NSString stringWithFormat:@"Waiting at stop %lu", (unsigned long)MAX((NSUInteger)1, engine.plannedStopsReached)];
+        title = LSVisitWait(engine) ?: [NSString stringWithFormat:LSLoc(@"Waiting at stop %lu"), (unsigned long)MAX((NSUInteger)1, engine.plannedStopsReached)];
         image = @"hourglass";
     } else if (LSVisitState(engine)) {
         title = LSVisitState(engine);
@@ -90,16 +91,19 @@ NSString *LSPlaybackState(LSRouteSimulator *engine, NSString *__autoreleasing *s
 NSString *LSOverLimit(double factor, BOOL spoken) {
     long percent = lround((factor - 1) * 100);
     if (!percent) return nil;
-    if (spoken) return [NSString stringWithFormat:@"%ld percent %@", labs(percent), percent > 0 ? @"over" : @"under"];
+    if (spoken) {
+        if (LSIsChineseLocale()) return [NSString stringWithFormat:percent > 0 ? @"高于限速百分之%ld" : @"低于限速百分之%ld", labs(percent)];
+        return [NSString stringWithFormat:@"%ld percent %@", labs(percent), percent > 0 ? @"over" : @"under"];
+    }
     return [NSString stringWithFormat:@"%@%ld %%", percent > 0 ? @"+" : @"−", labs(percent)];
 }
 
 NSString *LSRoadSpeedText(LSRouteSimulator *engine, BOOL spoken) {
     double limit = engine.roadLimitKmh;
     NSString *over = LSOverLimit(engine.options.limitFactor, spoken);
-    if (!engine.currentLegFollowsLimits) return over ? [NSString stringWithFormat:spoken ? @"With the traffic, %@" : @"With the traffic · %@", over] : @"With the traffic";
+    if (!engine.currentLegFollowsLimits) return over ? [NSString stringWithFormat:spoken ? LSLoc(@"With the traffic, %@") : LSLoc(@"With the traffic · %@"), over] : LSLoc(@"With the traffic");
     NSString *speed = !isfinite(limit) ? nil : (spoken ? LSSpokenSpeed(limit) : LSSpeedText(limit));
-    NSString *text = !speed ? @"No limit known here" : [NSString stringWithFormat:engine.roadLimitIsPosted ? @"Limit %@" : @"Usual speed %@", speed];
+    NSString *text = !speed ? LSLoc(@"No limit known here") : [NSString stringWithFormat:engine.roadLimitIsPosted ? LSLoc(@"Limit %@") : LSLoc(@"Usual speed %@"), speed];
     return over ? [NSString stringWithFormat:spoken ? @"%@, %@" : @"%@ · %@", text, over] : text;
 }
 
@@ -152,7 +156,7 @@ typedef void (^LSRoadsAnswer)(id _Nullable json, NSInteger status);
 
 + (NSString *)buildingServerName { return kLSNodeServer; }
 + (BOOL)mayLookUpBuildings { return PersistenceManager.shared.roadLookupAllowed || PersistenceManager.shared.buildingLookupAllowed; }
-+ (NSString *)serverNames { return [NSString stringWithFormat:@"%@ and %@", kLSMatchServer, kLSNodeServer]; }
++ (NSString *)serverNames { return [NSString stringWithFormat:LSLoc(@"%@ and %@"), kLSMatchServer, kLSNodeServer]; }
 
 - (instancetype)init {
     self = [super init];
@@ -259,7 +263,7 @@ typedef void (^LSRoadsAnswer)(id _Nullable json, NSInteger status);
     self.lookupRoute = route;
     if (driving > kLSLongestLookup) {
         [self noteTryOfRoute:route found:NO final:YES];
-        [self endLookup:revision problem:@"The drive is too long to look up its roads."];
+        [self endLookup:revision problem:LSLoc(@"The drive is too long to look up its roads.")];
         return;
     }
     NSMutableArray<LSRoadsLeg *> *legs = [NSMutableArray array];
@@ -366,11 +370,11 @@ typedef void (^LSRoadsAnswer)(id _Nullable json, NSInteger status);
     [self noteTryOfRoute:self.lookupRoute found:road.isComplete final:!road && !incomplete];
     if (!road && !incomplete) {
         // Answered, but OpenStreetMap has no streets here.
-        [self endLookup:revision problem:@"OpenStreetMap has no roads along this route."];
+        [self endLookup:revision problem:LSLoc(@"OpenStreetMap has no roads along this route.")];
         return;
     }
     // What a found one still lacks, it says itself.
-    NSString *problem = road ? nil : @"The map servers didn’t answer. Check your connection and try again.";
+    NSString *problem = road ? nil : LSLoc(@"The map servers didn’t answer. Check your connection and try again.");
     LSRoute *route = self.lookupRoute;
     self.lookupRoute = nil;
     self.task = nil;
@@ -520,7 +524,7 @@ typedef void (^LSRoadsAnswer)(id _Nullable json, NSInteger status);
             // With the last driven leg behind there was nothing to ask, which is no problem.
             if (!self.trafficAsked) { [self postUserInfo:nil]; return; }
             self.trafficProblemRoute = route;
-            self.trafficProblem = @"Apple Maps gave no time with traffic for this route.";
+            self.trafficProblem = LSLoc(@"Apple Maps gave no time with traffic for this route.");
             [self postUserInfo:nil];
             return;
         }

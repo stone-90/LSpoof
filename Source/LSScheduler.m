@@ -1,4 +1,5 @@
 #import "LSScheduler.h"
+#import "LSLocalized.h"
 #import "SessionController.h"
 #import "PersistenceManager.h"
 #import "LSRoute.h"
@@ -31,7 +32,7 @@ static NSString *LSTimeText(NSDate *date) {
     formatter.dateStyle = today || tomorrow ? NSDateFormatterNoStyle : NSDateFormatterMediumStyle;
     formatter.timeStyle = NSDateFormatterShortStyle;
     NSString *time = [formatter stringFromDate:date];
-    return tomorrow ? [NSString stringWithFormat:@"tomorrow %@", time] : time;
+    return tomorrow ? [NSString stringWithFormat:LSLoc(@"tomorrow %@"), time] : time;
 }
 
 @interface LSSchedule ()
@@ -45,19 +46,19 @@ static NSString *LSTimeText(NSDate *date) {
 
 @implementation LSSchedule
 - (NSString *)summary {
-    NSString *what = self.isRoute ? [NSString stringWithFormat:@"Route “%@”", self.name] : [NSString stringWithFormat:@"“%@”", self.name];
+    NSString *what = self.isRoute ? [NSString stringWithFormat:LSLoc(@"Route “%@”"), self.name] : [NSString stringWithFormat:@"“%@”", self.name];
     NSMutableString *text = [NSMutableString stringWithString:what];
     if (self.repeatsDaily && !self.isActive) {
         NSString *(^clock)(NSDate *) = ^(NSDate *date) { return [NSDateFormatter localizedStringFromDate:date dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]; };
-        [text appendFormat:@" starts every day at %@", clock(self.startDate)];
-        if (self.endDate) [text appendFormat:@", turns off at %@", clock(self.endDate)];
-        if ([NSCalendar.currentCalendar isDateInTomorrow:self.startDate]) [text appendString:@", next tomorrow"];
+        [text appendFormat:LSLoc(@" starts every day at %@"), clock(self.startDate)];
+        if (self.endDate) [text appendFormat:LSLoc(@", turns off at %@"), clock(self.endDate)];
+        if ([NSCalendar.currentCalendar isDateInTomorrow:self.startDate]) [text appendString:LSLoc(@", next tomorrow")];
         return text;
     }
-    if (self.isActive) [text appendString:@" is on"];
-    else [text appendFormat:@" starts %@", LSTimeText(self.startDate)];
-    if (self.endDate) [text appendFormat:@", turns off %@", LSTimeText(self.endDate)];
-    if (self.repeatsDaily) [text appendString:@", every day"];
+    if (self.isActive) [text appendString:LSLoc(@" is on")];
+    else [text appendFormat:LSLoc(@" starts %@"), LSTimeText(self.startDate)];
+    if (self.endDate) [text appendFormat:LSLoc(@", turns off %@"), LSTimeText(self.endDate)];
+    if (self.repeatsDaily) [text appendString:LSLoc(@", every day")];
     return text;
 }
 @end
@@ -163,7 +164,7 @@ static NSString *LSTimeText(NSDate *date) {
     if (!stored) return nil;
     LSSchedule *schedule = [[LSSchedule alloc] init];
     schedule.isRoute = [stored[@"kind"] isEqualToString:@"route"];
-    schedule.name = [stored[@"name"] isKindOfClass:NSString.class] ? stored[@"name"] : (schedule.isRoute ? @"Route" : @"Location");
+    schedule.name = [stored[@"name"] isKindOfClass:NSString.class] ? stored[@"name"] : (schedule.isRoute ? LSLoc(@"Route") : LSLoc(@"Location"));
     schedule.startDate = stored[@"start"];
     schedule.endDate = stored[@"end"];
     schedule.repeatsDaily = [stored[@"daily"] boolValue];
@@ -188,7 +189,7 @@ static NSString *LSCleanName(NSString *name, NSString *fallback) {
                    start:(NSDate *)start end:(NSDate *)end repeatsDaily:(BOOL)daily {
     if (!NSThread.isMainThread || !CLLocationCoordinate2DIsValid(coordinate) || ![self validStart:start end:end]) return NO;
     NSMutableDictionary *value = [@{ @"v": @1, @"kind": @"location", @"start": start, @"daily": @(daily), @"active": @NO,
-                                     @"name": LSCleanName(name, @"Scheduled location"),
+                                     @"name": LSCleanName(name, LSLoc(@"Scheduled location")),
                                      @"lat": @(coordinate.latitude), @"lon": @(coordinate.longitude) } mutableCopy];
     if (end) value[@"end"] = end;
     if (daily) [self noteClockIn:value];
@@ -204,7 +205,7 @@ static NSString *LSCleanName(NSString *name, NSString *fallback) {
     NSDictionary *routeValue = route.dictionaryRepresentation;
     if (![LSRoute routeFromDictionary:routeValue]) return NO;
     NSMutableDictionary *value = [@{ @"v": @1, @"kind": @"route", @"start": start, @"daily": @(daily), @"active": @NO,
-                                     @"name": LSCleanName(name, route.name.length ? route.name : @"Route"),
+                                     @"name": LSCleanName(name, route.name.length ? route.name : LSLoc(@"Route")),
                                      @"route": routeValue, @"options": options.dictionaryRepresentation } mutableCopy];
     if (end) value[@"end"] = end;
     if (daily) [self noteClockIn:value];
@@ -305,7 +306,7 @@ static NSString *LSCleanName(NSString *name, NSString *fallback) {
         }
         NSDate *now = NSDate.date, *start = stored[@"start"], *end = stored[@"end"];
         BOOL route = [stored[@"kind"] isEqualToString:@"route"];
-        NSString *name = stored[@"name"] ?: @"the schedule";
+        NSString *name = stored[@"name"] ?: LSLoc(@"the schedule");
         if ([stored[@"active"] boolValue]) {
             if (end && [now compare:end] != NSOrderedAscending) {
                 [LSSessionController.shared disable];
@@ -316,20 +317,20 @@ static NSString *LSCleanName(NSString *name, NSString *fallback) {
             return;
         }
         if (end && [now compare:end] != NSOrderedAscending) {
-            self.notice = [NSString stringWithFormat:@"The scheduled start for “%@” was missed because the app wasn’t running.", name];
+            self.notice = [NSString stringWithFormat:LSLoc(@"The scheduled start for “%@” was missed because the app wasn’t running."), name];
             [self finishOccurrence:stored];
             continue;
         }
         if ([now compare:start] == NSOrderedAscending) { [self arm:start]; return; }
         NSTimeInterval late = [now timeIntervalSinceDate:start];
         if (route && late > kLSRouteGrace) {
-            self.notice = [NSString stringWithFormat:@"Skipped the scheduled route “%@”: the app wasn’t running at %@.", name, LSTimeText(start)];
+            self.notice = [NSString stringWithFormat:LSLoc(@"Skipped the scheduled route “%@”: the app wasn’t running at %@."), name, LSTimeText(start)];
             [self finishOccurrence:stored];
             continue;
         }
         BOOL started = [self performStart:stored];
-        if (!started) self.notice = [NSString stringWithFormat:@"The scheduled start for “%@” could not run.", name];
-        else if (late > 120) self.notice = [NSString stringWithFormat:@"Started “%@” late: the app wasn’t running at %@.", name, LSTimeText(start)];
+        if (!started) self.notice = [NSString stringWithFormat:LSLoc(@"The scheduled start for “%@” could not run."), name];
+        else if (late > 120) self.notice = [NSString stringWithFormat:LSLoc(@"Started “%@” late: the app wasn’t running at %@."), name, LSTimeText(start)];
         if (started && end) {
             NSMutableDictionary *active = [stored mutableCopy];
             active[@"active"] = @YES;

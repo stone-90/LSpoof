@@ -1,4 +1,5 @@
 #import "LSUnits.h"
+#import "LSLocalized.h"
 #import "LSSpeed.h"
 #import "LSUI.h"
 #import "PersistenceManager.h"
@@ -23,7 +24,7 @@ BOOL LSPreferenceUsesMiles(LSUnitPreference preference) {
 }
 
 NSString *LSSpeedUnit(void) { return LSUsesMiles() ? @"mph" : @"km/h"; }
-NSString *LSSpokenSpeedUnit(void) { return LSUsesMiles() ? @"miles per hour" : @"kilometers per hour"; }
+NSString *LSSpokenSpeedUnit(void) { return LSUsesMiles() ? LSLoc(@"miles per hour") : LSLoc(@"kilometers per hour"); }
 
 NSString *LSSpeedNumber(double kmh) {
     double shown = LSSpeedShown(kmh, LSUsesMiles());
@@ -40,7 +41,7 @@ BOOL LSTypedSpeedIsValid(double value) {
 }
 NSString *LSSpeedRangeText(void) {
     BOOL miles = LSUsesMiles();
-    return [NSString stringWithFormat:@"%.0f to %.0f %@", LSSpeedShownMinimum(miles), LSSpeedShownMaximum(miles), LSSpeedUnit()];
+    return [NSString stringWithFormat:LSLoc(@"%.0f to %.0f %@"), LSSpeedShownMinimum(miles), LSSpeedShownMaximum(miles), LSSpeedUnit()];
 }
 
 NSString *LSDistanceText(double meters, BOOL spoken) {

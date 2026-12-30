@@ -1,4 +1,5 @@
 #import "LSSpeedView.h"
+#import "LSLocalized.h"
 #import "LSSpeed.h"
 #import "LSUI.h"
 #import "LSUnits.h"
@@ -120,7 +121,7 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     _field.rightView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 14, 44)];
     _field.rightViewMode = UITextFieldViewModeAlways;
     _field.delegate = self;
-    _field.accessibilityLabel = @"Speed";
+    _field.accessibilityLabel = LSLoc(@"Speed");
     [_field addTarget:self action:@selector(typed) forControlEvents:UIControlEventEditingChanged];
     LSInstallNumberToolbar(_field, self, @selector(doneTyping));
     [_field setContentHuggingPriority:UILayoutPriorityDefaultHigh + 1 forAxis:UILayoutConstraintAxisHorizontal];
@@ -146,8 +147,8 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     _slider.translatesAutoresizingMaskIntoConstraints = NO;
     // Slow is on the left in every language: the notches are placed to match.
     _slider.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
-    _slider.accessibilityLabel = @"Speed";
-    _slider.accessibilityHint = @"Swipe up or down to go faster or slower.";
+    _slider.accessibilityLabel = LSLoc(@"Speed");
+    _slider.accessibilityHint = LSLoc(@"Swipe up or down to go faster or slower.");
     [_slider addTarget:self action:@selector(began) forControlEvents:UIControlEventTouchDown];
     [_slider addTarget:self action:@selector(slid) forControlEvents:UIControlEventValueChanged];
     [_slider addTarget:self action:@selector(released) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
@@ -160,7 +161,7 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     UIView *track = [[UIView alloc] init];
     track.translatesAutoresizingMaskIntoConstraints = NO;
     for (int i = 0; i < LSSpeedNotchCount; i++) {
-        LSSpeedNotchControl *notch = [[LSSpeedNotchControl alloc] initWithName:kLSNotchNames[i] symbol:kLSNotchSymbols[i]];
+        LSSpeedNotchControl *notch = [[LSSpeedNotchControl alloc] initWithName:LSLoc(kLSNotchNames[i]) symbol:kLSNotchSymbols[i]];
         notch.tag = i;
         [notch addTarget:self action:@selector(notchTapped:) forControlEvents:UIControlEventTouchUpInside];
         [track addSubview:notch];
@@ -210,7 +211,7 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     BOOL chosen = _dragging || _typing, muted = _muted && !chosen;
     int notch = muted ? -1 : LSSpeedNotch(_live);
     // Drive has no one speed while it keeps to the limits.
-    NSString *phrase = !chosen ? _phrase : (_dragging && _limits && notch == LSSpeedNotchCount - 1 ? @"Speed limits" : nil);
+    NSString *phrase = !chosen ? _phrase : (_dragging && _limits && notch == LSSpeedNotchCount - 1 ? LSLoc(@"Speed limits") : nil);
     if (!_typing) {
         _field.font = phrase ? LSRoundedFont(UIFontTextStyleTitle3, UIFontWeightSemibold, 30) : LSNumberFont(UIFontTextStyleTitle1, UIFontWeightSemibold, 40);
         NSString *text = phrase ?: LSSpeedNumber(_live);
@@ -220,7 +221,7 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     BOOL unit = phrase == nil;
     if (_unit.hidden == unit) _unit.hidden = !unit;
     _field.accessibilityValue = _typing ? nil : (phrase ?: LSSpokenSpeed(_live));
-    _field.accessibilityHint = [NSString stringWithFormat:@"Enter any speed from %@.", LSSpeedRangeText()];
+    _field.accessibilityHint = [NSString stringWithFormat:LSLoc(@"Enter any speed from %@."), LSSpeedRangeText()];
     if (_mode.hidden != muted) _mode.hidden = muted;
     [self renderMode:notch];
     float position = (float)LSSpeedPosition(_live);
@@ -231,16 +232,16 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     for (LSSpeedNotchControl *control in _notches) {
         double kmh = LSSpeedOfNotch((int)control.tag);
         BOOL limits = _limits && control.tag == LSSpeedNotchCount - 1;
-        NSString *value = limits ? @"Limits" : LSSpeedNumber(kmh);
+        NSString *value = limits ? LSLoc(@"Limits") : LSSpeedNumber(kmh);
         if (![control.value.text isEqualToString:value]) { control.value.text = value; [control setNeedsLayout]; }
         control.selected = control.tag == notch;
-        control.accessibilityValue = limits ? @"at the speed limits" : LSSpokenSpeed(kmh);
-        control.largeContentTitle = [NSString stringWithFormat:@"%@, %@", kLSNotchNames[control.tag], limits ? @"speed limits" : LSSpeedText(kmh)];
+        control.accessibilityValue = limits ? LSLoc(@"at the speed limits") : LSSpokenSpeed(kmh);
+        control.largeContentTitle = [NSString stringWithFormat:@"%@, %@", LSLoc(kLSNotchNames[control.tag]), limits ? LSLoc(@"speed limits") : LSSpeedText(kmh)];
     }
 }
 
 - (void)renderMode:(int)notch {
-    NSString *name = notch >= 0 ? kLSNotchNames[notch] : @"Custom";
+    NSString *name = notch >= 0 ? LSLoc(kLSNotchNames[notch]) : LSLoc(@"Custom");
     NSString *key = [NSString stringWithFormat:@"%@|%@", name, self.traitCollection.preferredContentSizeCategory];
     if ([_modeKey isEqualToString:key]) return;
     _modeKey = key;
@@ -400,7 +401,7 @@ static NSString *const kLSNotchSymbols[LSSpeedNotchCount] = {@"figure.walk", @"f
     if (kmh) { [self use:kmh.doubleValue tapped:NO]; return; }
     [self render];
     if (self.settled) self.settled();
-    [self showError:[NSString stringWithFormat:@"Not applied. Enter a speed from %@.", LSSpeedRangeText()]];
+    [self showError:[NSString stringWithFormat:LSLoc(@"Not applied. Enter a speed from %@."), LSSpeedRangeText()]];
     LSHapticWarning();
     LSAnnounce(_error.text);
 }

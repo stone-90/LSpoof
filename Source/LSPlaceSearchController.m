@@ -1,4 +1,5 @@
 #import "LSPlaceSearchController.h"
+#import "LSLocalized.h"
 #import "LSPlaceNames.h"
 #import "LSCoordinateEntryController.h"
 #import "LSUI.h"
@@ -51,46 +52,46 @@ static NSArray *LSCategoryInfo(MKPointOfInterestCategory category) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         info = @{
-            MKPointOfInterestCategoryAirport: @[@"airplane", @"Airport", @(LSToneTravel)],
-            MKPointOfInterestCategoryAmusementPark: @[@"ferriswheel", @"Amusement park", @(LSToneLeisure)],
-            MKPointOfInterestCategoryAquarium: @[@"fish.fill", @"Aquarium", @(LSToneLeisure)],
-            MKPointOfInterestCategoryATM: @[@"banknote.fill", @"ATM", @(LSToneService)],
-            MKPointOfInterestCategoryBakery: @[@"birthday.cake.fill", @"Bakery", @(LSToneFood)],
-            MKPointOfInterestCategoryBank: @[@"building.columns.fill", @"Bank", @(LSToneService)],
-            MKPointOfInterestCategoryBeach: @[@"beach.umbrella.fill", @"Beach", @(LSToneNature)],
-            MKPointOfInterestCategoryBrewery: @[@"mug.fill", @"Brewery", @(LSToneFood)],
-            MKPointOfInterestCategoryCafe: @[@"cup.and.saucer.fill", @"Café", @(LSToneFood)],
-            MKPointOfInterestCategoryCampground: @[@"tent.fill", @"Campground", @(LSToneNature)],
-            MKPointOfInterestCategoryCarRental: @[@"car.fill", @"Car rental", @(LSToneTravel)],
-            MKPointOfInterestCategoryEVCharger: @[@"bolt.car.fill", @"EV charger", @(LSToneTravel)],
-            MKPointOfInterestCategoryFireStation: @[@"flame.fill", @"Fire station", @(LSToneHealth)],
-            MKPointOfInterestCategoryFitnessCenter: @[@"dumbbell.fill", @"Gym", @(LSToneLeisure)],
-            MKPointOfInterestCategoryFoodMarket: @[@"cart.fill", @"Grocery", @(LSToneShop)],
-            MKPointOfInterestCategoryGasStation: @[@"fuelpump.fill", @"Gas station", @(LSToneTravel)],
-            MKPointOfInterestCategoryHospital: @[@"cross.case.fill", @"Hospital", @(LSToneHealth)],
-            MKPointOfInterestCategoryHotel: @[@"bed.double.fill", @"Hotel", @(LSToneStay)],
-            MKPointOfInterestCategoryLaundry: @[@"washer.fill", @"Laundry", @(LSToneService)],
-            MKPointOfInterestCategoryLibrary: @[@"books.vertical.fill", @"Library", @(LSToneCulture)],
-            MKPointOfInterestCategoryMarina: @[@"ferry.fill", @"Marina", @(LSToneNature)],
-            MKPointOfInterestCategoryMovieTheater: @[@"film.fill", @"Cinema", @(LSToneCulture)],
-            MKPointOfInterestCategoryMuseum: @[@"building.columns.fill", @"Museum", @(LSToneCulture)],
-            MKPointOfInterestCategoryNationalPark: @[@"mountain.2.fill", @"National park", @(LSToneNature)],
-            MKPointOfInterestCategoryNightlife: @[@"music.note", @"Nightlife", @(LSToneCulture)],
-            MKPointOfInterestCategoryPark: @[@"leaf.fill", @"Park", @(LSToneNature)],
-            MKPointOfInterestCategoryParking: @[@"parkingsign", @"Parking", @(LSToneTravel)],
-            MKPointOfInterestCategoryPharmacy: @[@"pills.fill", @"Pharmacy", @(LSToneHealth)],
-            MKPointOfInterestCategoryPolice: @[@"shield.lefthalf.filled", @"Police", @(LSToneService)],
-            MKPointOfInterestCategoryPostOffice: @[@"envelope.fill", @"Post office", @(LSToneService)],
-            MKPointOfInterestCategoryPublicTransport: @[@"tram.fill", @"Transit", @(LSToneTravel)],
-            MKPointOfInterestCategoryRestaurant: @[@"fork.knife", @"Restaurant", @(LSToneFood)],
-            MKPointOfInterestCategoryRestroom: @[@"toilet.fill", @"Restroom", @(LSToneService)],
-            MKPointOfInterestCategorySchool: @[@"graduationcap.fill", @"School", @(LSToneCulture)],
-            MKPointOfInterestCategoryStadium: @[@"sportscourt.fill", @"Stadium", @(LSToneLeisure)],
-            MKPointOfInterestCategoryStore: @[@"bag.fill", @"Store", @(LSToneShop)],
-            MKPointOfInterestCategoryTheater: @[@"theatermasks.fill", @"Theater", @(LSToneCulture)],
-            MKPointOfInterestCategoryUniversity: @[@"graduationcap.fill", @"University", @(LSToneCulture)],
-            MKPointOfInterestCategoryWinery: @[@"wineglass.fill", @"Winery", @(LSToneFood)],
-            MKPointOfInterestCategoryZoo: @[@"pawprint.fill", @"Zoo", @(LSToneLeisure)],
+            MKPointOfInterestCategoryAirport: @[@"airplane", LSLoc(@"Airport"), @(LSToneTravel)],
+            MKPointOfInterestCategoryAmusementPark: @[@"ferriswheel", LSLoc(@"Amusement park"), @(LSToneLeisure)],
+            MKPointOfInterestCategoryAquarium: @[@"fish.fill", LSLoc(@"Aquarium"), @(LSToneLeisure)],
+            MKPointOfInterestCategoryATM: @[@"banknote.fill", LSLoc(@"ATM"), @(LSToneService)],
+            MKPointOfInterestCategoryBakery: @[@"birthday.cake.fill", LSLoc(@"Bakery"), @(LSToneFood)],
+            MKPointOfInterestCategoryBank: @[@"building.columns.fill", LSLoc(@"Bank"), @(LSToneService)],
+            MKPointOfInterestCategoryBeach: @[@"beach.umbrella.fill", LSLoc(@"Beach"), @(LSToneNature)],
+            MKPointOfInterestCategoryBrewery: @[@"mug.fill", LSLoc(@"Brewery"), @(LSToneFood)],
+            MKPointOfInterestCategoryCafe: @[@"cup.and.saucer.fill", LSLoc(@"Café"), @(LSToneFood)],
+            MKPointOfInterestCategoryCampground: @[@"tent.fill", LSLoc(@"Campground"), @(LSToneNature)],
+            MKPointOfInterestCategoryCarRental: @[@"car.fill", LSLoc(@"Car rental"), @(LSToneTravel)],
+            MKPointOfInterestCategoryEVCharger: @[@"bolt.car.fill", LSLoc(@"EV charger"), @(LSToneTravel)],
+            MKPointOfInterestCategoryFireStation: @[@"flame.fill", LSLoc(@"Fire station"), @(LSToneHealth)],
+            MKPointOfInterestCategoryFitnessCenter: @[@"dumbbell.fill", LSLoc(@"Gym"), @(LSToneLeisure)],
+            MKPointOfInterestCategoryFoodMarket: @[@"cart.fill", LSLoc(@"Grocery"), @(LSToneShop)],
+            MKPointOfInterestCategoryGasStation: @[@"fuelpump.fill", LSLoc(@"Gas station"), @(LSToneTravel)],
+            MKPointOfInterestCategoryHospital: @[@"cross.case.fill", LSLoc(@"Hospital"), @(LSToneHealth)],
+            MKPointOfInterestCategoryHotel: @[@"bed.double.fill", LSLoc(@"Hotel"), @(LSToneStay)],
+            MKPointOfInterestCategoryLaundry: @[@"washer.fill", LSLoc(@"Laundry"), @(LSToneService)],
+            MKPointOfInterestCategoryLibrary: @[@"books.vertical.fill", LSLoc(@"Library"), @(LSToneCulture)],
+            MKPointOfInterestCategoryMarina: @[@"ferry.fill", LSLoc(@"Marina"), @(LSToneNature)],
+            MKPointOfInterestCategoryMovieTheater: @[@"film.fill", LSLoc(@"Cinema"), @(LSToneCulture)],
+            MKPointOfInterestCategoryMuseum: @[@"building.columns.fill", LSLoc(@"Museum"), @(LSToneCulture)],
+            MKPointOfInterestCategoryNationalPark: @[@"mountain.2.fill", LSLoc(@"National park"), @(LSToneNature)],
+            MKPointOfInterestCategoryNightlife: @[@"music.note", LSLoc(@"Nightlife"), @(LSToneCulture)],
+            MKPointOfInterestCategoryPark: @[@"leaf.fill", LSLoc(@"Park"), @(LSToneNature)],
+            MKPointOfInterestCategoryParking: @[@"parkingsign", LSLoc(@"Parking"), @(LSToneTravel)],
+            MKPointOfInterestCategoryPharmacy: @[@"pills.fill", LSLoc(@"Pharmacy"), @(LSToneHealth)],
+            MKPointOfInterestCategoryPolice: @[@"shield.lefthalf.filled", LSLoc(@"Police"), @(LSToneService)],
+            MKPointOfInterestCategoryPostOffice: @[@"envelope.fill", LSLoc(@"Post office"), @(LSToneService)],
+            MKPointOfInterestCategoryPublicTransport: @[@"tram.fill", LSLoc(@"Transit"), @(LSToneTravel)],
+            MKPointOfInterestCategoryRestaurant: @[@"fork.knife", LSLoc(@"Restaurant"), @(LSToneFood)],
+            MKPointOfInterestCategoryRestroom: @[@"toilet.fill", LSLoc(@"Restroom"), @(LSToneService)],
+            MKPointOfInterestCategorySchool: @[@"graduationcap.fill", LSLoc(@"School"), @(LSToneCulture)],
+            MKPointOfInterestCategoryStadium: @[@"sportscourt.fill", LSLoc(@"Stadium"), @(LSToneLeisure)],
+            MKPointOfInterestCategoryStore: @[@"bag.fill", LSLoc(@"Store"), @(LSToneShop)],
+            MKPointOfInterestCategoryTheater: @[@"theatermasks.fill", LSLoc(@"Theater"), @(LSToneCulture)],
+            MKPointOfInterestCategoryUniversity: @[@"graduationcap.fill", LSLoc(@"University"), @(LSToneCulture)],
+            MKPointOfInterestCategoryWinery: @[@"wineglass.fill", LSLoc(@"Winery"), @(LSToneFood)],
+            MKPointOfInterestCategoryZoo: @[@"pawprint.fill", LSLoc(@"Zoo"), @(LSToneLeisure)],
         };
     });
     return category ? info[category] : nil;
@@ -102,15 +103,15 @@ static NSArray<NSArray *> *LSCategoryChips(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         chips = @[
-            @[@"Coffee", @"cup.and.saucer.fill", @"coffee", @[MKPointOfInterestCategoryCafe, MKPointOfInterestCategoryBakery], @(LSToneFood)],
-            @[@"Restaurants", @"fork.knife", @"restaurant", @[MKPointOfInterestCategoryRestaurant], @(LSToneFood)],
-            @[@"Hotels", @"bed.double.fill", @"hotel", @[MKPointOfInterestCategoryHotel], @(LSToneStay)],
-            @[@"Parks", @"leaf.fill", @"park", @[MKPointOfInterestCategoryPark, MKPointOfInterestCategoryNationalPark], @(LSToneNature)],
-            @[@"Museums", @"building.columns.fill", @"museum", @[MKPointOfInterestCategoryMuseum], @(LSToneCulture)],
-            @[@"Airports", @"airplane", @"airport", @[MKPointOfInterestCategoryAirport], @(LSToneTravel)],
-            @[@"Fuel", @"fuelpump.fill", @"gas station", @[MKPointOfInterestCategoryGasStation, MKPointOfInterestCategoryEVCharger], @(LSToneTravel)],
-            @[@"Groceries", @"cart.fill", @"grocery store", @[MKPointOfInterestCategoryFoodMarket], @(LSToneShop)],
-            @[@"Beaches", @"beach.umbrella.fill", @"beach", @[MKPointOfInterestCategoryBeach], @(LSToneNature)],
+            @[LSLoc(@"Coffee"), @"cup.and.saucer.fill", @"coffee", @[MKPointOfInterestCategoryCafe, MKPointOfInterestCategoryBakery], @(LSToneFood)],
+            @[LSLoc(@"Restaurants"), @"fork.knife", @"restaurant", @[MKPointOfInterestCategoryRestaurant], @(LSToneFood)],
+            @[LSLoc(@"Hotels"), @"bed.double.fill", @"hotel", @[MKPointOfInterestCategoryHotel], @(LSToneStay)],
+            @[LSLoc(@"Parks"), @"leaf.fill", @"park", @[MKPointOfInterestCategoryPark, MKPointOfInterestCategoryNationalPark], @(LSToneNature)],
+            @[LSLoc(@"Museums"), @"building.columns.fill", @"museum", @[MKPointOfInterestCategoryMuseum], @(LSToneCulture)],
+            @[LSLoc(@"Airports"), @"airplane", @"airport", @[MKPointOfInterestCategoryAirport], @(LSToneTravel)],
+            @[LSLoc(@"Fuel"), @"fuelpump.fill", @"gas station", @[MKPointOfInterestCategoryGasStation, MKPointOfInterestCategoryEVCharger], @(LSToneTravel)],
+            @[LSLoc(@"Groceries"), @"cart.fill", @"grocery store", @[MKPointOfInterestCategoryFoodMarket], @(LSToneShop)],
+            @[LSLoc(@"Beaches"), @"beach.umbrella.fill", @"beach", @[MKPointOfInterestCategoryBeach], @(LSToneNature)],
         ];
     });
     return chips;
@@ -134,12 +135,12 @@ static BOOL LSIsNoResults(NSError *error) {
 
 static NSString *LSFailureMessage(NSError *error) {
     if ([error.domain isEqualToString:MKErrorDomain] && error.code == MKErrorLoadingThrottled) {
-        return @"Too many searches in a short time. Wait a moment, then try again.";
+        return LSLoc(@"Too many searches in a short time. Wait a moment, then try again.");
     }
     if ([error.domain isEqualToString:NSURLErrorDomain] || ([error.domain isEqualToString:MKErrorDomain] && error.code == MKErrorServerFailure)) {
-        return @"Check your internet connection. Saved places and coordinates still work offline.";
+        return LSLoc(@"Check your internet connection. Saved places and coordinates still work offline.");
     }
-    return @"Place search didn’t respond. Try again, or enter coordinates.";
+    return LSLoc(@"Place search didn’t respond. Try again, or enter coordinates.");
 }
 
 static NSString *LSItemName(MKMapItem *item) { return item.name.length ? item.name : @"Selected place"; }
@@ -167,7 +168,7 @@ static double LSBearing(CLLocationCoordinate2D from, CLLocationCoordinate2D to) 
 }
 
 static NSString *LSCompassName(double bearing) {
-    NSArray<NSString *> *names = @[@"north", @"northeast", @"east", @"southeast", @"south", @"southwest", @"west", @"northwest"];
+    NSArray<NSString *> *names = @[LSLoc(@"north"), LSLoc(@"northeast"), LSLoc(@"east"), LSLoc(@"southeast"), LSLoc(@"south"), LSLoc(@"southwest"), LSLoc(@"west"), LSLoc(@"northwest")];
     long index = lround(bearing * 180.0 / M_PI / 45.0) % 8;
     return names[(NSUInteger)(index < 0 ? index + 8 : index)];
 }
@@ -386,7 +387,7 @@ typedef NS_ENUM(NSInteger, LSRowKind) {
     self.accessoryType = row.kind == LSRowCoordinates ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
     self.isAccessibilityElement = YES;
     self.accessibilityLabel = row.spokenLabel ?: (row.detail.length ? [NSString stringWithFormat:@"%@, %@", row.title, row.detail] : row.title);
-    self.accessibilityValue = row.busy ? @"Loading" : row.spokenValue;
+    self.accessibilityValue = row.busy ? LSLoc(@"Loading") : row.spokenValue;
     self.accessibilityHint = row.busy || row.unavailable ? nil : row.hint;
     self.accessibilityTraits = UIAccessibilityTraitButton | (row.unavailable ? UIAccessibilityTraitNotEnabled : UIAccessibilityTraitNone);
 }
@@ -559,8 +560,8 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.clearColor; // LSGlassSheet is behind it.
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancel)];
-    UIBarButtonItem *coordinates = [[UIBarButtonItem alloc] initWithTitle:@"Coordinates" style:UIBarButtonItemStylePlain target:self action:@selector(enterCoordinates)];
-    coordinates.accessibilityHint = @"Opens latitude and longitude fields.";
+    UIBarButtonItem *coordinates = [[UIBarButtonItem alloc] initWithTitle:LSLoc(@"Coordinates") style:UIBarButtonItemStylePlain target:self action:@selector(enterCoordinates)];
+    coordinates.accessibilityHint = LSLoc(@"Opens latitude and longitude fields.");
     self.navigationItem.rightBarButtonItem = coordinates;
     NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
     [center addObserver:self selector:@selector(backgrounded:) name:UIApplicationDidEnterBackgroundNotification object:nil];
@@ -571,16 +572,16 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     self.searchBar = [[UISearchBar alloc] init];
     self.searchBar.delegate = self;
     self.searchBar.searchBarStyle = UISearchBarStyleMinimal;
-    self.searchBar.placeholder = @"Place, address, coordinates or link";
+    self.searchBar.placeholder = LSLoc(@"Place, address, coordinates or link");
     UISearchTextField *field = self.searchBar.searchTextField;
     field.font = LSFont(UIFontTextStyleBody, UIFontWeightRegular, 28);
     field.adjustsFontForContentSizeCategory = YES;
     LSCapSymbol(self.searchBar); // Its height follows the text size and not the font's.
     // Offers places from Maps, Messages and Contacts above the keyboard.
     field.textContentType = UITextContentTypeLocation;
-    self.searchBar.accessibilityLabel = @"Search places";
-    field.accessibilityLabel = @"Search places";
-    field.accessibilityHint = @"Type a place or an address, or paste coordinates or a map link.";
+    self.searchBar.accessibilityLabel = LSLoc(@"Search places");
+    field.accessibilityLabel = LSLoc(@"Search places");
+    field.accessibilityHint = LSLoc(@"Type a place or an address, or paste coordinates or a map link.");
     self.searchGlyph = field.leftView;
     self.fieldSpinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
     self.fieldSpinner.frame = CGRectMake(0, 0, 20, 20);
@@ -638,7 +639,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     icon.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithTextStyle:UIFontTextStyleFootnote scale:UIImageSymbolScaleMedium];
     [icon setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [icon setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    self.caption = LSLabel(@"Searching near the map area", UIFontTextStyleFootnote);
+    self.caption = LSLabel(LSLoc(@"Searching near the map area"), UIFontTextStyleFootnote);
     self.caption.textColor = UIColor.secondaryLabelColor;
     UIStackView *row = LSRow(@[icon, self.caption], 6);
     UIView *holder = [[UIView alloc] init];
@@ -671,7 +672,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         NSString *name = span < 1.5 ? (mark.locality ?: mark.subAdministrativeArea ?: mark.administrativeArea) : (mark.administrativeArea ?: mark.country);
         if (!name.length) return;
         self.areaName = name;
-        self.caption.text = [NSString stringWithFormat:@"Searching near %@", name];
+        self.caption.text = [NSString stringWithFormat:LSLoc(@"Searching near %@"), name];
         [self updateChips];
         [self rebuild];
     }];
@@ -688,7 +689,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     for (NSDictionary *entry in PersistenceManager.shared.recentLocations) {
         CLLocationCoordinate2D coordinate = CLLocationCoordinate2DMake([entry[@"LSRecentLat"] doubleValue], [entry[@"LSRecentLon"] doubleValue]);
         if ([seen containsObject:LSCoordinateText(coordinate)]) continue;
-        NSString *name = [entry[@"LSRecentName"] isKindOfClass:NSString.class] ? entry[@"LSRecentName"] : @"Recent location";
+        NSString *name = [entry[@"LSRecentName"] isKindOfClass:NSString.class] ? entry[@"LSRecentName"] : LSLoc(@"Recent location");
         [recents addObject:@{@"name":name, @"lat":@(coordinate.latitude), @"lon":@(coordinate.longitude), @"saved":@NO}];
     }
     self.saved = saved;
@@ -766,8 +767,8 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     self.chipsScroll = scroll;
     UIView *holder = [[UIView alloc] init];
     holder.accessibilityContainerType = UIAccessibilityContainerTypeSemanticGroup;
-    holder.accessibilityLabel = @"Categories";
-    holder.accessibilityValue = @"None";
+    holder.accessibilityLabel = LSLoc(@"Categories");
+    holder.accessibilityValue = LSLoc(@"None");
     [holder addSubview:scroll];
     NSLayoutConstraint *bottom = [scroll.bottomAnchor constraintEqualToAnchor:holder.bottomAnchor constant:-LSSpaceXS];
     bottom.priority = 999;
@@ -831,10 +832,10 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         BOOL selected = chip.tag == self.category;
         LSSetChipSelected(chip, selected);
         [chip setNeedsUpdateConfiguration];
-        chip.accessibilityHint = selected ? @"Clears this category." :
-            [NSString stringWithFormat:@"Lists %@ %@.", [definition[0] lowercaseString], [self nearText]];
+        chip.accessibilityHint = selected ? LSLoc(@"Clears this category.") :
+            [NSString stringWithFormat:LSLoc(@"Lists %@ %@."), [definition[0] lowercaseString], [self nearText]];
     }
-    self.chipsHeader.accessibilityValue = self.category >= 0 ? [self categoryTitle] : @"None";
+    self.chipsHeader.accessibilityValue = self.category >= 0 ? [self categoryTitle] : LSLoc(@"None");
 }
 
 - (void)chipTapped:(UIButton *)chip {
@@ -877,7 +878,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     self.settingText = NO;
 }
 
-- (NSString *)nearText { return self.areaName.length ? [NSString stringWithFormat:@"near %@", self.areaName] : @"near the map"; }
+- (NSString *)nearText { return self.areaName.length ? [NSString stringWithFormat:LSLoc(@"near %@"), self.areaName] : LSLoc(@"near the map"); }
 - (NSString *)categoryTitle { return self.category >= 0 ? LSCategoryChips()[(NSUInteger)self.category][0] : @""; }
 
 #pragma mark Typing
@@ -913,11 +914,11 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         // A pasted pair, decimal or degrees-minutes-seconds, is offered directly instead of being searched as text.
         self.completions = @[];
         self.phase = LSSearchPhaseSmart;
-        self.smartRow = [self useRow:pasted name:@"Entered coordinates" title:[NSString stringWithFormat:@"Use %@", LSCoordinateText(pasted)]
-                              source:@"Coordinates" symbol:@"mappin.and.ellipse"];
+        self.smartRow = [self useRow:pasted name:LSLoc(@"Entered coordinates") title:[NSString stringWithFormat:LSLoc(@"Use %@"), LSCoordinateText(pasted)]
+                              source:LSLoc(@"Coordinates") symbol:@"mappin.and.ellipse"];
         [self rebuild];
         if (!hadSmartRow) LSHapticSelection();
-        [self announceLater:[NSString stringWithFormat:@"Coordinates recognized: %@. Press Search to use them.", LSCoordinateText(pasted)]];
+        [self announceLater:[NSString stringWithFormat:LSLoc(@"Coordinates recognized: %@. Press Search to use them."), LSCoordinateText(pasted)]];
         return;
     }
     NSURL *link = [LSMapLinks firstMapLinkInText:query];
@@ -993,8 +994,8 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     [self setLoading:NO];
     [self rebuild];
     NSUInteger count = MIN(self.completions.count, kLSMaximumSuggestions);
-    [self announceLater:count ? [NSString stringWithFormat:@"%lu %@", (unsigned long)count, count == 1 ? @"suggestion" : @"suggestions"] :
-        (self.suggestionsFailed ? @"Suggestions aren’t available" : @"No suggestions")];
+    [self announceLater:count ? [NSString stringWithFormat:@"%lu %@", (unsigned long)count, count == 1 ? LSLoc(@"suggestion") : LSLoc(@"suggestions")] :
+        (self.suggestionsFailed ? LSLoc(@"Suggestions aren’t available") : LSLoc(@"No suggestions"))];
 }
 
 // Spoken once typing settles, with the latest text; any further edit cancels it.
@@ -1037,7 +1038,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     self.phase = LSSearchPhaseSmart;
     NSUInteger revision = self.revision;
     if (![LSMapLinks needsResolving:url]) { [self useLink:[LSMapLinks parseURL:url] html:nil reached:YES revision:revision]; return; }
-    self.smartRow = [self linkRow:@"Opening map link…" detail:url.host ?: @"Map link" busy:YES];
+    self.smartRow = [self linkRow:LSLoc(@"Opening map link…") detail:url.host ?: LSLoc(@"Map link") busy:YES];
     [self rebuild];
     __weak typeof(self) weakSelf = self;
     // Typing a short link by hand would otherwise open every prefix of it.
@@ -1063,24 +1064,24 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     // Apple place links with only a place id name their coordinate in the page.
     if (!place && html) place = [LSMapLinks placeFromHTML:html];
     if (!place) {
-        [self showLinkFailure:reached ? @"That link doesn’t name a place LSpoof can read." : @"The link couldn’t be opened. Check your connection, then tap to try again."];
+        [self showLinkFailure:reached ? LSLoc(@"That link doesn’t name a place LSpoof can read.") : LSLoc(@"The link couldn’t be opened. Check your connection, then tap to try again.")];
         return;
     }
-    NSString *source = link.isDirections ? @"End of the shared directions" : @"From the map link";
+    NSString *source = link.isDirections ? LSLoc(@"End of the shared directions") : LSLoc(@"From the map link");
     if (place.hasCoordinate) {
         CLLocationCoordinate2D coordinate = CLLocationCoordinate2DMake(place.latitude, place.longitude);
-        NSString *name = place.name.length ? place.name : @"Map link place";
+        NSString *name = place.name.length ? place.name : LSLoc(@"Map link place");
         [self showLinkPlace:coordinate name:name label:place.name.length ? place.name : LSCoordinateText(coordinate) source:source];
         return;
     }
     NSString *text = place.query;
-    if (!text.length) { [self showLinkFailure:@"That link doesn’t name a place LSpoof can read."]; return; }
+    if (!text.length) { [self showLinkFailure:LSLoc(@"That link doesn’t name a place LSpoof can read.")]; return; }
     // Text-only places are looked up near where the link's map was looking.
     MKLocalSearchRequest *request = [[MKLocalSearchRequest alloc] init];
     request.naturalLanguageQuery = text;
     if (place.hasHint) request.region = LSRegionAround(CLLocationCoordinate2DMake(place.hintLatitude, place.hintLongitude), 30000);
     else if (LSRegionUsable(self.searchRegion)) request.region = self.searchRegion;
-    self.smartRow = [self linkRow:[NSString stringWithFormat:@"Finding “%@”…", text] detail:source busy:YES];
+    self.smartRow = [self linkRow:[NSString stringWithFormat:LSLoc(@"Finding “%@”…"), text] detail:source busy:YES];
     [self rebuild];
     MKLocalSearch *search = [[MKLocalSearch alloc] initWithRequest:request];
     self.search = search;
@@ -1092,21 +1093,21 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         self.search = nil;
         MKMapItem *found = nil;
         for (MKMapItem *item in response.mapItems) if (CLLocationCoordinate2DIsValid(item.placemark.coordinate)) { found = item; break; }
-        if (!found) { [self showLinkFailure:[NSString stringWithFormat:@"Couldn’t find “%@” from the link. Tap to try again.", text]]; return; }
+        if (!found) { [self showLinkFailure:[NSString stringWithFormat:LSLoc(@"Couldn’t find “%@” from the link. Tap to try again."), text]]; return; }
         NSString *name = found.name.length ? found.name : text;
         [self showLinkPlace:found.placemark.coordinate name:name label:name source:source];
     }];
 }
 
 - (void)showLinkPlace:(CLLocationCoordinate2D)coordinate name:(NSString *)name label:(NSString *)label source:(NSString *)source {
-    self.smartRow = [self useRow:coordinate name:name title:[NSString stringWithFormat:@"Use %@", label] source:source symbol:@"link"];
+    self.smartRow = [self useRow:coordinate name:name title:[NSString stringWithFormat:LSLoc(@"Use %@"), label] source:source symbol:@"link"];
     [self rebuild];
     LSHapticSelection();
-    LSAnnounce([NSString stringWithFormat:@"%@. %@. Press Search or double-tap to use it.", self.smartRow.title, source]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"%@. %@. Press Search or double-tap to use it."), self.smartRow.title, source]);
 }
 
 - (void)showLinkFailure:(NSString *)message {
-    self.smartRow = [self linkRow:@"Couldn’t read this link" detail:message busy:NO];
+    self.smartRow = [self linkRow:LSLoc(@"Couldn’t read this link") detail:message busy:NO];
     [self rebuild];
     LSHapticWarning();
     LSAnnounce(message);
@@ -1119,7 +1120,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     LSSearchRow *smart = self.smartRow;
     if (smart) {
         if (smart.kind == LSRowPlace) [self choose:smart.coordinate name:smart.name];
-        else if (smart.busy) LSAnnounce(@"Still opening the link.");
+        else if (smart.busy) LSAnnounce(LSLoc(@"Still opening the link."));
         else [self updateForText:self.searchBar.text];
         return;
     }
@@ -1140,7 +1141,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     MKLocalSearchRequest *request = [[MKLocalSearchRequest alloc] init];
     request.naturalLanguageQuery = query;
     if (LSRegionUsable(self.searchRegion)) request.region = self.searchRegion;
-    self.placesTitle = @"Results";
+    self.placesTitle = LSLoc(@"Results");
     self.widenings = 0;
     [self startSearch:request options:LSSearchChooseSingle];
 }
@@ -1213,14 +1214,14 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     if (options & LSSearchKeepList && (failed || !valid.count)) {
         // A suggestion that can't be looked up leaves the list in place and says why.
         [self rebuild];
-        LSShowToast(self.view, failed ? LSFailureMessage(error) : @"That suggestion has no location. Try another.", @"exclamationmark.triangle.fill");
+        LSShowToast(self.view, failed ? LSFailureMessage(error) : LSLoc(@"That suggestion has no location. Try another."), @"exclamationmark.triangle.fill");
         return;
     }
     if (failed) {
         self.failure = LSFailureMessage(error);
         self.phase = LSSearchPhaseFailed;
         [self rebuild];
-        LSAnnounce([@"Search isn’t available. " stringByAppendingString:self.failure]);
+        LSAnnounce([LSLoc(@"Search isn’t available. ") stringByAppendingString:self.failure]);
         return;
     }
     if (options & LSSearchChooseSingle && valid.count == 1) {
@@ -1244,26 +1245,26 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     [self rebuild];
     if (!valid.count) { LSAnnounce([self noResultsTitle]); return; }
     NSString *where = self.category >= 0 ? [@" " stringByAppendingString:[self nearText]] : @"";
-    [self focusFirstResultSaying:[NSString stringWithFormat:@"%lu %@%@", (unsigned long)valid.count, valid.count == 1 ? @"result" : @"results", where]];
+    [self focusFirstResultSaying:[NSString stringWithFormat:@"%lu %@%@", (unsigned long)valid.count, valid.count == 1 ? LSLoc(@"result") : LSLoc(@"results"), where]];
 }
 
 - (NSString *)searchingText {
-    return self.category >= 0 ? [NSString stringWithFormat:@"Finding %@ %@…", [self categoryTitle].lowercaseString, [self nearText]]
-                              : [NSString stringWithFormat:@"Searching for “%@”…", self.query];
+    return self.category >= 0 ? [NSString stringWithFormat:LSLoc(@"Finding %@ %@…"), [self categoryTitle].lowercaseString, [self nearText]]
+                              : [NSString stringWithFormat:LSLoc(@"Searching for “%@”…"), self.query];
 }
 - (NSString *)noResultsTitle {
-    return self.category >= 0 ? [NSString stringWithFormat:@"No %@ found %@", [self categoryTitle].lowercaseString, [self nearText]]
-                              : [NSString stringWithFormat:@"No results for “%@”", self.query];
+    return self.category >= 0 ? [NSString stringWithFormat:LSLoc(@"No %@ found %@"), [self categoryTitle].lowercaseString, [self nearText]]
+                              : [NSString stringWithFormat:LSLoc(@"No results for “%@”"), self.query];
 }
 - (NSString *)noResultsMessage {
     BOOL widest = ![self canWidenSearch];
     if (self.category >= 0) {
-        if (!widest) return @"Search a wider area, try another category, or search by name.";
-        return self.widenings ? @"Nothing turned up in the wider area either. Try another category, or search by name." : @"Try another category, or search by name.";
+        if (!widest) return LSLoc(@"Search a wider area, try another category, or search by name.");
+        return self.widenings ? LSLoc(@"Nothing turned up in the wider area either. Try another category, or search by name.") : LSLoc(@"Try another category, or search by name.");
     }
-    if (!widest) return @"Check the spelling, try a full address, or search a wider area. You can also enter coordinates.";
-    return self.widenings ? @"Nothing turned up in the wider area either. Check the spelling or try a full address. You can also enter coordinates."
-                          : @"Check the spelling, or try a nearby town or a full address. You can also enter coordinates.";
+    if (!widest) return LSLoc(@"Check the spelling, try a full address, or search a wider area. You can also enter coordinates.");
+    return self.widenings ? LSLoc(@"Nothing turned up in the wider area either. Check the spelling or try a full address. You can also enter coordinates.")
+                          : LSLoc(@"Check the spelling, or try a nearby town or a full address. You can also enter coordinates.");
 }
 
 #pragma mark Background
@@ -1329,7 +1330,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     if (!LSRegionUsable(self.searchRegion)) return nil;
     BOOL applied = NO;
     [self distanceOrigin:&applied];
-    return applied ? @"Distances are from the applied location." : @"Distances are from the center of the map.";
+    return applied ? LSLoc(@"Distances are from the applied location.") : LSLoc(@"Distances are from the center of the map.");
 }
 - (NSString *)distanceTo:(CLLocationCoordinate2D)coordinate spoken:(BOOL)spoken {
     if (!LSRegionUsable(self.searchRegion) || !CLLocationCoordinate2DIsValid(coordinate)) return nil;
@@ -1338,13 +1339,13 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     CLLocation *origin = [[CLLocation alloc] initWithLatitude:from.latitude longitude:from.longitude];
     CLLocation *place = [[CLLocation alloc] initWithLatitude:coordinate.latitude longitude:coordinate.longitude];
     CLLocationDistance meters = [origin distanceFromLocation:place];
-    if (applied && meters < 5) return spoken ? @"applied now" : @"Applied now";
+    if (applied && meters < 5) return spoken ? LSLoc(@"applied now") : LSLoc(@"Applied now");
     NSString *text = LSDistanceText(meters, spoken);
     if (!spoken) return text;
     double bearing = [self bearingTo:coordinate];
-    NSString *center = applied ? @"applied location" : @"map center";
-    return isnan(bearing) ? [NSString stringWithFormat:@"%@ from the %@", text, center]
-                          : [NSString stringWithFormat:@"%@ %@ of the %@", text, LSCompassName(bearing), center];
+    NSString *center = applied ? LSLoc(@"applied location") : LSLoc(@"map center");
+    return isnan(bearing) ? [NSString stringWithFormat:LSLoc(@"%@ from the %@"), text, center]
+                          : [NSString stringWithFormat:LSLoc(@"%@ %@ of the %@"), text, LSCompassName(bearing), center];
 }
 
 // Which way the place lies from there; NAN when it is practically the same spot.
@@ -1368,7 +1369,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     row.bearing = distance ? [self bearingTo:coordinate] : NAN;
     row.spokenLabel = [NSString stringWithFormat:@"%@, %@", title, source];
     row.spokenValue = [self distanceTo:coordinate spoken:YES];
-    row.hint = @"Uses this location. Pressing Search does the same.";
+    row.hint = LSLoc(@"Uses this location. Pressing Search does the same.");
     return row;
 }
 
@@ -1378,7 +1379,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     row.busy = busy;
     row.symbol = busy ? @"link" : @"exclamationmark.triangle.fill";
     row.tone = busy ? LSTonePlace : LSToneWarning;
-    row.hint = busy ? nil : @"Tries the link again.";
+    row.hint = busy ? nil : LSLoc(@"Tries the link again.");
     return row;
 }
 
@@ -1403,7 +1404,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     if (row.address) [spoken addObject:row.address];
     row.spokenLabel = [spoken componentsJoinedByString:@", "];
     row.spokenValue = [self distanceTo:row.coordinate spoken:YES];
-    row.hint = @"Uses this place.";
+    row.hint = LSLoc(@"Uses this place.");
     return row;
 }
 
@@ -1423,10 +1424,10 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     row.bearing = distance ? [self bearingTo:coordinate] : NAN;
     row.detailMonospaced = NSMakeRange(row.detail.length - coordinates.length, coordinates.length);
     row.spokenLabel = name;
-    NSString *kind = saved ? @"Saved place" : @"Recent";
+    NSString *kind = saved ? LSLoc(@"Saved place") : LSLoc(@"Recent");
     NSString *spokenDistance = [self distanceTo:coordinate spoken:YES];
     row.spokenValue = spokenDistance ? [NSString stringWithFormat:@"%@, %@", kind, spokenDistance] : kind;
-    row.hint = @"Uses this place.";
+    row.hint = LSLoc(@"Uses this place.");
     return row;
 }
 
@@ -1442,24 +1443,24 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     row.symbol = query ? @"magnifyingglass" : @"mappin";
     row.tone = query ? LSToneNeutral : LSTonePlace;
     row.busy = completion == self.resolving;
-    row.hint = query ? @"Lists matching places." : @"Looks up this suggestion.";
+    row.hint = query ? LSLoc(@"Lists matching places.") : LSLoc(@"Looks up this suggestion.");
     return row;
 }
 
 - (LSSearchRow *)queryRow {
-    LSSearchRow *row = [LSSearchRow rowWithKind:LSRowQuery title:[NSString stringWithFormat:@"Search for “%@”", self.query]];
+    LSSearchRow *row = [LSSearchRow rowWithKind:LSRowQuery title:[NSString stringWithFormat:LSLoc(@"Search for “%@”"), self.query]];
     row.symbol = @"magnifyingglass";
     row.tone = LSToneNeutral;
-    row.hint = @"Looks further for places matching this text.";
+    row.hint = LSLoc(@"Looks further for places matching this text.");
     return row;
 }
 
 - (LSSearchRow *)coordinatesRow {
-    LSSearchRow *row = [LSSearchRow rowWithKind:LSRowCoordinates title:@"Enter coordinates"];
-    row.detail = @"Type a latitude and longitude";
+    LSSearchRow *row = [LSSearchRow rowWithKind:LSRowCoordinates title:LSLoc(@"Enter coordinates")];
+    row.detail = LSLoc(@"Type a latitude and longitude");
     row.symbol = @"number";
     row.tone = LSToneNeutral;
-    row.hint = @"Opens latitude and longitude fields.";
+    row.hint = LSLoc(@"Opens latitude and longitude fields.");
     return row;
 }
 
@@ -1484,28 +1485,28 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
 // Where the phone really is, and where the app sees it now (#34). Both always show, and say
 // why when there is nothing to use.
 - (LSSearchSection *)currentSection {
-    LSSearchRow *real = [LSSearchRow rowWithKind:LSRowReal title:@"My real location"];
+    LSSearchRow *real = [LSSearchRow rowWithKind:LSRowReal title:LSLoc(@"My real location")];
     real.symbol = @"location.fill";
     real.tone = LSToneNeutral;
     real.unavailable = !self.realAccess;
     real.busy = self.findingReal;
-    real.detail = !self.realAccess ? @"This app has no location access"
-        : (self.findingReal ? @"Finding your position…" : (self.realFailure ?: (LSRealLocation.isApproximate ? @"Only roughly: Precise Location is off for this app"
-                                                                                                 : @"Where your phone is, not what the app sees")));
-    real.hint = @"Finds your real position and uses it. The app itself doesn’t receive it.";
-    LSSearchRow *applied = [LSSearchRow rowWithKind:LSRowApplied title:@"Applied location"];
+    real.detail = !self.realAccess ? LSLoc(@"This app has no location access")
+        : (self.findingReal ? LSLoc(@"Finding your position…") : (self.realFailure ?: (LSRealLocation.isApproximate ? LSLoc(@"Only roughly: Precise Location is off for this app")
+                                                                                                 : LSLoc(@"Where your phone is, not what the app sees"))));
+    real.hint = LSLoc(@"Finds your real position and uses it. The app itself doesn’t receive it.");
+    LSSearchRow *applied = [LSSearchRow rowWithKind:LSRowApplied title:LSLoc(@"Applied location")];
     applied.symbol = @"mappin.and.ellipse";
     CLLocation *location = LSSessionController.shared.snapshot.location;
     if (location) {
         NSString *name = [self appliedName:location.coordinate], *coordinates = LSWholeCoordinateText(location.coordinate);
         applied.detail = name ? [NSString stringWithFormat:@"%@ · %@", name, coordinates] : coordinates;
         applied.detailMonospaced = NSMakeRange(applied.detail.length - coordinates.length, coordinates.length);
-        applied.hint = @"Uses the spot the app sees now.";
+        applied.hint = LSLoc(@"Uses the spot the app sees now.");
     } else {
         applied.unavailable = YES;
-        applied.detail = @"Nothing is applied right now";
+        applied.detail = LSLoc(@"Nothing is applied right now");
     }
-    return [LSSearchSection sectionWithTitle:@"Current location" rows:@[real, applied] footer:nil];
+    return [LSSearchSection sectionWithTitle:LSLoc(@"Current location") rows:@[real, applied] footer:nil];
 }
 
 // The name of a held spot, asked for when it has none yet; a moving one has none.
@@ -1529,7 +1530,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     self.findingReal = YES;
     self.realFailure = nil;
     [self rebuild];
-    LSAnnounce(@"Finding your position");
+    LSAnnounce(LSLoc(@"Finding your position"));
     if (!self.realLocation) self.realLocation = [[LSRealLocation alloc] init];
     __weak typeof(self) weakSelf = self;
     [self.realLocation findWithCompletion:^(CLLocation *location, NSString *failure) {
@@ -1537,7 +1538,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         if (!self || self.closed) return;
         self.findingReal = NO;
         if (location) {
-            [self choose:location.coordinate name:location.horizontalAccuracy > 500 ? @"My approximate location" : @"My real location"];
+            [self choose:location.coordinate name:location.horizontalAccuracy > 500 ? LSLoc(@"My approximate location") : LSLoc(@"My real location")];
             return;
         }
         self.realFailure = failure;
@@ -1556,7 +1557,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     // Read again: a playing route has moved on since the row was drawn.
     CLLocation *location = LSSessionController.shared.snapshot.location;
     if (!location) { [self rebuild]; return; }
-    [self choose:location.coordinate name:[self appliedName:location.coordinate] ?: @"Applied location"];
+    [self choose:location.coordinate name:[self appliedName:location.coordinate] ?: LSLoc(@"Applied location")];
 }
 
 - (void)addShortcutSections:(NSMutableArray<LSSearchSection *> *)sections {
@@ -1566,11 +1567,11 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
     for (NSDictionary *shortcut in self.saved) [saved addObject:[self rowForShortcut:shortcut match:NSMakeRange(NSNotFound, 0)]];
     for (NSDictionary *shortcut in self.recents) [recent addObject:[self rowForShortcut:shortcut match:NSMakeRange(NSNotFound, 0)]];
     NSString *note = [self distanceNote];
-    if (saved.count) [sections addObject:[LSSearchSection sectionWithTitle:@"Saved places" rows:saved footer:recent.count ? nil : note]];
-    if (recent.count) [sections addObject:[LSSearchSection sectionWithTitle:@"Recent" rows:recent footer:note]];
+    if (saved.count) [sections addObject:[LSSearchSection sectionWithTitle:LSLoc(@"Saved places") rows:saved footer:recent.count ? nil : note]];
+    if (recent.count) [sections addObject:[LSSearchSection sectionWithTitle:LSLoc(@"Recent") rows:recent footer:note]];
     if (!saved.count && !recent.count) {
-        [sections addObject:[self emptySection:@"map" title:@"Find any place"
-                                       message:@"Search for an address, a business or a landmark. You can also paste coordinates such as 48.8584, 2.2945 or a link from Apple Maps, Google Maps or Waze."
+        [sections addObject:[self emptySection:@"map" title:LSLoc(@"Find any place")
+                                       message:LSLoc(@"Search for an address, a business or a landmark. You can also paste coordinates such as 48.8584, 2.2945 or a link from Apple Maps, Google Maps or Waze.")
                                         action:nil actionSymbol:nil selector:NULL]];
     }
 }
@@ -1585,7 +1586,7 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         [rows addObject:[self rowForShortcut:shortcut match:match]];
         if (rows.count == 3) break;
     }
-    if (rows.count) [sections addObject:[LSSearchSection sectionWithTitle:@"Saved and recent" rows:rows footer:nil]];
+    if (rows.count) [sections addObject:[LSSearchSection sectionWithTitle:LSLoc(@"Saved and recent") rows:rows footer:nil]];
 }
 
 - (LSSearchSection *)suggestionSection {
@@ -1594,16 +1595,16 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         [rows addObject:[self rowForCompletion:completion]];
         if (rows.count == kLSMaximumSuggestions) break;
     }
-    return [LSSearchSection sectionWithTitle:@"Suggestions" rows:rows footer:nil];
+    return [LSSearchSection sectionWithTitle:LSLoc(@"Suggestions") rows:rows footer:nil];
 }
 
 - (LSSearchSection *)placesSection {
     NSMutableArray<LSSearchRow *> *rows = [NSMutableArray array];
     for (MKMapItem *item in self.places) [rows addObject:[self rowForItem:item]];
     BOOL category = self.category >= 0;
-    NSString *title = category ? [NSString stringWithFormat:@"%@ %@", [self categoryTitle], [self nearText]] : (self.placesTitle ?: @"Results");
+    NSString *title = category ? [NSString stringWithFormat:@"%@ %@", [self categoryTitle], [self nearText]] : (self.placesTitle ?: LSLoc(@"Results"));
     NSString *footer = [self distanceNote];
-    if (footer && category) footer = [@"Nearest first. " stringByAppendingString:footer];
+    if (footer && category) footer = [LSLoc(@"Nearest first. ") stringByAppendingString:footer];
     return [LSSearchSection sectionWithTitle:title rows:rows footer:footer];
 }
 
@@ -1623,22 +1624,22 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
         case LSSearchPhaseSmart:
             break;
         case LSSearchPhaseShort:
-            if (!listed) [sections addObject:[self statusSection:@"Keep typing to see suggestions." symbol:@"character.cursor.ibeam" busy:NO]];
+            if (!listed) [sections addObject:[self statusSection:LSLoc(@"Keep typing to see suggestions.") symbol:@"character.cursor.ibeam" busy:NO]];
             break;
         case LSSearchPhaseTooLong:
-            [sections addObject:[self statusSection:@"That’s too long to search. Paste just the address, the coordinates or the map link." symbol:@"exclamationmark.circle" busy:NO]];
+            [sections addObject:[self statusSection:LSLoc(@"That’s too long to search. Paste just the address, the coordinates or the map link.") symbol:@"exclamationmark.circle" busy:NO]];
             offerCoordinates = YES;
             break;
         case LSSearchPhaseSuggesting:
             if (self.completions.count) [sections addObject:[self suggestionSection]];
-            else if (self.slow) [sections addObject:[self statusSection:@"Finding places…" symbol:nil busy:YES]];
+            else if (self.slow) [sections addObject:[self statusSection:LSLoc(@"Finding places…") symbol:nil busy:YES]];
             break;
         case LSSearchPhaseSuggestions:
             if (self.completions.count) {
                 [sections addObject:[self suggestionSection]];
             } else {
-                NSString *footer = self.suggestionsFailed ? @"Suggestions aren’t available right now. A full search may still work."
-                                                          : @"No suggestions match yet. A full search looks further.";
+                NSString *footer = self.suggestionsFailed ? LSLoc(@"Suggestions aren’t available right now. A full search may still work.")
+                                                          : LSLoc(@"No suggestions match yet. A full search looks further.");
                 [sections addObject:[LSSearchSection sectionWithTitle:nil rows:@[[self queryRow]] footer:footer]];
                 offerCoordinates = YES;
             }
@@ -1653,18 +1654,18 @@ typedef NS_OPTIONS(NSUInteger, LSSearchOptions) {
             } else {
                 BOOL widen = [self canWidenSearch];
                 [sections addObject:[self emptySection:@"mappin.slash" title:[self noResultsTitle] message:[self noResultsMessage]
-                                                action:widen ? @"Search a wider area" : nil actionSymbol:@"arrow.up.backward.and.arrow.down.forward"
+                                                action:widen ? LSLoc(@"Search a wider area") : nil actionSymbol:@"arrow.up.backward.and.arrow.down.forward"
                                               selector:widen ? @selector(widenSearch) : NULL]];
                 offerCoordinates = YES;
             }
             break;
         case LSSearchPhaseFailed:
-            [sections addObject:[self emptySection:@"wifi.exclamationmark" title:@"Search isn’t available" message:self.failure ?: @""
-                                            action:@"Try again" actionSymbol:@"arrow.clockwise" selector:@selector(retrySearch)]];
+            [sections addObject:[self emptySection:@"wifi.exclamationmark" title:LSLoc(@"Search isn’t available") message:self.failure ?: @""
+                                            action:LSLoc(@"Try again") actionSymbol:@"arrow.clockwise" selector:@selector(retrySearch)]];
             offerCoordinates = YES;
             break;
         case LSSearchPhasePaused:
-            [sections addObject:[self statusSection:@"Search paused while you were away. It picks up again when you return." symbol:@"pause.circle" busy:NO]];
+            [sections addObject:[self statusSection:LSLoc(@"Search paused while you were away. It picks up again when you return.") symbol:@"pause.circle" busy:NO]];
             break;
     }
     if (offerCoordinates) [sections addObject:[LSSearchSection sectionWithTitle:nil rows:@[[self coordinatesRow]] footer:nil]];
@@ -1871,15 +1872,15 @@ static NSString *LSRowSizeKey(LSSearchRow *row) {
     __weak typeof(self) weakSelf = self;
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(__unused NSArray<UIMenuElement *> *suggested) {
         NSMutableArray<UIMenuElement *> *items = [NSMutableArray array];
-        [items addObject:[UIAction actionWithTitle:@"Use this place" image:[UIImage systemImageNamed:@"mappin.and.ellipse"] identifier:nil handler:^(__unused UIAction *action) {
+        [items addObject:[UIAction actionWithTitle:LSLoc(@"Use this place") image:[UIImage systemImageNamed:@"mappin.and.ellipse"] identifier:nil handler:^(__unused UIAction *action) {
             [weakSelf choose:row.coordinate name:row.name];
         }]];
-        [items addObject:[UIAction actionWithTitle:@"Copy coordinates" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
-            [weakSelf copyText:LSCoordinateText(row.coordinate) message:@"Coordinates copied"];
+        [items addObject:[UIAction actionWithTitle:LSLoc(@"Copy coordinates") image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
+            [weakSelf copyText:LSCoordinateText(row.coordinate) message:LSLoc(@"Coordinates copied")];
         }]];
         if (row.address.length) {
-            [items addObject:[UIAction actionWithTitle:@"Copy address" image:[UIImage systemImageNamed:@"text.quote"] identifier:nil handler:^(__unused UIAction *action) {
-                [weakSelf copyText:row.address message:@"Address copied"];
+            [items addObject:[UIAction actionWithTitle:LSLoc(@"Copy address") image:[UIImage systemImageNamed:@"text.quote"] identifier:nil handler:^(__unused UIAction *action) {
+                [weakSelf copyText:row.address message:LSLoc(@"Address copied")];
             }]];
         }
         return [UIMenu menuWithTitle:row.name children:items];
@@ -1890,13 +1891,13 @@ static NSString *LSRowSizeKey(LSSearchRow *row) {
     if (row.kind != LSRowPlace || !CLLocationCoordinate2DIsValid(row.coordinate)) return @[];
     __weak typeof(self) weakSelf = self;
     NSMutableArray<UIAccessibilityCustomAction *> *actions = [NSMutableArray array];
-    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Copy coordinates" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
-        [weakSelf copyText:LSCoordinateText(row.coordinate) message:@"Coordinates copied"];
+    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Copy coordinates") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [weakSelf copyText:LSCoordinateText(row.coordinate) message:LSLoc(@"Coordinates copied")];
         return YES;
     }]];
     if (row.address.length) {
-        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Copy address" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
-            [weakSelf copyText:row.address message:@"Address copied"];
+        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Copy address") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+            [weakSelf copyText:row.address message:LSLoc(@"Address copied")];
             return YES;
         }]];
     }
@@ -1920,10 +1921,10 @@ static NSString *LSRowSizeKey(LSSearchRow *row) {
     BOOL typed = row && row.kind == LSRowPlace && CLLocationCoordinate2DIsValid(row.coordinate);
     entry.initialCoordinate = typed ? row.coordinate : self.initialCoordinate;
     __weak typeof(self) weakSelf = self;
-    entry.didChoose = ^(CLLocationCoordinate2D coordinate) { [weakSelf choose:coordinate name:@"Selected coordinates"]; };
+    entry.didChoose = ^(CLLocationCoordinate2D coordinate) { [weakSelf choose:coordinate name:LSLoc(@"Selected coordinates")]; };
     // Called instead of didChoose; keeps a name the entry screen found for the spot.
     entry.didChooseNamed = ^(CLLocationCoordinate2D coordinate, NSString *name) {
-        [weakSelf choose:coordinate name:name.length ? name : @"Selected coordinates"];
+        [weakSelf choose:coordinate name:name.length ? name : LSLoc(@"Selected coordinates")];
     };
     [self.navigationController pushViewController:entry animated:LSMapAnimationsEnabled()];
 }

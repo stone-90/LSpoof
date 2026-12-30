@@ -1,4 +1,5 @@
 #import "LSSteering.h"
+#import "LSLocalized.h"
 #import "LSRealLocation.h"
 #import "LSSpeed.h"
 #import "LSStick.h"
@@ -101,7 +102,7 @@ static NSNotificationName LSControllerNotification(const char *symbol) {
         // Something may have been applied in the meantime, and that wins.
         BOOL began = [session beginSteering] || (location && [session applyStaticCoordinate:location.coordinate] && [session beginSteering]);
         if (began) { [self becomeReady]; return; }
-        self.problem = [NSString stringWithFormat:@"%@ Apply a location first, then open the joystick.", failure ?: @"Your real location wasn’t found."];
+        self.problem = [NSString stringWithFormat:LSLoc(@"%@ Apply a location first, then open the joystick."), failure ?: LSLoc(@"Your real location wasn’t found.")];
         [self changed];
     }];
 }
@@ -251,7 +252,7 @@ static NSNotificationName LSControllerNotification(const char *symbol) {
     for (GCController *controller in [LSControllerClass() controllers]) if (controller.extendedGamepad || controller.microGamepad) [usable addObject:controller];
     self.controllers = usable;
     GCController *first = usable.firstObject;
-    self.controllerName = first ? (first.vendorName.length ? first.vendorName : @"Controller") : nil;
+    self.controllerName = first ? (first.vendorName.length ? first.vendorName : LSLoc(@"Controller")) : nil;
     if (!first && self.fromController) {
         // Its battery died or it was switched off with the stick held out.
         self.fromController = NO;

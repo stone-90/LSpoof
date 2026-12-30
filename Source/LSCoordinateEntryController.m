@@ -1,4 +1,5 @@
 #import "LSCoordinateEntryController.h"
+#import "LSLocalized.h"
 #import "LSUI.h"
 #import "LSPlaceNames.h"
 #import "LSFadingScroll.h"
@@ -154,11 +155,11 @@ static BOOL LSParseSingleAngle(NSString *text, BOOL latitude, double *value) {
 
 static NSString *LSNotationMessage(LSCoordinateNotation notation) {
     switch (notation) {
-        case LSCoordinateNotationSeconds: return @"Read as degrees, minutes and seconds.";
-        case LSCoordinateNotationMinutes: return @"Read as degrees and decimal minutes.";
+        case LSCoordinateNotationSeconds: return LSLoc(@"Read as degrees, minutes and seconds.");
+        case LSCoordinateNotationMinutes: return LSLoc(@"Read as degrees and decimal minutes.");
         case LSCoordinateNotationDecimal: break;
     }
-    return @"Read as decimal degrees.";
+    return LSLoc(@"Read as decimal degrees.");
 }
 
 #pragma mark - Formatting
@@ -170,8 +171,8 @@ static NSString *LSAngleText(double value, BOOL latitude, BOOL spoken) {
     double seconds = (hundredths % 6000) / 100.0;
     BOOL negative = value < 0;
     if (spoken) {
-        NSString *direction = latitude ? (negative ? @"south" : @"north") : (negative ? @"west" : @"east");
-        return [NSString stringWithFormat:@"%ld degrees, %ld minutes, %.2f seconds %@", degrees, minutes, seconds, direction];
+        NSString *direction = latitude ? (negative ? LSLoc(@"south") : LSLoc(@"north")) : (negative ? LSLoc(@"west") : LSLoc(@"east"));
+        return [NSString stringWithFormat:LSLoc(@"%ld degrees, %ld minutes, %.2f seconds %@"), degrees, minutes, seconds, direction];
     }
     NSString *letter = latitude ? (negative ? @"S" : @"N") : (negative ? @"W" : @"E");
     return [NSString stringWithFormat:@"%ld° %02ld′ %05.2f″ %@", degrees, minutes, seconds, letter];
@@ -181,9 +182,9 @@ static NSString *LSHemisphereText(CLLocationCoordinate2D coordinate) {
             fabs(coordinate.longitude), coordinate.longitude < 0 ? @"W" : @"E"];
 }
 static NSString *LSSpokenCoordinate(CLLocationCoordinate2D coordinate) {
-    return [NSString stringWithFormat:@"%@ degrees %@, %@ degrees %@",
-            LSFormatDecimal(fabs(coordinate.latitude), 6), coordinate.latitude < 0 ? @"south" : @"north",
-            LSFormatDecimal(fabs(coordinate.longitude), 6), coordinate.longitude < 0 ? @"west" : @"east"];
+    return [NSString stringWithFormat:LSLoc(@"%@ degrees %@, %@ degrees %@"),
+            LSFormatDecimal(fabs(coordinate.latitude), 6), coordinate.latitude < 0 ? LSLoc(@"south") : LSLoc(@"north"),
+            LSFormatDecimal(fabs(coordinate.longitude), 6), coordinate.longitude < 0 ? LSLoc(@"west") : LSLoc(@"east")];
 }
 // Also without the invisible direction marks that Arabic or Hebrew number formats put before a minus.
 static NSString *LSTrimmed(NSString *text) {
@@ -228,8 +229,8 @@ static NSString *LSPlacemarkContext(CLPlacemark *placemark, NSString *name) {
 }
 static NSString *LSMapAppName(LSMapApp app) {
     switch (app) {
-        case LSMapAppApple: return @"Apple Maps";
-        case LSMapAppGoogle: return @"Google Maps";
+        case LSMapAppApple: return LSLoc(@"Apple Maps");
+        case LSMapAppGoogle: return LSLoc(@"Google Maps");
         case LSMapAppWaze: return @"Waze";
     }
     return @"map";
@@ -244,12 +245,12 @@ static double LSBearingBetween(CLLocationCoordinate2D from, CLLocationCoordinate
 static NSString *LSMoveText(CLLocationCoordinate2D from, CLLocationCoordinate2D to) {
     CLLocationDistance distance = LSDistanceBetween(from, to);
     if (distance == CLLocationDistanceMax) return nil;
-    if (distance < 1) return [NSString stringWithFormat:@"Moved less than %@", LSDistanceText(1, NO)];
+    if (distance < 1) return [NSString stringWithFormat:LSLoc(@"Moved less than %@"), LSDistanceText(1, NO)];
     static NSArray<NSString *> *names;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{ names = @[@"north", @"northeast", @"east", @"southeast", @"south", @"southwest", @"west", @"northwest"]; });
+    dispatch_once(&once, ^{ names = @[LSLoc(@"north"), LSLoc(@"northeast"), LSLoc(@"east"), LSLoc(@"southeast"), LSLoc(@"south"), LSLoc(@"southwest"), LSLoc(@"west"), LSLoc(@"northwest")]; });
     long index = lround(LSBearingBetween(from, to) / 45) % 8;
-    return [NSString stringWithFormat:@"Moved %@ %@", LSDistanceText(distance, NO), names[(NSUInteger)index]];
+    return [NSString stringWithFormat:LSLoc(@"Moved %@ %@"), LSDistanceText(distance, NO), names[(NSUInteger)index]];
 }
 
 static NSString *const kLSMoveArrowSymbol = @"location.north.fill";
@@ -454,7 +455,7 @@ static BOOL LSMapDragTaught;
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Coordinates";
+    self.title = LSLoc(@"Coordinates");
     self.view.backgroundColor = UIColor.clearColor; // LSGlassSheet is behind it.
     [self buildMapCard];
     [self buildForm];
@@ -530,7 +531,7 @@ static BOOL LSMapDragTaught;
     hand.tintColor = UIColor.labelColor;
     LSCapSymbol(hand);
     hand.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithTextStyle:UIFontTextStyleCaption1 scale:UIImageSymbolScaleMedium];
-    UILabel *hintLabel = LSLabel(@"Drag to fine-tune", UIFontTextStyleCaption1);
+    UILabel *hintLabel = LSLabel(LSLoc(@"Drag to fine-tune"), UIFontTextStyleCaption1);
     hintLabel.font = LSFont(UIFontTextStyleCaption1, UIFontWeightSemibold, 17);
     hintLabel.numberOfLines = 1;
     UIStackView *hintRow = LSRow(@[hand, hintLabel], 5);
@@ -589,12 +590,12 @@ static BOOL LSMapDragTaught;
     self.readoutSubtitle.numberOfLines = 2;
     UIStackView *texts = LSStack(@[self.readoutTitle, self.readoutSubtitle], 2);
     texts.isAccessibilityElement = YES;
-    texts.accessibilityLabel = @"Preview";
+    texts.accessibilityLabel = LSLoc(@"Preview");
     texts.accessibilityTraits = UIAccessibilityTraitStaticText;
     [texts setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
     self.readoutText = texts;
-    self.undoButton = LSChipButton(@"Undo", @"arrow.uturn.backward");
-    self.undoButton.accessibilityHint = @"Restores the coordinates from before the last change.";
+    self.undoButton = LSChipButton(LSLoc(@"Undo"), @"arrow.uturn.backward");
+    self.undoButton.accessibilityHint = LSLoc(@"Restores the coordinates from before the last change.");
     self.undoButton.hidden = YES;
     [self.undoButton setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [self.undoButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
@@ -608,8 +609,8 @@ static BOOL LSMapDragTaught;
     LSCapSymbol(self.clipboardButton);
     self.clipboardButton.configuration = copyConfig;
     self.clipboardButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.clipboardButton.accessibilityLabel = @"Copy coordinates";
-    self.clipboardButton.largeContentTitle = @"Copy coordinates";
+    self.clipboardButton.accessibilityLabel = LSLoc(@"Copy coordinates");
+    self.clipboardButton.largeContentTitle = LSLoc(@"Copy coordinates");
     self.clipboardButton.showsLargeContentViewer = YES;
     [self.clipboardButton addInteraction:[[UILargeContentViewerInteraction alloc] init]];
     self.clipboardButton.hidden = YES;
@@ -650,10 +651,10 @@ static BOOL LSMapDragTaught;
 - (UIToolbar *)toolbarWithPrevious:(BOOL)previous next:(BOOL)next sign:(BOOL)sign {
     UIToolbar *toolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, 0, 320, 44)];
     UIBarButtonItem *up = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"chevron.up"] style:UIBarButtonItemStylePlain target:self action:@selector(focusPrevious)];
-    up.accessibilityLabel = @"Previous field";
+    up.accessibilityLabel = LSLoc(@"Previous field");
     up.enabled = previous;
     UIBarButtonItem *down = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"chevron.down"] style:UIBarButtonItemStylePlain target:self action:@selector(focusNext)];
-    down.accessibilityLabel = @"Next field";
+    down.accessibilityLabel = LSLoc(@"Next field");
     down.enabled = next;
     UIBarButtonItem *gap = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
     gap.width = 8;
@@ -661,8 +662,8 @@ static BOOL LSMapDragTaught;
     if (sign) {
         // The Numbers and Punctuation keyboard hides its minus a page away; this flips it in place.
         UIBarButtonItem *flip = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"plus.forwardslash.minus"] style:UIBarButtonItemStylePlain target:self action:@selector(flipFocusedSign)];
-        flip.accessibilityLabel = @"Switch sign";
-        flip.accessibilityHint = @"Makes the value negative or positive, which switches the hemisphere.";
+        flip.accessibilityLabel = LSLoc(@"Switch sign");
+        flip.accessibilityHint = LSLoc(@"Makes the value negative or positive, which switches the hemisphere.");
         UIBarButtonItem *gap2 = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
         gap2.width = 16;
         [items addObjectsFromArray:@[gap2, flip]];
@@ -730,15 +731,15 @@ static UIView *LSEntryHeader(NSString *text) {
     [self.view addSubview:self.scroll];
 
     // One field that reads whatever was copied; the precise fields below stay editable.
-    self.smartField = LSNumberField(@"Paste or type coordinates");
-    self.smartField.placeholder = @"Coordinates or a map link";
+    self.smartField = LSNumberField(LSLoc(@"Paste or type coordinates"));
+    self.smartField.placeholder = LSLoc(@"Coordinates or a map link");
     self.smartField.keyboardType = UIKeyboardTypeDefault;
     self.smartField.autocapitalizationType = UITextAutocapitalizationTypeNone;
     self.smartField.smartQuotesType = UITextSmartQuotesTypeNo; // Curly quotes are accepted, but straight ones are what people expect to see.
     self.smartField.smartDashesType = UITextSmartDashesTypeNo;
     self.smartField.font = LSFont(UIFontTextStyleBody, UIFontWeightRegular, 34);
     self.smartField.returnKeyType = UIReturnKeyDone;
-    self.smartField.accessibilityHint = @"Accepts decimal degrees, degrees minutes and seconds, or an Apple Maps, Google Maps or Waze link.";
+    self.smartField.accessibilityHint = LSLoc(@"Accepts decimal degrees, degrees minutes and seconds, or an Apple Maps, Google Maps or Waze link.");
     UIView *glyphBox = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 40, 44)];
     UIImageView *glyph = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"text.viewfinder"]];
     glyph.tintColor = UIColor.secondaryLabelColor;
@@ -775,14 +776,14 @@ static UIView *LSEntryHeader(NSString *text) {
     self.smartStatus = [[LSEntryStatusView alloc] init];
     self.smartCard = LSInsetPanel(LSStack(@[self.smartRow, self.smartStatus], 10));
 
-    self.latitudeField = LSNumberField(@"Latitude");
-    self.longitudeField = LSNumberField(@"Longitude");
+    self.latitudeField = LSNumberField(LSLoc(@"Latitude"));
+    self.longitudeField = LSNumberField(LSLoc(@"Longitude"));
     self.fieldBaseColor = self.latitudeField.backgroundColor;
     // Big tabular digits: the numbers are the point of this screen.
     UIFont *valueFont = [[UIFontMetrics metricsForTextStyle:UIFontTextStyleTitle3] scaledFontForFont:[UIFont monospacedDigitSystemFontOfSize:20 weight:UIFontWeightMedium] maximumPointSize:40];
     for (UITextField *field in @[self.latitudeField, self.longitudeField]) {
         field.font = valueFont;
-        field.placeholder = @"Decimal degrees";
+        field.placeholder = LSLoc(@"Decimal degrees");
     }
     self.latitudeField.returnKeyType = UIReturnKeyNext;
     self.longitudeField.returnKeyType = UIReturnKeyDone;
@@ -790,8 +791,8 @@ static UIView *LSEntryHeader(NSString *text) {
     self.longitudeHemisphere = [self hemisphereButtonWithSymbol:@"arrow.left.arrow.right"];
     self.latitudeStatus = [[LSEntryStatusView alloc] init];
     self.longitudeStatus = [[LSEntryStatusView alloc] init];
-    self.latitudeRow = [self rowWithTitle:@"Latitude" field:self.latitudeField hemisphere:self.latitudeHemisphere status:self.latitudeStatus];
-    self.longitudeRow = [self rowWithTitle:@"Longitude" field:self.longitudeField hemisphere:self.longitudeHemisphere status:self.longitudeStatus];
+    self.latitudeRow = [self rowWithTitle:LSLoc(@"Latitude") field:self.latitudeField hemisphere:self.latitudeHemisphere status:self.latitudeStatus];
+    self.longitudeRow = [self rowWithTitle:LSLoc(@"Longitude") field:self.longitudeField hemisphere:self.longitudeHemisphere status:self.longitudeStatus];
     UIView *fieldsCard = LSInsetPanel(LSStack(@[self.latitudeRow, LSSeparator(), self.longitudeRow], 14));
     // N and E are not equally wide; their fields end at the same place.
     [self.latitudeHemisphere.widthAnchor constraintEqualToAnchor:self.longitudeHemisphere.widthAnchor].active = YES;
@@ -804,7 +805,7 @@ static UIView *LSEntryHeader(NSString *text) {
         [field addTarget:self action:@selector(editingChanged:) forControlEvents:UIControlEventEditingChanged];
     }
 
-    UIStackView *stack = LSStack(@[LSEntryHeader(@"Paste or type"), self.smartCard, LSEntryHeader(@"Latitude and longitude"), fieldsCard], LSSpaceS);
+    UIStackView *stack = LSStack(@[LSEntryHeader(LSLoc(@"Paste or type")), self.smartCard, LSEntryHeader(LSLoc(@"Latitude and longitude")), fieldsCard], LSSpaceS);
     [stack setCustomSpacing:LSSpaceXL afterView:self.smartCard];
     [self.scroll addSubview:stack];
     [NSLayoutConstraint activateConstraints:@[
@@ -822,7 +823,7 @@ static UIView *LSEntryHeader(NSString *text) {
     self.footer = [[LSPassThroughView alloc] init];
     self.footer.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:self.footer];
-    self.chooseButton = LSButton(@"Use this spot", @"mappin.and.ellipse", YES);
+    self.chooseButton = LSButton(LSLoc(@"Use this spot"), @"mappin.and.ellipse", YES);
     UIButtonConfiguration *config = self.chooseButton.configuration;
     config.titleAlignment = UIButtonConfigurationTitleAlignmentCenter;
     config.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
@@ -989,18 +990,18 @@ static UIView *LSEntryHeader(NSString *text) {
 - (void)refreshStatusForField:(UITextField *)field strict:(BOOL)strict {
     BOOL latitude = field == self.latitudeField;
     LSEntryStatusView *status = latitude ? self.latitudeStatus : self.longitudeStatus;
-    NSString *range = latitude ? @"From −90 (south) to 90 (north)." : @"From −180 (west) to 180 (east).";
+    NSString *range = latitude ? LSLoc(@"From −90 (south) to 90 (north).") : LSLoc(@"From −180 (west) to 180 (east).");
     NSString *text = LSTrimmed(field.text);
     NSNumber *value = LSParseDecimal(text, NSLocale.currentLocale);
     double limit = latitude ? 90 : 180;
     if (value && fabs(value.doubleValue) <= limit) {
         [status setTone:LSEntryToneSuccess text:LSAngleText(value.doubleValue, latitude, NO) spoken:LSAngleText(value.doubleValue, latitude, YES)];
     } else if (value) {
-        [status setTone:LSEntryToneError text:latitude ? @"Latitude goes from −90 to 90." : @"Longitude goes from −180 to 180." spoken:nil];
+        [status setTone:LSEntryToneError text:latitude ? LSLoc(@"Latitude goes from −90 to 90.") : LSLoc(@"Longitude goes from −180 to 180.") spoken:nil];
     } else if (strict && text.length) {
-        [status setTone:LSEntryToneError text:[NSString stringWithFormat:@"Enter a number like %@, with a point or comma for decimals.", LSFormatDecimal(latitude ? 48.8584 : 2.2945, 4)] spoken:nil];
+        [status setTone:LSEntryToneError text:[NSString stringWithFormat:LSLoc(@"Enter a number like %@, with a point or comma for decimals."), LSFormatDecimal(latitude ? 48.8584 : 2.2945, 4)] spoken:nil];
     } else if (strict) {
-        [status setTone:LSEntryToneError text:latitude ? @"Enter a latitude from −90 to 90." : @"Enter a longitude from −180 to 180." spoken:nil];
+        [status setTone:LSEntryToneError text:latitude ? LSLoc(@"Enter a latitude from −90 to 90.") : LSLoc(@"Enter a longitude from −180 to 180.") spoken:nil];
     } else {
         [status setTone:LSEntryToneNeutral text:range spoken:nil];
     }
@@ -1015,18 +1016,18 @@ static UIView *LSEntryHeader(NSString *text) {
     return value != nil;
 }
 - (void)showSmartHint {
-    [self.smartStatus setTone:LSEntryToneNeutral text:@"Try 48.8584, 2.2945 · 48°51′30″N 2°17′40″E · a map link"
-                       spoken:@"Accepts decimal degrees such as 48.8584, 2.2945, degrees minutes and seconds, or a map link."];
+    [self.smartStatus setTone:LSEntryToneNeutral text:LSLoc(@"Try 48.8584, 2.2945 · 48°51′30″N 2°17′40″E · a map link")
+                       spoken:LSLoc(@"Accepts decimal degrees such as 48.8584, 2.2945, degrees minutes and seconds, or a map link.")];
 }
 - (void)refreshHemisphereButton:(UIButton *)button {
     BOOL latitude = button == self.latitudeHemisphere;
     BOOL negative = LSTextIsNegative((latitude ? self.latitudeField : self.longitudeField).text);
     NSString *letter = latitude ? (negative ? @"S" : @"N") : (negative ? @"W" : @"E");
-    NSString *word = latitude ? (negative ? @"South" : @"North") : (negative ? @"West" : @"East");
-    NSString *other = latitude ? (negative ? @"north" : @"south") : (negative ? @"east" : @"west");
-    button.accessibilityLabel = latitude ? @"Latitude hemisphere" : @"Longitude hemisphere";
+    NSString *word = latitude ? (negative ? LSLoc(@"South") : LSLoc(@"North")) : (negative ? LSLoc(@"West") : LSLoc(@"East"));
+    NSString *other = latitude ? (negative ? LSLoc(@"north") : LSLoc(@"south")) : (negative ? LSLoc(@"east") : LSLoc(@"west"));
+    button.accessibilityLabel = latitude ? LSLoc(@"Latitude hemisphere") : LSLoc(@"Longitude hemisphere");
     button.accessibilityValue = word;
-    button.accessibilityHint = [NSString stringWithFormat:@"Switches to %@.", other];
+    button.accessibilityHint = [NSString stringWithFormat:LSLoc(@"Switches to %@."), other];
     button.largeContentTitle = word;
     if ([button.configuration.title isEqualToString:letter]) return;
     void (^apply)(void) = ^{
@@ -1043,14 +1044,14 @@ static UIView *LSEntryHeader(NSString *text) {
 - (void)refreshChooseButton {
     BOOL valid = self.hasPreview;
     // Stays enabled: a tap on an incomplete form says what is missing and goes there.
-    NSString *subtitle = self.keyboardVisible ? nil : valid ? LSCoordinateText(self.previewCoordinate) : @"Enter a latitude and longitude";
+    NSString *subtitle = self.keyboardVisible ? nil : valid ? LSCoordinateText(self.previewCoordinate) : LSLoc(@"Enter a latitude and longitude");
     UIButtonConfiguration *config = self.chooseButton.configuration;
     if (!(config.subtitle == subtitle || [config.subtitle isEqualToString:subtitle])) {
         config.subtitle = subtitle;
         self.chooseButton.configuration = config;
     }
     self.chooseButton.accessibilityValue = valid ? LSSpokenCoordinate(self.previewCoordinate) : nil;
-    self.chooseButton.accessibilityHint = valid ? nil : @"Enter a latitude and longitude first.";
+    self.chooseButton.accessibilityHint = valid ? nil : LSLoc(@"Enter a latitude and longitude first.");
 }
 
 #pragma mark Editing
@@ -1068,7 +1069,7 @@ static UIView *LSEntryHeader(NSString *text) {
     LSCoordinateNotation notation;
     if (LSParseCoordinateText(text, &pair, &notation) || LSParseCoordinateText(string, &pair, &notation)) {
         [self invalidateSmartLookup];
-        [self fillCoordinate:pair name:nil message:@"Split the pasted pair into latitude and longitude." feedback:YES];
+        [self fillCoordinate:pair name:nil message:LSLoc(@"Split the pasted pair into latitude and longitude.") feedback:YES];
         return NO;
     }
     if ([LSMapLinks firstMapLinkInText:string]) {
@@ -1080,7 +1081,7 @@ static UIView *LSEntryHeader(NSString *text) {
         field.text = LSFormatDecimal(single, 6);
         [self fieldEdited:field immediate:YES];
         [self flashField:field];
-        LSAnnounce([NSString stringWithFormat:@"Converted to %@", field.text]);
+        LSAnnounce([NSString stringWithFormat:LSLoc(@"Converted to %@"), field.text]);
         return NO;
     }
     return YES;
@@ -1200,7 +1201,7 @@ static UIView *LSEntryHeader(NSString *text) {
     BOOL explicit = trigger != LSSmartTriggerTyping;
     if (explicit && [text isEqualToString:self.readSmartText]) return YES;
     if (text.length > 2048) {
-        if (explicit) [self smartFailure:@"That's too long to read as coordinates." haptic:trigger == LSSmartTriggerPaste];
+        if (explicit) [self smartFailure:LSLoc(@"That's too long to read as coordinates.") haptic:trigger == LSSmartTriggerPaste];
         return NO;
     }
     CLLocationCoordinate2D coordinate;
@@ -1218,7 +1219,7 @@ static UIView *LSEntryHeader(NSString *text) {
     }
     if (!explicit) { [self showSmartHint]; return NO; }
     BOOL looksLikeLink = [text rangeOfString:@"://"].location != NSNotFound || [text.lowercaseString hasPrefix:@"www."];
-    [self smartFailure:looksLikeLink ? @"That link isn't from Apple Maps, Google Maps or Waze." : @"Couldn't read that. Try 48.8584, 2.2945 or 48°51′30″N 2°17′40″E."
+    [self smartFailure:looksLikeLink ? LSLoc(@"That link isn't from Apple Maps, Google Maps or Waze.") : LSLoc(@"Couldn't read that. Try 48.8584, 2.2945 or 48°51′30″N 2°17′40″E.")
                 haptic:trigger == LSSmartTriggerPaste];
     return NO;
 }
@@ -1231,8 +1232,8 @@ static UIView *LSEntryHeader(NSString *text) {
 - (void)openMapLink:(NSURL *)url feedback:(BOOL)feedback {
     NSUInteger revision = self.smartRevision;
     if (![LSMapLinks needsResolving:url]) { [self useMapLink:[LSMapLinks parseURL:url] revision:revision feedback:feedback]; return; }
-    [self.smartStatus setTone:LSEntryToneWorking text:@"Opening the link…" spoken:nil];
-    if (feedback) LSAnnounce(@"Opening the link");
+    [self.smartStatus setTone:LSEntryToneWorking text:LSLoc(@"Opening the link…") spoken:nil];
+    if (feedback) LSAnnounce(LSLoc(@"Opening the link"));
     __weak typeof(self) weakSelf = self;
     [LSMapLinks resolveURL:url completion:^(NSURL *resolved, NSString *html) {
         typeof(self) self = weakSelf;
@@ -1242,31 +1243,31 @@ static UIView *LSEntryHeader(NSString *text) {
             // Apple place links with only a place id name their coordinate in the page.
             LSMapLinkPlace *place = [LSMapLinks placeFromHTML:html];
             if (place.hasCoordinate) {
-                [self fillCoordinate:CLLocationCoordinate2DMake(place.latitude, place.longitude) name:place.name message:@"Read from the map link." feedback:feedback];
+                [self fillCoordinate:CLLocationCoordinate2DMake(place.latitude, place.longitude) name:place.name message:LSLoc(@"Read from the map link.") feedback:feedback];
                 return;
             }
         }
         if (!link) {
-            [self smartFailure:resolved ? @"That link doesn't name a place LSpoof can read." : @"The link could not be opened. Check your connection and try again." haptic:feedback];
+            [self smartFailure:resolved ? LSLoc(@"That link doesn't name a place LSpoof can read.") : LSLoc(@"The link could not be opened. Check your connection and try again.") haptic:feedback];
             return;
         }
         [self useMapLink:link revision:revision feedback:feedback];
     }];
 }
 - (void)useMapLink:(LSMapLink *)link revision:(NSUInteger)revision feedback:(BOOL)feedback {
-    if (!link.places.count) { [self smartFailure:@"That link doesn't name a place LSpoof can read." haptic:feedback]; return; }
+    if (!link.places.count) { [self smartFailure:LSLoc(@"That link doesn't name a place LSpoof can read.") haptic:feedback]; return; }
     // Directions name several places; the destination is the one people mean.
     BOOL directions = link.isDirections && link.places.count > 1;
     LSMapLinkPlace *place = directions ? link.places.lastObject : link.places.firstObject;
     NSString *app = LSMapAppName(link.app);
-    NSString *message = directions ? [NSString stringWithFormat:@"Used the destination of the %@ directions.", app]
-                                   : [NSString stringWithFormat:@"Read from the %@ link.", app];
+    NSString *message = directions ? [NSString stringWithFormat:LSLoc(@"Used the destination of the %@ directions."), app]
+                                   : [NSString stringWithFormat:LSLoc(@"Read from the %@ link."), app];
     if (place.hasCoordinate) {
         [self fillCoordinate:CLLocationCoordinate2DMake(place.latitude, place.longitude) name:place.name message:message feedback:feedback];
         return;
     }
-    if (!place.query.length) { [self smartFailure:@"That link doesn't name a place LSpoof can read." haptic:feedback]; return; }
-    [self.smartStatus setTone:LSEntryToneWorking text:[NSString stringWithFormat:@"Finding “%@”…", place.query] spoken:nil];
+    if (!place.query.length) { [self smartFailure:LSLoc(@"That link doesn't name a place LSpoof can read.") haptic:feedback]; return; }
+    [self.smartStatus setTone:LSEntryToneWorking text:[NSString stringWithFormat:LSLoc(@"Finding “%@”…"), place.query] spoken:nil];
     MKLocalSearchRequest *request = [[MKLocalSearchRequest alloc] init];
     request.naturalLanguageQuery = place.query;
     if (place.hasHint) request.region = LSRegionAround(CLLocationCoordinate2DMake(place.hintLatitude, place.hintLongitude), 30000);
@@ -1282,8 +1283,8 @@ static UIView *LSEntryHeader(NSString *text) {
         if (!item || !CLLocationCoordinate2DIsValid(coordinate)) {
             if (!place.hasHint) {
                 [self smartFailure:error && error.code != MKErrorPlacemarkNotFound
-                    ? @"Place lookup is unavailable right now. Check your connection and try again."
-                    : [NSString stringWithFormat:@"Couldn't find “%@” from the link.", place.query] haptic:feedback];
+                    ? LSLoc(@"Place lookup is unavailable right now. Check your connection and try again.")
+                    : [NSString stringWithFormat:LSLoc(@"Couldn't find “%@” from the link."), place.query] haptic:feedback];
                 return;
             }
             // The map view the link was made from is the best remaining guess.
@@ -1347,7 +1348,7 @@ static UIView *LSEntryHeader(NSString *text) {
     self.moveNote = nil;
     [self refreshStatusForField:self.latitudeField strict:NO];
     [self refreshStatusForField:self.longitudeField strict:NO];
-    [self.smartStatus setTone:LSEntryToneNeutral text:@"Restored the previous coordinates." spoken:nil];
+    [self.smartStatus setTone:LSEntryToneNeutral text:LSLoc(@"Restored the previous coordinates.") spoken:nil];
     [self updateDraftPreviewImmediately:YES];
     [self flashField:self.latitudeField];
     [self flashField:self.longitudeField];
@@ -1369,7 +1370,7 @@ static UIView *LSEntryHeader(NSString *text) {
     for (NSItemProvider *candidate in itemProviders) {
         if ([candidate canLoadObjectOfClass:NSString.class] || [candidate canLoadObjectOfClass:NSURL.class]) { provider = candidate; break; }
     }
-    if (!provider) { [self smartFailure:@"The clipboard doesn't hold any text." haptic:YES]; return; }
+    if (!provider) { [self smartFailure:LSLoc(@"The clipboard doesn't hold any text.") haptic:YES]; return; }
     __weak typeof(self) weakSelf = self;
     void (^deliver)(NSString *) = ^(NSString *text) {
         dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf receivePastedText:text]; });
@@ -1387,8 +1388,8 @@ static UIView *LSEntryHeader(NSString *text) {
 - (void)receivePastedText:(NSString *)text {
     if (self.finished) return;
     NSString *trimmed = LSTrimmed(text);
-    if (!trimmed.length) { [self smartFailure:@"The clipboard is empty." haptic:YES]; return; }
-    if (trimmed.length > 2048) { [self smartFailure:@"That's too long to read as coordinates." haptic:YES]; return; }
+    if (!trimmed.length) { [self smartFailure:LSLoc(@"The clipboard is empty.") haptic:YES]; return; }
+    if (trimmed.length > 2048) { [self smartFailure:LSLoc(@"That's too long to read as coordinates.") haptic:YES]; return; }
     [self takeSmartText:trimmed trigger:LSSmartTriggerPaste];
 }
 
@@ -1539,7 +1540,7 @@ static UIView *LSEntryHeader(NSString *text) {
     if ([self.readoutIconSymbol isEqualToString:kLSMoveArrowSymbol]) [self showReadoutIcon:@"mappin.circle.fill" tint:LSAccentColor() rotation:0 dissolve:YES];
     self.readoutTitle.font = self.coordinateFont;
     self.readoutTitle.text = LSHemisphereText(center);
-    self.readoutSubtitle.text = @"Release to use this spot";
+    self.readoutSubtitle.text = LSLoc(@"Release to use this spot");
 }
 
 #pragma mark Dragging the map
@@ -1662,7 +1663,7 @@ static UIView *LSEntryHeader(NSString *text) {
     NSString *text = LSHemisphereText(self.previewCoordinate);
     UIPasteboard.generalPasteboard.string = text; // Writing never triggers the paste prompt.
     LSHapticSuccess();
-    LSShowToastAbove(self.view, self.footer, [NSString stringWithFormat:@"Copied %@", text], @"doc.on.doc");
+    LSShowToastAbove(self.view, self.footer, [NSString stringWithFormat:LSLoc(@"Copied %@"), text], @"doc.on.doc");
     // The button itself confirms the copy for a moment.
     NSUInteger token = ++self.clipboardFlashToken;
     [self showClipboardSymbol:@"checkmark" color:LSSuccessColor()];
@@ -1691,20 +1692,20 @@ static UIView *LSEntryHeader(NSString *text) {
     if (!self.hasPreview) { self.readoutText.accessibilityCustomActions = nil; return; }
     __weak typeof(self) weakSelf = self;
     NSMutableArray<UIAccessibilityCustomAction *> *actions = [NSMutableArray array];
-    NSArray<NSArray *> *moves = @[@[@"north", @10, @0], @[@"south", @-10, @0], @[@"east", @0, @10], @[@"west", @0, @-10]];
+    NSArray<NSArray *> *moves = @[@[LSLoc(@"north"), @10, @0], @[LSLoc(@"south"), @-10, @0], @[LSLoc(@"east"), @0, @10], @[LSLoc(@"west"), @0, @-10]];
     NSString *step = LSDistanceText(10, NO); // "33 ft" or "10 m"
     for (NSArray *move in moves) {
         double north = [move[1] doubleValue], east = [move[2] doubleValue];
-        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:[NSString stringWithFormat:@"Move %@ %@", step, move[0]]
+        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:[NSString stringWithFormat:LSLoc(@"Move %@ %@"), step, move[0]]
                                                                actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             return [weakSelf nudgeNorth:north east:east];
         }]];
     }
-    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Copy coordinates" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Copy coordinates") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
         return [weakSelf putCoordinatesOnClipboard];
     }]];
     if (undo) {
-        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Undo" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Undo") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             typeof(self) self = weakSelf;
             if (!self || self.undoButton.hidden) return NO;
             [self undoLastChange];
@@ -1750,8 +1751,8 @@ static UIView *LSEntryHeader(NSString *text) {
         state = LSReadoutStateEmpty;
         symbol = @"mappin.slash";
         tint = UIColor.secondaryLabelColor;
-        title = @"No spot yet";
-        subtitle = @"Paste or type a latitude and longitude.";
+        title = LSLoc(@"No spot yet");
+        subtitle = LSLoc(@"Paste or type a latitude and longitude.");
         spoken = [NSString stringWithFormat:@"%@. %@", title, subtitle];
     } else {
         NSString *name = [self previewName], *context = [self previewContext];
@@ -1771,7 +1772,7 @@ static UIView *LSEntryHeader(NSString *text) {
             state = LSReadoutStateCoordinate;
             title = coordinate;
             // Always one subtitle line, so the sticky header never jumps while a lookup runs.
-            subtitle = self.moveNote ?: (self.geocoding ? @"Looking up this place…" : @"Dropped pin");
+            subtitle = self.moveNote ?: (self.geocoding ? LSLoc(@"Looking up this place…") : LSLoc(@"Dropped pin"));
             spoken = [NSString stringWithFormat:@"%@. %@", LSSpokenCoordinate(self.previewCoordinate), subtitle];
         }
     }
@@ -1919,15 +1920,15 @@ static UIView *LSEntryHeader(NSString *text) {
 }
 - (NSArray<UIKeyCommand *> *)keyCommands {
     UIKeyCommand *use = [UIKeyCommand keyCommandWithInput:@"\r" modifierFlags:UIKeyModifierCommand action:@selector(choose)];
-    use.discoverabilityTitle = @"Use this spot";
+    use.discoverabilityTitle = LSLoc(@"Use this spot");
     NSMutableArray<UIKeyCommand *> *commands = [NSMutableArray arrayWithObjects:[UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(cancel)], use, nil];
     // Option + arrow nudges the spot like the VoiceOver actions; arrows stay with text while editing.
     if (self.hasPreview && !self.finished && !self.isEditingField) {
         NSString *step = LSDistanceText(10, NO);
-        NSArray<NSArray<NSString *> *> *moves = @[@[UIKeyInputUpArrow, @"north"], @[UIKeyInputDownArrow, @"south"], @[UIKeyInputRightArrow, @"east"], @[UIKeyInputLeftArrow, @"west"]];
+        NSArray<NSArray<NSString *> *> *moves = @[@[UIKeyInputUpArrow, LSLoc(@"north")], @[UIKeyInputDownArrow, LSLoc(@"south")], @[UIKeyInputRightArrow, LSLoc(@"east")], @[UIKeyInputLeftArrow, LSLoc(@"west")]];
         for (NSArray<NSString *> *move in moves) {
             UIKeyCommand *nudge = [UIKeyCommand keyCommandWithInput:move[0] modifierFlags:UIKeyModifierAlternate action:@selector(nudgeFromKeyCommand:)];
-            nudge.discoverabilityTitle = [NSString stringWithFormat:@"Move %@ %@", step, move[1]];
+            nudge.discoverabilityTitle = [NSString stringWithFormat:LSLoc(@"Move %@ %@"), step, move[1]];
             [commands addObject:nudge];
         }
     }

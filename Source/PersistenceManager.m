@@ -1,4 +1,5 @@
 #import "PersistenceManager.h"
+#import "LSLocalized.h"
 #import <os/lock.h>
 
 // Plaintext NSUserDefaults in the host sandbox; readable by the host process and device backups.
@@ -347,7 +348,7 @@ static const NSUInteger kLSMaxRecentLocations = 5;
 - (void)recordRecentCoordinate:(CLLocationCoordinate2D)coordinate name:(NSString *)name {
     if (![self isValidLatitude:coordinate.latitude longitude:coordinate.longitude]) return;
     NSString *validName = [name isKindOfClass:NSString.class] ? [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : nil;
-    if (!validName.length) validName = @"Selected location";
+    if (!validName.length) validName = LSLoc(@"Selected location");
     if (validName.length > 120) validName = [validName substringToIndex:120];
     os_unfair_lock_lock(&_lock);
     [self reloadRecentsLocked];

@@ -1,4 +1,5 @@
 #import "MapPickerViewController+Private.h"
+#import "LSLocalized.h"
 
 // Plenty for a building or a field; a longer path is better imported as a GPX file.
 static const NSUInteger kLSMaximumDrawnPoints = 500;
@@ -103,13 +104,13 @@ static const NSUInteger kLSMaximumDrawnPoints = 500;
     self.drawLabel = LSLabel(@"", UIFontTextStyleFootnote);
     self.drawLabel.font = LSFont(UIFontTextStyleFootnote, UIFontWeightSemibold, 22);
     self.drawLabel.textAlignment = NSTextAlignmentCenter;
-    UIButton *cancel = LSTextButton(@"Cancel", nil);
-    cancel.accessibilityHint = @"Stops drawing and leaves the line as it was.";
+    UIButton *cancel = LSTextButton(LSLoc(@"Cancel"), nil);
+    cancel.accessibilityHint = LSLoc(@"Stops drawing and leaves the line as it was.");
     [cancel addTarget:self action:@selector(cancelDrawingTapped) forControlEvents:UIControlEventTouchUpInside];
-    self.drawUndoButton = LSIconButton(@"arrow.uturn.backward", @"Undo last point");
+    self.drawUndoButton = LSIconButton(@"arrow.uturn.backward", LSLoc(@"Undo last point"));
     [self.drawUndoButton addTarget:self action:@selector(undoDrawnPoint) forControlEvents:UIControlEventTouchUpInside];
-    UIButton *done = LSTextButton(@"Done", nil);
-    done.accessibilityHint = @"Uses this path and builds the route.";
+    UIButton *done = LSTextButton(LSLoc(@"Done"), nil);
+    done.accessibilityHint = LSLoc(@"Uses this path and builds the route.");
     [done addTarget:self action:@selector(finishDrawing) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *buttons = LSRow(@[cancel, self.drawUndoButton, done], 12);
     buttons.distribution = UIStackViewDistributionEqualSpacing;
@@ -148,7 +149,7 @@ static const NSUInteger kLSMaximumDrawnPoints = 500;
     [self setSheetHeight:LSSheetLow animated:YES];
     [self focusMapOnDrawing];
     LSHapticSelection();
-    LSAnnounce([NSString stringWithFormat:@"Drawing %@. Tap the map along the way, in order, then Done.", title]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"Drawing %@. Tap the map along the way, in order, then Done."), title]);
     if (UIAccessibilityIsVoiceOverRunning()) UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, self.drawLabel);
 }
 
@@ -170,9 +171,9 @@ static const NSUInteger kLSMaximumDrawnPoints = 500;
 
 - (void)updateDrawLabel {
     NSUInteger count = [self drawnPointCount];
-    self.drawLabel.text = count == 0 ? @"Tap along the way, in order"
-        : (count >= kLSMaximumDrawnPoints ? @"That is the most points a drawn line can have"
-                                          : [NSString stringWithFormat:@"%lu %@ · tap to add more", (unsigned long)count, count == 1 ? @"point" : @"points"]);
+    self.drawLabel.text = count == 0 ? LSLoc(@"Tap along the way, in order")
+        : (count >= kLSMaximumDrawnPoints ? LSLoc(@"That is the most points a drawn line can have")
+                                          : [NSString stringWithFormat:LSLoc(@"%lu %@ · tap to add more"), (unsigned long)count, count == 1 ? LSLoc(@"point") : LSLoc(@"points")]);
     self.drawUndoButton.enabled = count > 0;
 }
 
@@ -201,7 +202,7 @@ static const NSUInteger kLSMaximumDrawnPoints = 500;
     [self.drawPoints appendBytes:&coordinate length:sizeof coordinate];
     [self refreshDrawing];
     [self updateDrawLabel];
-    LSAnnounce([NSString stringWithFormat:@"Point %lu added", (unsigned long)count + 1]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"Point %lu added"), (unsigned long)count + 1]);
 }
 
 - (void)undoDrawnPoint {
@@ -211,7 +212,7 @@ static const NSUInteger kLSMaximumDrawnPoints = 500;
     LSHapticSelection();
     [self refreshDrawing];
     [self updateDrawLabel];
-    LSAnnounce([NSString stringWithFormat:@"Point %lu removed", (unsigned long)count]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"Point %lu removed"), (unsigned long)count]);
 }
 
 - (void)endDrawing {
@@ -229,7 +230,7 @@ static const NSUInteger kLSMaximumDrawnPoints = 500;
     if (!self.isDrawingPath) return;
     [self endDrawing];
     LSHapticSelection();
-    LSAnnounce(@"Drawing canceled. The line is as it was.");
+    LSAnnounce(LSLoc(@"Drawing canceled. The line is as it was."));
     // Starting to draw stopped a lookup that was still running.
     if (!self.fetchedRoute) [self fetchRoute];
     else if (self.visitWaitsForDrawing) [self rebuildAfterVisitChange];

@@ -1,4 +1,5 @@
 #import "LSMiniPlayer.h"
+#import "LSLocalized.h"
 #import "LSRoads.h"
 #import "LSUI.h"
 #import "LSUnits.h"
@@ -16,8 +17,8 @@ static NSString *LSPlayerDetail(BOOL narrow) {
     NSString *state = LSPlaybackState(engine, NULL, &heldUp, &wait);
     if (isfinite(wait)) return [NSString stringWithFormat:@"%@ · %@", state, LSCountdownText(wait)];
     // On the narrowest screens the time and the speed only fit without the word.
-    NSString *left = isfinite(rest) ? [LSTimeLeftText(rest, NO) stringByAppendingString:narrow && !heldUp ? @"" : @" left"]
-                                    : [NSString stringWithFormat:@"%@ to go", LSDistanceText(MAX(0, engine.totalDistance - engine.distanceCovered), NO)];
+    NSString *left = isfinite(rest) ? [LSTimeLeftText(rest, NO) stringByAppendingString:narrow && !heldUp ? @"" : LSLoc(@" left")]
+                                    : [NSString stringWithFormat:LSLoc(@"%@ to go"), LSDistanceText(MAX(0, engine.totalDistance - engine.distanceCovered), NO)];
     if (heldUp) return [NSString stringWithFormat:@"%@ · %@", state, left];
     // On the street the name and the numbers say it; in a garage or a drive-thru it is worth a word.
     NSString *speed = LSSpeedText(engine.currentSpeed * 3.6);
@@ -64,7 +65,7 @@ static NSString *LSPlayerDetail(BOOL narrow) {
     _bar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     _bar.isAccessibilityElement = YES;
     _bar.accessibilityTraits = UIAccessibilityTraitButton | UIAccessibilityTraitUpdatesFrequently;
-    _bar.accessibilityHint = @"Opens LSpoof.";
+    _bar.accessibilityHint = LSLoc(@"Opens LSpoof.");
     [_bar addTarget:self action:@selector(barTapped) forControlEvents:UIControlEventTouchUpInside];
     [_bar addTarget:self action:@selector(barPressed) forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
     [_bar addTarget:self action:@selector(barReleased) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel | UIControlEventTouchDragExit];
@@ -86,9 +87,9 @@ static NSString *LSPlayerDetail(BOOL narrow) {
     _text = LSStack(@[_title, _detail], 1);
     _text.userInteractionEnabled = NO;
     [_text setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
-    _slower = LSTransportButton(@"tortoise.fill", @"Slower", kLSPlayerButton, NO);
-    _play = LSTransportButton(@"pause.fill", @"Pause route", kLSPlayerButton, YES);
-    _faster = LSTransportButton(@"hare.fill", @"Faster", kLSPlayerButton, NO);
+    _slower = LSTransportButton(@"tortoise.fill", LSLoc(@"Slower"), kLSPlayerButton, NO);
+    _play = LSTransportButton(@"pause.fill", LSLoc(@"Pause route"), kLSPlayerButton, YES);
+    _faster = LSTransportButton(@"hare.fill", LSLoc(@"Faster"), kLSPlayerButton, NO);
     [_slower addTarget:self action:@selector(slowerTapped) forControlEvents:UIControlEventTouchUpInside];
     [_play addTarget:self action:@selector(playTapped) forControlEvents:UIControlEventTouchUpInside];
     [_faster addTarget:self action:@selector(fasterTapped) forControlEvents:UIControlEventTouchUpInside];
@@ -228,7 +229,7 @@ static NSString *LSPlayerDetail(BOOL narrow) {
 - (void)refresh {
     if (!_isOpen || _arrived) return;
     LSRoute *route = LSSessionController.shared.retainedRoute;
-    LSPlayerSetText(_title, route.destinationTitle ?: @"Route");
+    LSPlayerSetText(_title, route.destinationTitle ?: LSLoc(@"Route"));
     BOOL paused = LSSessionController.shared.snapshot.mode == LSSessionModePaused;
     if (paused != _paused || !_play.tag) {
         _paused = paused;
@@ -237,7 +238,7 @@ static NSString *LSPlayerDetail(BOOL narrow) {
         UIButtonConfiguration *config = _play.configuration;
         config.image = [UIImage systemImageNamed:paused ? @"play.fill" : @"pause.fill"];
         _play.configuration = config;
-        _play.accessibilityLabel = _play.largeContentTitle = paused ? @"Resume route" : @"Pause route";
+        _play.accessibilityLabel = _play.largeContentTitle = paused ? LSLoc(@"Resume route") : LSLoc(@"Pause route");
     }
     if (!_words) LSPlayerSetText(_detail, LSPlayerDetail(self.bounds.size.width < 340));
     NSString *label = [NSString stringWithFormat:@"%@, %@", _title.text, _detail.text];
@@ -262,7 +263,7 @@ static NSString *LSPlayerDetail(BOOL narrow) {
     if (!_isOpen || _arrived) return;
     _arrived = YES;
     [UIView transitionWithView:_text duration:0.25 options:UIViewAnimationOptionTransitionCrossDissolve | UIViewAnimationOptionAllowUserInteraction
-                    animations:^{ self->_detail.text = @"Arrived"; } completion:nil];
+                    animations:^{ self->_detail.text = LSLoc(@"Arrived"); } completion:nil];
     LSAnimate(^{ for (UIView *button in @[self->_slower, self->_play, self->_faster]) button.alpha = 0; }, nil);
 }
 

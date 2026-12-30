@@ -1,4 +1,5 @@
 #import "MapPickerViewController+Private.h"
+#import "LSLocalized.h"
 #import "PersistenceManager.h"
 #import "LSMapLinks.h"
 #import "LSPlaceSearchController.h"
@@ -45,7 +46,7 @@ static NSString *LSSavedAgo(NSDate *date) {
         formatter = [[NSRelativeDateTimeFormatter alloc] init];
         formatter.unitsStyle = NSRelativeDateTimeFormatterUnitsStyleFull;
     });
-    if (fabs(date.timeIntervalSinceNow) < 60) return @"just now";
+    if (fabs(date.timeIntervalSinceNow) < 60) return LSLoc(@"just now");
     return [formatter localizedStringForDate:date relativeToDate:NSDate.date];
 }
 static NSString *LSSavedCapitalized(NSString *text) {
@@ -100,20 +101,20 @@ static void LSSavedPlaceStyle(NSString *name, NSString **symbol, UIColor **color
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         rules = @[
-            @[@"house.fill", UIColor.systemBlueColor, @[@"home", @"house", @"apartment", @"flat", @"parents", @"mom", @"mum", @"dad"]],
-            @[@"briefcase.fill", UIColor.systemBrownColor, @[@"work", @"office", @"job", @"hq", @"studio"]],
-            @[@"graduationcap.fill", UIColor.systemIndigoColor, @[@"school", @"university", @"uni", @"college", @"campus", @"library"]],
-            @[@"cup.and.saucer.fill", UIColor.systemOrangeColor, @[@"cafe", @"café", @"coffee", @"bakery"]],
-            @[@"fork.knife", UIColor.systemOrangeColor, @[@"restaurant", @"food", @"lunch", @"dinner", @"breakfast", @"pizza", @"burger", @"sushi"]],
-            @[@"wineglass.fill", UIColor.systemPurpleColor, @[@"bar", @"pub", @"club"]],
-            @[@"dumbbell.fill", UIColor.systemPinkColor, @[@"gym", @"fitness", @"workout", @"yoga"]],
-            @[@"leaf.fill", UIColor.systemGreenColor, @[@"park", @"garden", @"forest", @"trail", @"lake", @"beach", @"mountain", @"camp"]],
-            @[@"airplane", UIColor.systemTealColor, @[@"airport", @"flight", @"terminal"]],
-            @[@"bed.double.fill", UIColor.systemTealColor, @[@"hotel", @"hostel", @"motel", @"airbnb"]],
-            @[@"tram.fill", UIColor.systemTealColor, @[@"station", @"train", @"metro", @"subway", @"tram", @"bus"]],
-            @[@"cross.case.fill", UIColor.systemRedColor, @[@"hospital", @"clinic", @"doctor", @"dentist", @"pharmacy"]],
-            @[@"bag.fill", UIColor.systemPurpleColor, @[@"shop", @"store", @"mall", @"market", @"supermarket", @"grocery"]],
-            @[@"person.2.fill", UIColor.systemCyanColor, @[@"friend", @"friends"]]
+            @[@"house.fill", UIColor.systemBlueColor, @[@"home", @"house", @"apartment", @"flat", @"parents", @"mom", @"mum", @"dad", @"家", @"公寓", @"父母"]],
+            @[@"briefcase.fill", UIColor.systemBrownColor, @[@"work", @"office", @"job", @"hq", @"studio", @"公司", @"办公", @"工作", @"单位", @"工作室"]],
+            @[@"graduationcap.fill", UIColor.systemIndigoColor, @[@"school", @"university", @"uni", @"college", @"campus", @"library", @"学校", @"大学", @"学院", @"校区", @"图书馆"]],
+            @[@"cup.and.saucer.fill", UIColor.systemOrangeColor, @[@"cafe", @"café", @"coffee", @"bakery", @"咖啡", @"面包", @"烘焙"]],
+            @[@"fork.knife", UIColor.systemOrangeColor, @[@"restaurant", @"food", @"lunch", @"dinner", @"breakfast", @"pizza", @"burger", @"sushi", @"餐厅", @"饭店", @"美食", @"午餐", @"晚餐", @"早餐"]],
+            @[@"wineglass.fill", UIColor.systemPurpleColor, @[@"bar", @"pub", @"club", @"酒吧", @"酒馆"]],
+            @[@"dumbbell.fill", UIColor.systemPinkColor, @[@"gym", @"fitness", @"workout", @"yoga", @"健身", @"瑜伽"]],
+            @[@"leaf.fill", UIColor.systemGreenColor, @[@"park", @"garden", @"forest", @"trail", @"lake", @"beach", @"mountain", @"camp", @"公园", @"花园", @"森林", @"海滩", @"湖", @"山", @"露营"]],
+            @[@"airplane", UIColor.systemTealColor, @[@"airport", @"flight", @"terminal", @"机场", @"航站楼"]],
+            @[@"bed.double.fill", UIColor.systemTealColor, @[@"hotel", @"hostel", @"motel", @"airbnb", @"酒店", @"宾馆", @"旅馆", @"民宿"]],
+            @[@"tram.fill", UIColor.systemTealColor, @[@"station", @"train", @"metro", @"subway", @"tram", @"bus", @"车站", @"地铁", @"高铁", @"火车", @"公交"]],
+            @[@"cross.case.fill", UIColor.systemRedColor, @[@"hospital", @"clinic", @"doctor", @"dentist", @"pharmacy", @"医院", @"诊所", @"牙科", @"药店"]],
+            @[@"bag.fill", UIColor.systemPurpleColor, @[@"shop", @"store", @"mall", @"market", @"supermarket", @"grocery", @"商店", @"商场", @"超市", @"市场", @"便利店"]],
+            @[@"person.2.fill", UIColor.systemCyanColor, @[@"friend", @"friends", @"朋友"]]
         ];
     });
     NSArray<NSString *> *words = [name.lowercaseString componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet];
@@ -122,6 +123,9 @@ static void LSSavedPlaceStyle(NSString *name, NSString **symbol, UIColor **color
             if (!word.length) continue;
             NSString *singular = word.length > 3 && [word hasSuffix:@"s"] ? [word substringToIndex:word.length - 1] : word;
             if ([rule[2] containsObject:word] || [rule[2] containsObject:singular]) { *symbol = rule[0]; *color = rule[1]; return; }
+        }
+        for (NSString *keyword in rule[2]) {
+            if (keyword.length && [keyword characterAtIndex:0] > 127 && [name containsString:keyword]) { *symbol = rule[0]; *color = rule[1]; return; }
         }
     }
     *symbol = @"bookmark.fill";
@@ -303,7 +307,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     _spinner.translatesAutoresizingMaskIntoConstraints = NO;
     _spinner.hidesWhenStopped = YES;
     [_spinner startAnimating];
-    _fallback = LSLabel(@"Map preview unavailable", UIFontTextStyleFootnote);
+    _fallback = LSLabel(LSLoc(@"Map preview unavailable"), UIFontTextStyleFootnote);
     _fallback.translatesAutoresizingMaskIntoConstraints = NO;
     _fallback.textColor = UIColor.secondaryLabelColor;
     _fallback.textAlignment = NSTextAlignmentCenter;
@@ -563,8 +567,8 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     _titleLabel = LSLabel(@"", UIFontTextStyleBody);
     _titleLabel.font = LSFont(UIFontTextStyleBody, UIFontWeightSemibold, 30);
     [_titleLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
-    _appliedPill = LSPillLabel(@"Applied now", LSSuccessColor());
-    _savedPill = LSPillLabel(@"Saved", LSAccentTextColor());
+    _appliedPill = LSPillLabel(LSLoc(@"Applied now"), LSSuccessColor());
+    _savedPill = LSPillLabel(LSLoc(@"Saved"), LSAccentTextColor());
     for (UILabel *pill in @[_appliedPill, _savedPill]) {
         [pill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
         [pill setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
@@ -788,37 +792,37 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     self.savedReferenceCoordinate = kCLLocationCoordinate2DInvalid;
     self.savedSessionMode = -1;
 
-    self.editSavedButton = LSTextButton(@"Reorder", @"arrow.up.arrow.down");
-    self.editSavedButton.accessibilityUserInputLabels = @[@"Reorder", @"Reorder places"];
+    self.editSavedButton = LSTextButton(LSLoc(@"Reorder"), @"arrow.up.arrow.down");
+    self.editSavedButton.accessibilityUserInputLabels = @[LSLoc(@"Reorder"), LSLoc(@"Reorder places")];
     [self.editSavedButton addTarget:self action:@selector(toggleSavedEditing) forControlEvents:UIControlEventTouchUpInside];
-    self.savedClearButton = LSTextButton(@"Clear", nil);
-    self.savedClearButton.accessibilityLabel = @"Clear recent locations";
-    self.savedClearButton.accessibilityUserInputLabels = @[@"Clear recents", @"Clear"];
+    self.savedClearButton = LSTextButton(LSLoc(@"Clear"), nil);
+    self.savedClearButton.accessibilityLabel = LSLoc(@"Clear recent locations");
+    self.savedClearButton.accessibilityUserInputLabels = @[LSLoc(@"Clear recents"), LSLoc(@"Clear")];
     [self.savedClearButton addTarget:self action:@selector(clearRecents) forControlEvents:UIControlEventTouchUpInside];
     // Saved routes have no header button; a hidden one keeps the header the same height.
     UIButton *noButton = LSTextButton(@"", nil);
     noButton.hidden = YES;
-    self.savedSectionHeaders = @[[[LSSavedSectionHeader alloc] initWithTitle:@"Saved places" button:self.editSavedButton],
-                                 [[LSSavedSectionHeader alloc] initWithTitle:@"Saved routes" button:noButton],
-                                 [[LSSavedSectionHeader alloc] initWithTitle:@"Recently applied" button:self.savedClearButton]];
+    self.savedSectionHeaders = @[[[LSSavedSectionHeader alloc] initWithTitle:LSLoc(@"Saved places") button:self.editSavedButton],
+                                 [[LSSavedSectionHeader alloc] initWithTitle:LSLoc(@"Saved routes") button:noButton],
+                                 [[LSSavedSectionHeader alloc] initWithTitle:LSLoc(@"Recently applied") button:self.savedClearButton]];
 
     self.savedEmptyHolder = [[UIView alloc] init];
     self.savedEmptyHolder.hidden = YES;
     __weak typeof(self) weakSelf = self;
-    self.savedTip = LSTipView(@"hand.tap.fill", @"Tap a place to preview it",
-                              @"Swipe right to apply it now. Touch and hold for a map preview, sharing and more.", ^{
+    self.savedTip = LSTipView(@"hand.tap.fill", LSLoc(@"Tap a place to preview it"),
+                              LSLoc(@"Swipe right to apply it now. Touch and hold for a map preview, sharing and more."), ^{
         ls_savedTipDone = YES;
         [weakSelf savedHeaderChangedAnimated:YES];
     });
     self.savedTip.hidden = YES;
     UISearchTextField *filter = [[UISearchTextField alloc] init];
     filter.translatesAutoresizingMaskIntoConstraints = NO;
-    filter.placeholder = @"Filter places";
+    filter.placeholder = LSLoc(@"Filter places");
     filter.font = LSFont(UIFontTextStyleBody, UIFontWeightRegular, 28);
     filter.adjustsFontForContentSizeCategory = YES;
     filter.returnKeyType = UIReturnKeyDone;
     filter.autocorrectionType = UITextAutocorrectionTypeNo;
-    filter.accessibilityLabel = @"Filter saved places and recents";
+    filter.accessibilityLabel = LSLoc(@"Filter saved places and recents");
     filter.hidden = YES;
     [filter addTarget:self action:@selector(savedFilterChanged) forControlEvents:UIControlEventEditingChanged];
     [filter addTarget:filter action:@selector(resignFirstResponder) forControlEvents:UIControlEventEditingDidEndOnExit];
@@ -872,11 +876,11 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
 - (void)updateEditButton {
     BOOL editing = self.savedReordering;
     UIButtonConfiguration *configuration = self.editSavedButton.configuration;
-    configuration.title = editing ? @"Done" : @"Reorder";
+    configuration.title = editing ? LSLoc(@"Done") : LSLoc(@"Reorder");
     configuration.image = editing ? nil : [UIImage systemImageNamed:@"arrow.up.arrow.down"];
     self.editSavedButton.configuration = configuration;
-    self.editSavedButton.accessibilityLabel = editing ? @"Done reordering" : @"Reorder saved places";
-    self.editSavedButton.accessibilityUserInputLabels = editing ? @[@"Done"] : @[@"Reorder", @"Reorder places"];
+    self.editSavedButton.accessibilityLabel = editing ? LSLoc(@"Done reordering") : LSLoc(@"Reorder saved places");
+    self.editSavedButton.accessibilityUserInputLabels = editing ? @[@"Done"] : @[LSLoc(@"Reorder"), LSLoc(@"Reorder places")];
 }
 - (NSString *)savedFilterText {
     return [self.savedFilterField.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] ?: @"";
@@ -1057,31 +1061,31 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSSavedSectionHeader *routeHeader = (LSSavedSectionHeader *)self.savedSectionHeaders[LSSavedRoutesSection];
     LSSavedSectionHeader *recentHeader = (LSSavedSectionHeader *)self.savedSectionHeaders.lastObject;
     unsigned long routes = self.allSavedRouteCount, routeCapacity = LSRouteStore.capacity;
-    NSString *routeCount = filtering ? [NSString stringWithFormat:@"%lu of %lu", (unsigned long)self.savedRoutes.count, routes]
-        : (routes >= routeCapacity * 4 / 5 ? [NSString stringWithFormat:@"%lu of %lu", routes, routeCapacity] : [NSString stringWithFormat:@"%lu", routes]);
+    NSString *routeCount = filtering ? [NSString stringWithFormat:LSLoc(@"%lu of %lu"), (unsigned long)self.savedRoutes.count, routes]
+        : (routes >= routeCapacity * 4 / 5 ? [NSString stringWithFormat:LSLoc(@"%lu of %lu"), routes, routeCapacity] : [NSString stringWithFormat:@"%lu", routes]);
     [routeHeader setCountText:routes ? routeCount : @""];
-    routeHeader.heading.accessibilityLabel = routes ? [NSString stringWithFormat:@"Saved routes, %@%@", routeCount, filtering ? @" match" : @""] : @"Saved routes";
+    routeHeader.heading.accessibilityLabel = routes ? [NSString stringWithFormat:LSLoc(@"Saved routes, %@%@"), routeCount, filtering ? LSLoc(@" match") : @""] : LSLoc(@"Saved routes");
     unsigned long total = self.allSavedPlaces.count, visible = self.savedPlaces.count, capacity = BookmarksManager.capacity;
     // The limit only matters once it is near.
     BOOL nearLimit = total >= capacity * 4 / 5;
     if (filtering) {
-        [savedHeader setCountText:[NSString stringWithFormat:@"%lu of %lu", visible, total]];
-        savedHeader.heading.accessibilityLabel = [NSString stringWithFormat:@"Saved places, %lu of %lu match", visible, total];
+        [savedHeader setCountText:[NSString stringWithFormat:LSLoc(@"%lu of %lu"), visible, total]];
+        savedHeader.heading.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Saved places, %lu of %lu match"), visible, total];
     } else {
-        [savedHeader setCountText:total == 0 ? @"" : (nearLimit ? [NSString stringWithFormat:@"%lu of %lu", total, capacity] : [NSString stringWithFormat:@"%lu", total])];
-        savedHeader.heading.accessibilityLabel = total == 0 ? @"Saved places" : (nearLimit ? [NSString stringWithFormat:@"Saved places, %lu of %lu", total, capacity]
-                                                                                       : [NSString stringWithFormat:@"Saved places, %lu", total]);
+        [savedHeader setCountText:total == 0 ? @"" : (nearLimit ? [NSString stringWithFormat:LSLoc(@"%lu of %lu"), total, capacity] : [NSString stringWithFormat:@"%lu", total])];
+        savedHeader.heading.accessibilityLabel = total == 0 ? LSLoc(@"Saved places") : (nearLimit ? [NSString stringWithFormat:LSLoc(@"Saved places, %lu of %lu"), total, capacity]
+                                                                                       : [NSString stringWithFormat:LSLoc(@"Saved places, %lu"), total]);
     }
-    NSString *recentCount = filtering && self.allRecentCount ? [NSString stringWithFormat:@"%lu of %lu", (unsigned long)self.recents.count, (unsigned long)self.allRecentCount] : @"";
+    NSString *recentCount = filtering && self.allRecentCount ? [NSString stringWithFormat:LSLoc(@"%lu of %lu"), (unsigned long)self.recents.count, (unsigned long)self.allRecentCount] : @"";
     [recentHeader setCountText:recentCount];
-    recentHeader.heading.accessibilityLabel = recentCount.length ? [NSString stringWithFormat:@"Recently applied, %@ match", recentCount] : @"Recently applied";
+    recentHeader.heading.accessibilityLabel = recentCount.length ? [NSString stringWithFormat:LSLoc(@"Recently applied, %@ match"), recentCount] : LSLoc(@"Recently applied");
     self.editSavedButton.hidden = total < 2;
     self.editSavedButton.enabled = visible > 1 && !filtering;
     // Nothing to clear means no Clear button, rather than one that explains itself after a tap.
     self.savedClearButton.hidden = self.allRecentCount == 0 || filtering;
     [self updateEditButton];
     BOOL showFilter = total + routes >= LSSavedFilterThreshold || filtering;
-    self.savedFilterField.placeholder = routes ? @"Filter places and routes" : @"Filter places";
+    self.savedFilterField.placeholder = routes ? LSLoc(@"Filter places and routes") : LSLoc(@"Filter places");
     if (!showFilter && self.savedFilterField.isFirstResponder) [self.savedFilterField resignFirstResponder];
     self.savedFilterField.hidden = !showFilter;
     self.savedTip.hidden = nothing || ls_savedTipDone;
@@ -1096,11 +1100,11 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     for (UIView *child in self.savedEmptyHolder.subviews) [child removeFromSuperview];
     if (!nothing) return;
     BOOL save = self.hasSelection;
-    UIButton *action = LSButton(save ? @"Save current spot" : @"Pick a place on the map", save ? @"bookmark.fill" : @"map.fill", YES);
-    action.accessibilityHint = save ? @"Names the spot selected on the Location tab and saves it." : @"Opens the Location tab, where you can drop a pin.";
+    UIButton *action = LSButton(save ? LSLoc(@"Save current spot") : LSLoc(@"Pick a place on the map"), save ? @"bookmark.fill" : @"map.fill", YES);
+    action.accessibilityHint = save ? LSLoc(@"Names the spot selected on the Location tab and saves it.") : LSLoc(@"Opens the Location tab, where you can drop a pin.");
     [action addTarget:self action:save ? @selector(saveSelectedPlace) : @selector(showLocationTabFromSaved) forControlEvents:UIControlEventTouchUpInside];
-    UIView *empty = LSEmptyState(@"bookmark", @"No saved places yet",
-                                 @"Save spots you use often and apply them in one tap. Drop a pin and tap Save, or touch and hold anywhere on the map. Routes you save on the Route tab show up here too.", action);
+    UIView *empty = LSEmptyState(@"bookmark", LSLoc(@"No saved places yet"),
+                                 LSLoc(@"Save spots you use often and apply them in one tap. Drop a pin and tap Save, or touch and hold anywhere on the map. Routes you save on the Route tab show up here too."), action);
     empty.translatesAutoresizingMaskIntoConstraints = NO;
     [self.savedEmptyHolder addSubview:empty];
     NSLayoutConstraint *bottom = [empty.bottomAnchor constraintEqualToAnchor:self.savedEmptyHolder.bottomAnchor];
@@ -1115,10 +1119,10 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
 - (void)updateSavedHint {
     NSString *text = nil, *spoken = nil;
     if (self.savedReordering) {
-        text = @"Drag the handles to reorder, then tap Done.";
-        spoken = @"Reordering. Use the Move up and Move down actions on each place, then Done.";
+        text = LSLoc(@"Drag the handles to reorder, then tap Done.");
+        spoken = LSLoc(@"Reordering. Use the Move up and Move down actions on each place, then Done.");
     } else if ([self savedShowsDistances]) {
-        text = @"Distances are from the applied location.";
+        text = LSLoc(@"Distances are from the applied location.");
     }
     self.savedHint.text = text;
     self.savedHint.accessibilityLabel = spoken ?: text;
@@ -1142,11 +1146,11 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         if (![strongSelf savedFilterText].length) {
             // Cleared: everything is back.
             unsigned long all = strongSelf.allSavedPlaces.count + strongSelf.allSavedRouteCount + strongSelf.allRecentCount;
-            if (all) LSAnnounce(all == 1 ? @"Showing 1 place." : [NSString stringWithFormat:@"Showing all %lu places.", all]);
+            if (all) LSAnnounce(all == 1 ? LSLoc(@"Showing 1 place.") : [NSString stringWithFormat:LSLoc(@"Showing all %lu places."), all]);
             return;
         }
         unsigned long count = strongSelf.savedPlaces.count + strongSelf.savedRoutes.count + strongSelf.recents.count;
-        LSAnnounce(count == 0 ? @"No matches." : (count == 1 ? @"1 place matches." : [NSString stringWithFormat:@"%lu places match.", count]));
+        LSAnnounce(count == 0 ? LSLoc(@"No matches.") : (count == 1 ? LSLoc(@"1 place matches.") : [NSString stringWithFormat:LSLoc(@"%lu places match."), count]));
     });
 }
 - (void)showLocationTabFromSaved {
@@ -1170,7 +1174,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     [self updateSavedHint];
     [self savedHeaderChangedAnimated:YES];
     if (!self.savedReordering) [self reconfigureVisibleSavedRows];
-    LSAnnounce(self.savedReordering ? @"Reordering saved places." : @"Done reordering.");
+    LSAnnounce(self.savedReordering ? LSLoc(@"Reordering saved places.") : LSLoc(@"Done reordering."));
 }
 
 #pragma mark - Rows
@@ -1231,16 +1235,16 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         // No saved match can still be a place: the row opens place search with the same text.
         BOOL search = [key isEqualToString:LSSavedNoMatchKey];
         if (search) {
-            title = [NSString stringWithFormat:@"No matches for “%@”", [self savedFilterText]];
-            message = [NSString stringWithFormat:@"Search places for “%@”", [self savedFilterText]];
+            title = [NSString stringWithFormat:LSLoc(@"No matches for “%@”"), [self savedFilterText]];
+            message = [NSString stringWithFormat:LSLoc(@"Search places for “%@”"), [self savedFilterText]];
             symbol = @"magnifyingglass";
         } else if ([key isEqualToString:LSSavedEmptyKey]) {
-            title = @"No saved places yet";
-            message = self.recents.count ? @"Swipe left on a recent location to save it, or touch and hold the map." : @"Drop a pin and tap Save, or touch and hold the map.";
+            title = LSLoc(@"No saved places yet");
+            message = self.recents.count ? LSLoc(@"Swipe left on a recent location to save it, or touch and hold the map.") : LSLoc(@"Drop a pin and tap Save, or touch and hold the map.");
             symbol = @"bookmark";
         } else {
-            title = @"Nothing applied yet";
-            message = @"Places you apply show up here, newest first.";
+            title = LSLoc(@"Nothing applied yet");
+            message = LSLoc(@"Places you apply show up here, newest first.");
             symbol = @"clock";
         }
         [cell setBadgeSymbol:symbol color:UIColor.systemGrayColor muted:YES];
@@ -1257,7 +1261,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         cell.selectionStyle = search ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
         cell.accessibilityLabel = title;
         cell.accessibilityValue = message;
-        cell.accessibilityHint = search ? @"Opens place search with this text." : nil;
+        cell.accessibilityHint = search ? LSLoc(@"Opens place search with this text.") : nil;
         cell.accessibilityTraits = search ? UIAccessibilityTraitButton : UIAccessibilityTraitStaticText;
         cell.accessibilityCustomActions = nil;
         return;
@@ -1275,23 +1279,23 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     [cell setTitle:name color:UIColor.labelColor match:LSSavedMatchRange(name, filter, YES)];
     // One calm secondary line: distance, age, wander.
     NSMutableArray<NSString *> *line = [NSMutableArray array], *spoken = [NSMutableArray array];
-    if (active) [spoken addObject:@"Applied now"];
+    if (active) [spoken addObject:LSLoc(@"Applied now")];
     if (!active && CLLocationCoordinate2DIsValid(self.savedReferenceCoordinate)) {
         CLLocationDistance meters = LSSavedDistanceBetween(self.savedReferenceCoordinate, coordinate);
-        [line addObject:[NSString stringWithFormat:@"%@ away", LSDistanceText(meters, NO)]];
-        [spoken addObject:[NSString stringWithFormat:@"%@ from the applied location", LSDistanceText(meters, YES)]];
+        [line addObject:[NSString stringWithFormat:LSLoc(@"%@ away"), LSDistanceText(meters, NO)]];
+        [spoken addObject:[NSString stringWithFormat:LSLoc(@"%@ from the applied location"), LSDistanceText(meters, YES)]];
     }
     if (date) {
         NSString *ago = LSSavedAgo(date);
         [line addObject:line.count ? ago : LSSavedCapitalized(ago)];
-        [spoken addObject:[NSString stringWithFormat:@"%@ %@", saved ? @"Saved" : @"Applied", ago]];
+        [spoken addObject:[NSString stringWithFormat:@"%@ %@", saved ? LSLoc(@"Saved") : LSLoc(@"Applied"), ago]];
     }
     if (place && isfinite(place.radius)) {
-        NSString *wander = place.radius > 0 ? [NSString stringWithFormat:@"wanders %@ m", LSFormatDecimal(place.radius, 0)] : @"stays put";
+        NSString *wander = place.radius > 0 ? [NSString stringWithFormat:LSLoc(@"wanders %@ m"), LSFormatDecimal(place.radius, 0)] : LSLoc(@"stays put");
         [line addObject:line.count ? wander : LSSavedCapitalized(wander)];
-        [spoken addObject:place.radius > 0 ? [NSString stringWithFormat:@"Wanders within %@ meters", LSFormatDecimal(place.radius, 0)] : @"Doesn’t wander"];
+        [spoken addObject:place.radius > 0 ? [NSString stringWithFormat:LSLoc(@"Wanders within %@ meters"), LSFormatDecimal(place.radius, 0)] : LSLoc(@"Doesn’t wander")];
     }
-    if (match) [spoken addObject:[NSString stringWithFormat:@"Saved as %@", match.name]];
+    if (match) [spoken addObject:[NSString stringWithFormat:LSLoc(@"Saved as %@"), match.name]];
     cell.detailLabel.text = LSJoinFacts(line);
     cell.detailLabel.textColor = UIColor.secondaryLabelColor;
     LSSetHidden(cell.detailLabel, line.count == 0, NO);
@@ -1301,7 +1305,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSSetHidden(cell.appliedPill, !active, NO);
     LSSetHidden(cell.savedPill, active || !match, NO);
     cell.moreButton.menu = [self menuForPath:path];
-    cell.moreButton.accessibilityLabel = [NSString stringWithFormat:@"Actions for %@", name];
+    cell.moreButton.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Actions for %@"), name];
     cell.accessoryView = cell.moreButton;
     cell.accessoryType = UITableViewCellAccessoryNone;
     // Only while reordering: a row that kept it was once left with a handle after a delete.
@@ -1309,7 +1313,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     cell.accessibilityLabel = name;
     cell.accessibilityValue = [spoken componentsJoinedByString:@", "];
-    cell.accessibilityHint = @"Shows it on the map.";
+    cell.accessibilityHint = LSLoc(@"Shows it on the map.");
     cell.accessibilityTraits = UIAccessibilityTraitButton;
     cell.accessibilityCustomActions = [self savedAccessibilityActionsForPath:path key:key name:name coordinate:coordinate cell:cell];
 }
@@ -1321,25 +1325,25 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         return [[UIAccessibilityCustomAction alloc] initWithName:title actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) { block(); return YES; }];
     };
     NSMutableArray<UIAccessibilityCustomAction *> *actions = [NSMutableArray array];
-    [actions addObject:make(@"Apply now", ^{ [weakSelf applySavedKey:key coordinate:coordinate name:name]; })];
+    [actions addObject:make(LSLoc(@"Apply now"), ^{ [weakSelf applySavedKey:key coordinate:coordinate name:name]; })];
     if ([key hasPrefix:@"r|"]) {
         NSDictionary *entry = self.recents[path.row];
-        [actions addObject:make(@"Save place", ^{ [weakSelf namePlace:name coordinate:coordinate identifier:nil]; })];
-        [actions addObject:make(@"Copy coordinates", ^{ [weakSelf copySavedCoordinate:coordinate]; })];
-        [actions addObject:make(@"Share", ^{ [weakSelf shareSavedName:name coordinate:coordinate key:key]; })];
-        [actions addObject:make(@"Remove from recents", ^{ [weakSelf removeRecent:entry]; })];
+        [actions addObject:make(LSLoc(@"Save place"), ^{ [weakSelf namePlace:name coordinate:coordinate identifier:nil]; })];
+        [actions addObject:make(LSLoc(@"Copy coordinates"), ^{ [weakSelf copySavedCoordinate:coordinate]; })];
+        [actions addObject:make(LSLoc(@"Share"), ^{ [weakSelf shareSavedName:name coordinate:coordinate key:key]; })];
+        [actions addObject:make(LSLoc(@"Remove from recents"), ^{ [weakSelf removeRecent:entry]; })];
         return actions;
     }
     LSBookmark *place = self.savedPlaces[path.row];
     NSString *identifier = place.identifier;
     NSUInteger index = [self savedFullIndexOfID:identifier];
-    [actions addObject:make(@"Rename", ^{ [weakSelf namePlace:place.name coordinate:place.coordinate identifier:identifier]; })];
-    [actions addObject:make(@"Wander radius", ^{ [weakSelf presentRadiusChoicesForPlace:place from:weakCell]; })];
-    [actions addObject:make(@"Copy coordinates", ^{ [weakSelf copySavedCoordinate:coordinate]; })];
-    [actions addObject:make(@"Share", ^{ [weakSelf shareSavedName:name coordinate:coordinate key:key]; })];
-    if (index != NSNotFound && index > 0) [actions addObject:make(@"Move up", ^{ [weakSelf moveID:identifier offset:-1]; })];
-    if (index != NSNotFound && index + 1 < self.allSavedPlaces.count) [actions addObject:make(@"Move down", ^{ [weakSelf moveID:identifier offset:1]; })];
-    [actions addObject:make(@"Delete", ^{ [weakSelf deleteBookmark:place]; })];
+    [actions addObject:make(LSLoc(@"Rename"), ^{ [weakSelf namePlace:place.name coordinate:place.coordinate identifier:identifier]; })];
+    [actions addObject:make(LSLoc(@"Wander radius"), ^{ [weakSelf presentRadiusChoicesForPlace:place from:weakCell]; })];
+    [actions addObject:make(LSLoc(@"Copy coordinates"), ^{ [weakSelf copySavedCoordinate:coordinate]; })];
+    [actions addObject:make(LSLoc(@"Share"), ^{ [weakSelf shareSavedName:name coordinate:coordinate key:key]; })];
+    if (index != NSNotFound && index > 0) [actions addObject:make(LSLoc(@"Move up"), ^{ [weakSelf moveID:identifier offset:-1]; })];
+    if (index != NSNotFound && index + 1 < self.allSavedPlaces.count) [actions addObject:make(LSLoc(@"Move down"), ^{ [weakSelf moveID:identifier offset:1]; })];
+    [actions addObject:make(LSLoc(@"Delete"), ^{ [weakSelf deleteBookmark:place]; })];
     return actions;
 }
 
@@ -1388,7 +1392,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     [self setSelection:coordinate name:name];
     [self focusMapOnCoordinate:coordinate meters:2000 animated:LSMapAnimationsEnabled()];
     LSHapticSelection();
-    LSAnnounce(@"Place previewed. Apply location when you’re ready.");
+    LSAnnounce(LSLoc(@"Place previewed. Apply location when you’re ready."));
 }
 - (void)previewSavedPlace:(NSIndexPath *)path {
     if ([[self savedKeyAtPath:path] isEqualToString:LSSavedNoMatchKey]) { [self searchPlacesForSavedFilter]; return; }
@@ -1406,7 +1410,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     [self.savedFilterField resignFirstResponder];
     LSHapticSelection();
     LSPlaceSearchController *search = [[LSPlaceSearchController alloc] init];
-    search.title = @"Search places";
+    search.title = LSLoc(@"Search places");
     search.initialQuery = query;
     search.initialCoordinate = self.selectedCoordinate;
     search.searchRegion = self.mapView.region;
@@ -1458,7 +1462,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
 - (void)copySavedCoordinate:(CLLocationCoordinate2D)coordinate {
     UIPasteboard.generalPasteboard.string = LSCoordinateText(coordinate);
     LSHapticSelection();
-    [self showMessage:@"Coordinates copied." symbol:@"doc.on.doc.fill"];
+    [self showMessage:LSLoc(@"Coordinates copied.") symbol:@"doc.on.doc.fill"];
 }
 - (void)shareSavedName:(NSString *)name coordinate:(CLLocationCoordinate2D)coordinate key:(nullable NSString *)key {
     LSMapLinkPlace *place = [LSMapLinkPlace placeWithLatitude:coordinate.latitude longitude:coordinate.longitude name:name];
@@ -1478,7 +1482,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSHapticImpact(UIImpactFeedbackStyleMedium);
     [self reloadSavedPlacesAnimated:YES];
     __weak typeof(self) weakSelf = self;
-    LSShowActionToast(self.view, [self savedToastAnchorView], [NSString stringWithFormat:@"Deleted “%@”", place.name], @"trash.fill", @"Undo", ^{
+    LSShowActionToast(self.view, [self savedToastAnchorView], [NSString stringWithFormat:LSLoc(@"Deleted “%@”"), place.name], @"trash.fill", LSLoc(@"Undo"), ^{
         [weakSelf restoreBookmark:place index:index];
     });
 }
@@ -1494,7 +1498,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     }
     if (!identifier) {
         LSHapticWarning();
-        [self showMessage:@"The place could not be restored." symbol:@"exclamationmark.triangle.fill"];
+        [self showMessage:LSLoc(@"The place could not be restored.") symbol:@"exclamationmark.triangle.fill"];
         return;
     }
     NSUInteger count = manager.allBookmarks.count;
@@ -1503,7 +1507,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     self.savedPulseKey = [@"s|" stringByAppendingString:identifier];
     [self reloadSavedPlacesAnimated:YES];
     if (self.hasSelection && self.tab == LSPickerTabLocation) [self renderSelectedLocation];
-    LSAnnounce([NSString stringWithFormat:@"Restored %@.", place.name]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"Restored %@."), place.name]);
 }
 - (void)removeRecent:(NSDictionary *)entry {
     NSMutableArray<NSDictionary *> *list = [PersistenceManager.shared.recentLocations mutableCopy];
@@ -1514,15 +1518,15 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSHapticImpact(UIImpactFeedbackStyleMedium);
     [self reloadSavedPlacesAnimated:YES];
     __weak typeof(self) weakSelf = self;
-    NSString *name = entry[@"LSRecentName"] ?: @"Location";
-    LSShowActionToast(self.view, [self savedToastAnchorView], [NSString stringWithFormat:@"Removed “%@” from recents", name], @"clock.arrow.circlepath", @"Undo", ^{
+    NSString *name = entry[@"LSRecentName"] ?: LSLoc(@"Location");
+    LSShowActionToast(self.view, [self savedToastAnchorView], [NSString stringWithFormat:LSLoc(@"Removed “%@” from recents"), name], @"clock.arrow.circlepath", LSLoc(@"Undo"), ^{
         NSMutableArray<NSDictionary *> *current = [PersistenceManager.shared.recentLocations mutableCopy];
         BOOL present = [current indexOfObjectPassingTest:^BOOL(NSDictionary *item, __unused NSUInteger i, __unused BOOL *stop) { return LSSameRecent(item, entry); }] != NSNotFound;
         if (!present) [current insertObject:entry atIndex:MIN(index, current.count)];
         [PersistenceManager.shared replaceRecentLocations:current];
         LSHapticSuccess();
         [weakSelf reloadSavedPlacesAnimated:YES];
-        LSAnnounce(@"Recent location restored.");
+        LSAnnounce(LSLoc(@"Recent location restored."));
     });
 }
 - (void)clearRecents {
@@ -1532,8 +1536,8 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSHapticImpact(UIImpactFeedbackStyleMedium);
     [self reloadSavedPlacesAnimated:YES];
     __weak typeof(self) weakSelf = self;
-    NSString *message = previous.count == 1 ? @"Cleared 1 recent location" : [NSString stringWithFormat:@"Cleared %lu recent locations", (unsigned long)previous.count];
-    LSShowActionToast(self.view, [self savedToastAnchorView], message, @"clock.arrow.circlepath", @"Undo", ^{
+    NSString *message = previous.count == 1 ? LSLoc(@"Cleared 1 recent location") : [NSString stringWithFormat:LSLoc(@"Cleared %lu recent locations"), (unsigned long)previous.count];
+    LSShowActionToast(self.view, [self savedToastAnchorView], message, @"clock.arrow.circlepath", LSLoc(@"Undo"), ^{
         // Anything applied since stays on top; the cleared ones come back after it.
         NSMutableArray<NSDictionary *> *merged = [PersistenceManager.shared.recentLocations mutableCopy];
         for (NSDictionary *entry in previous) {
@@ -1543,7 +1547,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         [PersistenceManager.shared replaceRecentLocations:merged];
         LSHapticSuccess();
         [weakSelf reloadSavedPlacesAnimated:YES];
-        LSAnnounce(@"Recent locations restored.");
+        LSAnnounce(LSLoc(@"Recent locations restored."));
     });
 }
 - (UIMenu *)menuForPath:(NSIndexPath *)path {
@@ -1555,28 +1559,28 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     CLLocationCoordinate2D coordinate = kCLLocationCoordinate2DInvalid;
     NSDate *date = nil;
     if (!key || ![self entryAtPath:path name:&name coordinate:&coordinate date:&date]) return [UIMenu menuWithTitle:@"" children:@[]];
-    UIAction *apply = [UIAction actionWithTitle:@"Apply now" image:[UIImage systemImageNamed:@"location.fill"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *apply = [UIAction actionWithTitle:LSLoc(@"Apply now") image:[UIImage systemImageNamed:@"location.fill"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf applySavedKey:key coordinate:coordinate name:name];
     }];
-    if ([self savedIsHeld:coordinate]) apply.subtitle = @"Applied right now";
-    UIAction *preview = [UIAction actionWithTitle:@"Show on map" image:[UIImage systemImageNamed:@"map"] identifier:nil handler:^(__unused UIAction *action) {
+    if ([self savedIsHeld:coordinate]) apply.subtitle = LSLoc(@"Applied right now");
+    UIAction *preview = [UIAction actionWithTitle:LSLoc(@"Show on map") image:[UIImage systemImageNamed:@"map"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf previewCoordinate:coordinate name:name];
     }];
-    UIAction *copy = [UIAction actionWithTitle:@"Copy coordinates" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *copy = [UIAction actionWithTitle:LSLoc(@"Copy coordinates") image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf copySavedCoordinate:coordinate];
     }];
-    UIAction *share = [UIAction actionWithTitle:@"Share…" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *share = [UIAction actionWithTitle:LSLoc(@"Share…") image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf shareSavedName:name coordinate:coordinate key:key];
     }];
     UIMenu *primary = [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[apply, preview]];
     if ([key hasPrefix:@"r|"]) {
         NSDictionary *entry = self.recents[path.row];
         LSBookmark *match = [BookmarksManager.shared bookmarkNearCoordinate:coordinate];
-        UIAction *save = [UIAction actionWithTitle:@"Save place" image:[UIImage systemImageNamed:@"bookmark"] identifier:nil handler:^(__unused UIAction *action) {
+        UIAction *save = [UIAction actionWithTitle:LSLoc(@"Save place") image:[UIImage systemImageNamed:@"bookmark"] identifier:nil handler:^(__unused UIAction *action) {
             [weakSelf namePlace:name coordinate:coordinate identifier:nil];
         }];
-        if (match) save.subtitle = [NSString stringWithFormat:@"Already saved as “%@”", match.name];
-        UIAction *remove = [UIAction actionWithTitle:@"Remove from recents" image:[UIImage systemImageNamed:@"minus.circle"] identifier:nil handler:^(__unused UIAction *action) {
+        if (match) save.subtitle = [NSString stringWithFormat:LSLoc(@"Already saved as “%@”"), match.name];
+        UIAction *remove = [UIAction actionWithTitle:LSLoc(@"Remove from recents") image:[UIImage systemImageNamed:@"minus.circle"] identifier:nil handler:^(__unused UIAction *action) {
             [weakSelf removeRecent:entry];
         }];
         remove.attributes = UIMenuElementAttributesDestructive;
@@ -1586,23 +1590,23 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     }
     LSBookmark *place = self.savedPlaces[path.row];
     NSString *identifier = place.identifier;
-    UIAction *rename = [UIAction actionWithTitle:@"Rename" image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *rename = [UIAction actionWithTitle:LSLoc(@"Rename") image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf namePlace:place.name coordinate:place.coordinate identifier:identifier];
     }];
     // Positions refer to the whole list, also while it is filtered.
     NSUInteger index = [self savedFullIndexOfID:identifier];
     NSUInteger count = self.allSavedPlaces.count;
-    UIAction *first = [UIAction actionWithTitle:@"Move to top" image:[UIImage systemImageNamed:@"arrow.up.to.line"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *first = [UIAction actionWithTitle:LSLoc(@"Move to top") image:[UIImage systemImageNamed:@"arrow.up.to.line"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf moveID:identifier toIndex:0];
     }];
-    UIAction *up = [UIAction actionWithTitle:@"Move up" image:[UIImage systemImageNamed:@"arrow.up"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf moveID:identifier offset:-1]; }];
-    UIAction *down = [UIAction actionWithTitle:@"Move down" image:[UIImage systemImageNamed:@"arrow.down"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf moveID:identifier offset:1]; }];
+    UIAction *up = [UIAction actionWithTitle:LSLoc(@"Move up") image:[UIImage systemImageNamed:@"arrow.up"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf moveID:identifier offset:-1]; }];
+    UIAction *down = [UIAction actionWithTitle:LSLoc(@"Move down") image:[UIImage systemImageNamed:@"arrow.down"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf moveID:identifier offset:1]; }];
     if (index == NSNotFound || index == 0) { first.attributes = UIMenuElementAttributesDisabled; up.attributes = UIMenuElementAttributesDisabled; }
     if (index == NSNotFound || index + 1 >= count) down.attributes = UIMenuElementAttributesDisabled;
-    UIAction *remove = [UIAction actionWithTitle:@"Delete" image:[UIImage systemImageNamed:@"trash"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf deleteBookmark:place]; }];
+    UIAction *remove = [UIAction actionWithTitle:LSLoc(@"Delete") image:[UIImage systemImageNamed:@"trash"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf deleteBookmark:place]; }];
     remove.attributes = UIMenuElementAttributesDestructive;
     UIMenu *edit = [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[rename, copy, share]];
-    UIMenu *order = [UIMenu menuWithTitle:@"Move" image:[UIImage systemImageNamed:@"arrow.up.arrow.down"] identifier:nil options:0 children:@[first, up, down]];
+    UIMenu *order = [UIMenu menuWithTitle:LSLoc(@"Move") image:[UIImage systemImageNamed:@"arrow.up.arrow.down"] identifier:nil options:0 children:@[first, up, down]];
     UIMenu *danger = [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[remove]];
     return [UIMenu menuWithTitle:place.name children:@[primary, edit, [self radiusMenuForBookmark:place], order, danger]];
 }
@@ -1634,9 +1638,9 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     [self savedStyleForName:name saved:saved coordinate:coordinate symbol:&symbol color:&tint];
     UITraitCollection *traits = self.savedTable.traitCollection;
     CGFloat width = MIN(MAX(self.savedTable.bounds.size.width - 40, 260), 420);
-    NSString *detail = radius > 0 ? [NSString stringWithFormat:@"%@ · wanders %@ m", LSCoordinateText(coordinate), LSFormatDecimal(radius, 0)] : LSCoordinateText(coordinate);
+    NSString *detail = radius > 0 ? [NSString stringWithFormat:LSLoc(@"%@ · wanders %@ m"), LSCoordinateText(coordinate), LSFormatDecimal(radius, 0)] : LSCoordinateText(coordinate);
     BOOL held = [self savedIsHeld:coordinate];
-    NSString *pill = held ? @"Applied now" : (match ? @"Saved" : nil);
+    NSString *pill = held ? LSLoc(@"Applied now") : (match ? LSLoc(@"Saved") : nil);
     UIColor *pillColor = held ? LSSuccessColor() : LSAccentTextColor();
     return [UIContextMenuConfiguration configurationWithIdentifier:key previewProvider:^UIViewController *{
         return [[LSSavedPreviewController alloc] initWithName:name detail:detail pill:pill pillColor:pillColor coordinate:coordinate radius:radius
@@ -1653,7 +1657,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     if (!key || self.savedTable.editing || ![self entryAtPath:path name:&name coordinate:&coordinate date:&date]) return nil;
     __weak typeof(self) weakSelf = self;
     if (leading) {
-        UIContextualAction *apply = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:@"Apply now" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+        UIContextualAction *apply = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:LSLoc(@"Apply now") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
             done(YES);
             // After the swipe settles, so the recents update animates on its own.
             dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf applySavedKey:key coordinate:coordinate name:name]; });
@@ -1667,13 +1671,13 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     }
     if ([key hasPrefix:@"r|"]) {
         NSDictionary *entry = self.recents[path.row];
-        UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"Remove" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+        UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:LSLoc(@"Remove") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
             [weakSelf removeRecent:entry];
             done(YES);
         }];
         remove.image = [UIImage systemImageNamed:@"minus.circle.fill"];
         remove.backgroundColor = LSFillColor(LSErrorColor());
-        UIContextualAction *save = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:@"Save" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+        UIContextualAction *save = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:LSLoc(@"Save") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
             done(YES);
             dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf namePlace:name coordinate:coordinate identifier:nil]; });
         }];
@@ -1684,13 +1688,13 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         return configuration;
     }
     LSBookmark *place = self.savedPlaces[path.row];
-    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"Delete" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:LSLoc(@"Delete") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
         [weakSelf deleteBookmark:place];
         done(YES);
     }];
     remove.image = [UIImage systemImageNamed:@"trash.fill"];
     remove.backgroundColor = LSFillColor(LSErrorColor());
-    UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:@"Rename" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+    UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:LSLoc(@"Rename") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
         done(YES);
         dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf namePlace:place.name coordinate:place.coordinate identifier:place.identifier]; });
     }];
@@ -1713,7 +1717,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     }
     LSHapticSelection();
     [self reloadSavedPlacesAnimated:YES];
-    LSAnnounce([NSString stringWithFormat:@"Moved %@ to position %lu of %lu.", current[index].name, (unsigned long)target + 1, (unsigned long)current.count]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"Moved %@ to position %lu of %lu."), current[index].name, (unsigned long)target + 1, (unsigned long)current.count]);
 }
 - (void)moveID:(NSString *)identifier offset:(NSInteger)offset {
     NSUInteger index = [BookmarksManager.shared.allBookmarks indexOfObjectPassingTest:^BOOL(LSBookmark *place, __unused NSUInteger i, __unused BOOL *stop) { return [place.identifier isEqualToString:identifier]; }];
@@ -1761,10 +1765,10 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
 - (NSArray<NSDictionary *> *)radiusChoicesForPlace:(LSBookmark *)place matched:(BOOL *)matched {
     double radius = place.radius;
     PersistenceManager *store = PersistenceManager.shared;
-    NSString *defaultTitle = store.fluctuationEnabled ? [NSString stringWithFormat:@"Same as Settings (%@ m)", LSFormatDecimal(store.fluctuationRadius, 0)] : @"Same as Settings (off)";
+    NSString *defaultTitle = store.fluctuationEnabled ? [NSString stringWithFormat:LSLoc(@"Same as Settings (%@ m)"), LSFormatDecimal(store.fluctuationRadius, 0)] : LSLoc(@"Same as Settings (off)");
     NSMutableArray<NSDictionary *> *choices = [NSMutableArray array];
     [choices addObject:@{@"title":defaultTitle, @"value":@(NAN), @"on":@(!isfinite(radius))}];
-    [choices addObject:@{@"title":@"Don’t wander here", @"value":@0, @"on":@(isfinite(radius) && radius == 0)}];
+    [choices addObject:@{@"title":LSLoc(@"Don’t wander here"), @"value":@0, @"on":@(isfinite(radius) && radius == 0)}];
     BOOL found = !isfinite(radius) || radius == 0;
     for (NSNumber *meters in @[@10, @25, @50, @100, @250]) {
         BOOL on = isfinite(radius) && fabs(radius - meters.doubleValue) < 0.5;
@@ -1784,54 +1788,54 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         action.state = [choice[@"on"] boolValue] ? UIMenuElementStateOn : UIMenuElementStateOff;
         [items addObject:action];
     }
-    UIAction *custom = [UIAction actionWithTitle:matched ? @"Custom…" : [NSString stringWithFormat:@"Custom (%@ m)…", LSFormatDecimal(place.radius, 0)] image:[UIImage systemImageNamed:@"slider.horizontal.3"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *custom = [UIAction actionWithTitle:matched ? LSLoc(@"Custom…") : [NSString stringWithFormat:LSLoc(@"Custom (%@ m)…"), LSFormatDecimal(place.radius, 0)] image:[UIImage systemImageNamed:@"slider.horizontal.3"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf enterRadiusForPlace:place];
     }];
     if (!matched) custom.state = UIMenuElementStateOn;
     [items addObject:custom];
-    return [UIMenu menuWithTitle:@"Wander radius" image:[UIImage systemImageNamed:@"dot.radiowaves.left.and.right"] identifier:nil options:0 children:items];
+    return [UIMenu menuWithTitle:LSLoc(@"Wander radius") image:[UIImage systemImageNamed:@"dot.radiowaves.left.and.right"] identifier:nil options:0 children:items];
 }
 - (void)presentRadiusChoicesForPlace:(LSBookmark *)place from:(nullable UIView *)source {
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"Wander radius" message:[NSString stringWithFormat:@"How far “%@” may drift while it’s applied.", place.name] preferredStyle:UIAlertControllerStyleActionSheet];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:LSLoc(@"Wander radius") message:[NSString stringWithFormat:LSLoc(@"How far “%@” may drift while it’s applied."), place.name] preferredStyle:UIAlertControllerStyleActionSheet];
     __weak typeof(self) weakSelf = self;
     BOOL matched = NO;
     for (NSDictionary *choice in [self radiusChoicesForPlace:place matched:&matched]) {
         double value = [choice[@"value"] doubleValue];
-        NSString *title = [choice[@"on"] boolValue] ? [NSString stringWithFormat:@"%@ (current)", choice[@"title"]] : choice[@"title"];
+        NSString *title = [choice[@"on"] boolValue] ? [NSString stringWithFormat:LSLoc(@"%@ (current)"), choice[@"title"]] : choice[@"title"];
         [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf setRadius:value forPlace:place]; }]];
     }
-    NSString *customTitle = matched ? @"Custom…" : [NSString stringWithFormat:@"Custom (%@ m, current)…", LSFormatDecimal(place.radius, 0)];
+    NSString *customTitle = matched ? LSLoc(@"Custom…") : [NSString stringWithFormat:LSLoc(@"Custom (%@ m, current)…"), LSFormatDecimal(place.radius, 0)];
     [sheet addAction:[UIAlertAction actionWithTitle:customTitle style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf enterRadiusForPlace:place]; }]];
-    [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [sheet addAction:[UIAlertAction actionWithTitle:LSLoc(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     UIView *anchor = source.window ? source : self.savedTable;
     sheet.popoverPresentationController.sourceView = anchor;
     sheet.popoverPresentationController.sourceRect = anchor.bounds;
     [self presentViewController:sheet animated:LSMapAnimationsEnabled() completion:nil];
 }
 - (void)enterRadiusForPlace:(LSBookmark *)place {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Wander radius" message:[NSString stringWithFormat:@"How far “%@” may drift, from 1 to 1,000 meters.", place.name] preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:LSLoc(@"Wander radius") message:[NSString stringWithFormat:LSLoc(@"How far “%@” may drift, from 1 to 1,000 meters."), place.name] preferredStyle:UIAlertControllerStyleAlert];
     double current = isfinite(place.radius) && place.radius > 0 ? place.radius : PersistenceManager.shared.fluctuationRadius;
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
         field.keyboardType = UIKeyboardTypeDecimalPad;
         field.text = LSFormatDecimal(current, 0);
-        field.placeholder = @"meters";
-        field.accessibilityLabel = @"Radius in meters";
+        field.placeholder = LSLoc(@"meters");
+        field.accessibilityLabel = LSLoc(@"Radius in meters");
     }];
     __weak UIAlertController *weakAlert = alert;
     __weak typeof(self) weakSelf = self;
-    UIAlertAction *save = [UIAlertAction actionWithTitle:@"Set radius" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    UIAlertAction *save = [UIAlertAction actionWithTitle:LSLoc(@"Set radius") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         NSNumber *number = LSParseQuantity(weakAlert.textFields.firstObject.text, NSLocale.currentLocale);
         if (number && number.doubleValue >= 1 && number.doubleValue <= 1000) [weakSelf setRadius:number.doubleValue forPlace:place];
-        else [weakSelf showMessage:@"Enter a radius from 1 to 1,000 meters." symbol:@"exclamationmark.triangle.fill"];
+        else [weakSelf showMessage:LSLoc(@"Enter a radius from 1 to 1,000 meters.") symbol:@"exclamationmark.triangle.fill"];
     }];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:save];
     alert.preferredAction = save;
     [self presentViewController:alert animated:LSMapAnimationsEnabled() completion:nil];
 }
 - (void)setRadius:(double)radius forPlace:(LSBookmark *)place {
     if (![BookmarksManager.shared setRadius:radius forBookmarkWithID:place.identifier]) {
-        [self showMessage:@"The radius could not be saved." symbol:@"exclamationmark.triangle.fill"];
+        [self showMessage:LSLoc(@"The radius could not be saved.") symbol:@"exclamationmark.triangle.fill"];
         return;
     }
     LSHapticSelection();
@@ -1845,7 +1849,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     }
     if (self.tab == LSPickerTabLocation && self.hasSelection) [self renderSelectedLocation];
     [self updateRadiusPreview];
-    NSString *message = !isfinite(radius) ? @"This place now follows the Settings radius." : (radius > 0 ? [NSString stringWithFormat:@"This place now wanders within %@ m.", LSFormatDecimal(radius, 0)] : @"This place no longer wanders.");
+    NSString *message = !isfinite(radius) ? LSLoc(@"This place now follows the Settings radius.") : (radius > 0 ? [NSString stringWithFormat:LSLoc(@"This place now wanders within %@ m."), LSFormatDecimal(radius, 0)] : LSLoc(@"This place no longer wanders."));
     [self showMessage:message symbol:@"dot.radiowaves.left.and.right"];
 }
 
@@ -1857,8 +1861,8 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
 }
 - (void)namePlace:(NSString *)name coordinate:(CLLocationCoordinate2D)coordinate identifier:(NSString *)identifier allowDuplicate:(BOOL)allowDuplicate {
     if (!identifier && BookmarksManager.shared.allBookmarks.count >= BookmarksManager.capacity) {
-        UIAlertController *limit = [UIAlertController alertControllerWithTitle:@"50 saved places maximum" message:@"Delete a saved place before adding another." preferredStyle:UIAlertControllerStyleAlert];
-        [limit addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+        UIAlertController *limit = [UIAlertController alertControllerWithTitle:LSLoc(@"50 saved places maximum") message:LSLoc(@"Delete a saved place before adding another.") preferredStyle:UIAlertControllerStyleAlert];
+        [limit addAction:[UIAlertAction actionWithTitle:LSLoc(@"OK") style:UIAlertActionStyleCancel handler:nil]];
         [self presentViewController:limit animated:LSMapAnimationsEnabled() completion:nil];
         LSHapticWarning();
         return;
@@ -1867,26 +1871,26 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSBookmark *existing = identifier ? nil : [BookmarksManager.shared bookmarkNearCoordinate:coordinate];
     if (existing && !allowDuplicate) {
         // Touch-and-hold twice on the same spot used to create silent duplicates.
-        [self confirmAction:@"Already saved" message:[NSString stringWithFormat:@"This spot is saved as “%@”.", existing.name] button:@"Save another copy" action:^{
+        [self confirmAction:LSLoc(@"Already saved") message:[NSString stringWithFormat:LSLoc(@"This spot is saved as “%@”."), existing.name] button:LSLoc(@"Save another copy") action:^{
             [weakSelf namePlace:name coordinate:coordinate identifier:nil allowDuplicate:YES];
         }];
         return;
     }
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:identifier ? @"Rename place" : @"Save place" message:@"Choose a name from 1 to 120 characters." preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:identifier ? LSLoc(@"Rename place") : LSLoc(@"Save place") message:LSLoc(@"Choose a name from 1 to 120 characters.") preferredStyle:UIAlertControllerStyleAlert];
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
         field.text = name;
-        field.placeholder = @"Place name";
-        field.accessibilityLabel = @"Place name";
+        field.placeholder = LSLoc(@"Place name");
+        field.accessibilityLabel = LSLoc(@"Place name");
         field.autocapitalizationType = UITextAutocapitalizationTypeWords;
         field.clearButtonMode = UITextFieldViewModeWhileEditing;
     }];
     __weak UIAlertController *weakAlert = alert;
-    UIAlertAction *save = [UIAlertAction actionWithTitle:@"Save" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+    UIAlertAction *save = [UIAlertAction actionWithTitle:LSLoc(@"Save") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
         typeof(self) self = weakSelf;
         NSString *entered = [weakAlert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         BOOL saved = identifier ? [BookmarksManager.shared renameBookmarkWithID:identifier name:entered] : [BookmarksManager.shared addBookmarkWithName:entered coordinate:coordinate];
         if (saved) LSHapticSuccess(); else LSHapticWarning();
-        [self showMessage:saved ? (identifier ? @"Place renamed." : @"Place saved.") : @"Could not save. Check the name and the 50-place limit."
+        [self showMessage:saved ? (identifier ? LSLoc(@"Place renamed.") : LSLoc(@"Place saved.")) : LSLoc(@"Could not save. Check the name and the 50-place limit.")
                    symbol:saved ? @"bookmark.fill" : @"exclamationmark.triangle.fill"];
         NSString *savedID = identifier ?: BookmarksManager.shared.allBookmarks.firstObject.identifier;
         if (saved && savedID) self.savedPulseKey = [@"s|" stringByAppendingString:savedID];
@@ -1899,9 +1903,9 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     [alert.textFields.firstObject addAction:[UIAction actionWithHandler:^(__unused UIAction *action) {
         NSString *entered = [weakAlert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         weakSave.enabled = entered.length > 0 && entered.length <= 120;
-        weakAlert.message = weakSave.enabled ? @"This name identifies your saved place." : @"Enter a name from 1 to 120 characters.";
+        weakAlert.message = weakSave.enabled ? LSLoc(@"This name identifies your saved place.") : LSLoc(@"Enter a name from 1 to 120 characters.");
     }] forControlEvents:UIControlEventEditingChanged];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:save];
     alert.preferredAction = save;
     [self presentViewController:alert animated:LSMapAnimationsEnabled() completion:nil];
@@ -1923,19 +1927,19 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     NSMutableArray<NSString *> *parts = [NSMutableArray array];
     if (route.distance > 0) [parts addObject:LSDistanceText(route.distance, spoken)];
     NSUInteger stops = route.plannedStopCount;
-    if (stops) [parts addObject:stops == 1 ? @"1 stop" : [NSString stringWithFormat:@"%lu stops", (unsigned long)stops]];
+    if (stops) [parts addObject:stops == 1 ? LSLoc(@"1 stop") : [NSString stringWithFormat:LSLoc(@"%lu stops"), (unsigned long)stops]];
     if (route.fromTrack) {
-        [parts addObject:spoken ? @"recorded track" : @"track"];
+        [parts addObject:spoken ? LSLoc(@"recorded track") : LSLoc(@"track")];
     } else {
         // Legs can each have their own path (#28): "roads and streets on foot".
-        NSDictionary<NSString *, NSString *> *names = @{@"driving": @"roads", @"walking": @"streets on foot", @"direct": @"straight line"};
+        NSDictionary<NSString *, NSString *> *names = @{@"driving": LSLoc(@"roads"), @"walking": LSLoc(@"streets on foot"), @"direct": LSLoc(@"straight line")};
         NSMutableOrderedSet<NSString *> *paths = [NSMutableOrderedSet orderedSet];
         if (!route.legs.count) [paths addObject:names[route.path] ?: names[@"walking"]];
         for (LSArchivedLeg *leg in route.legs) [paths addObject:names[leg.path] ?: names[@"walking"]];
         [parts addObject:[NSListFormatter localizedStringByJoiningStrings:paths.array]];
     }
     NSString *ago = LSSavedAgo(route.createdAt);
-    [parts addObject:spoken ? [NSString stringWithFormat:@"saved %@", ago] : ago];
+    [parts addObject:spoken ? [NSString stringWithFormat:LSLoc(@"saved %@"), ago] : ago];
     return LSSavedCapitalized(spoken ? [parts componentsJoinedByString:@", "] : LSJoinFacts(parts));
 }
 - (NSString *)savedRouteEnds:(LSRouteArchive *)route rtl:(BOOL)rtl {
@@ -1963,50 +1967,50 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         cell.coordinateLabel.attributedText = LSSavedHighlighted(ends, match, font, LSFont(UIFontTextStyleCaption1, UIFontWeightSemibold, 24));
     }
     // A route that kept its first name says it there already.
-    BOOL told = [route.name isEqualToString:[NSString stringWithFormat:@"%@ to %@", route.places.firstObject.name, route.places.lastObject.name]];
+    BOOL told = [route.name isEqualToString:[NSString stringWithFormat:LSLoc(@"%@ to %@"), route.places.firstObject.name, route.places.lastObject.name]];
     LSSetHidden(cell.coordinateLabel, told, NO);
     LSSetHidden(cell.appliedPill, YES, NO);
     LSSetHidden(cell.savedPill, YES, NO);
     cell.moreButton.menu = [self menuForSavedRoute:route];
-    cell.moreButton.accessibilityLabel = [NSString stringWithFormat:@"Actions for %@", route.name];
+    cell.moreButton.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Actions for %@"), route.name];
     cell.accessoryView = cell.moreButton;
     cell.accessoryType = UITableViewCellAccessoryNone;
     cell.showsReorderControl = NO;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     cell.accessibilityLabel = route.name;
-    cell.accessibilityValue = [NSString stringWithFormat:@"Route from %@ to %@. %@", route.places.firstObject.name, route.places.lastObject.name,
+    cell.accessibilityValue = [NSString stringWithFormat:LSLoc(@"Route from %@ to %@. %@"), route.places.firstObject.name, route.places.lastObject.name,
                                [self savedRouteSummary:route spoken:YES]];
-    cell.accessibilityHint = @"Opens it in the Route planner.";
+    cell.accessibilityHint = LSLoc(@"Opens it in the Route planner.");
     cell.accessibilityTraits = UIAccessibilityTraitButton;
     __weak typeof(self) weakSelf = self;
     UIAccessibilityCustomAction *(^make)(NSString *, dispatch_block_t) = ^UIAccessibilityCustomAction *(NSString *title, dispatch_block_t block) {
         return [[UIAccessibilityCustomAction alloc] initWithName:title actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) { block(); return YES; }];
     };
     cell.accessibilityCustomActions = @[
-        make(@"Start route", ^{ [weakSelf openSavedRoute:route start:YES]; }),
-        make(@"Rename", ^{ [weakSelf renameSavedRoute:route]; }),
-        make(@"Share", ^{ [weakSelf shareSavedRoute:route]; }),
-        make(@"Delete", ^{ [weakSelf deleteSavedRoute:route]; })
+        make(LSLoc(@"Start route"), ^{ [weakSelf openSavedRoute:route start:YES]; }),
+        make(LSLoc(@"Rename"), ^{ [weakSelf renameSavedRoute:route]; }),
+        make(LSLoc(@"Share"), ^{ [weakSelf shareSavedRoute:route]; }),
+        make(LSLoc(@"Delete"), ^{ [weakSelf deleteSavedRoute:route]; })
     ];
     (void)key;
 }
 - (UIMenu *)menuForSavedRoute:(LSRouteArchive *)route {
     __weak typeof(self) weakSelf = self;
-    UIAction *start = [UIAction actionWithTitle:@"Start route" image:[UIImage systemImageNamed:@"play.fill"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *start = [UIAction actionWithTitle:LSLoc(@"Start route") image:[UIImage systemImageNamed:@"play.fill"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf openSavedRoute:route start:YES];
     }];
-    UIAction *open = [UIAction actionWithTitle:@"Open in Route planner" image:[UIImage systemImageNamed:@"map"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *open = [UIAction actionWithTitle:LSLoc(@"Open in Route planner") image:[UIImage systemImageNamed:@"map"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf openSavedRoute:route start:NO];
     }];
-    open.subtitle = @"As a draft, without starting it";
-    UIAction *rename = [UIAction actionWithTitle:@"Rename" image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(__unused UIAction *action) {
+    open.subtitle = LSLoc(@"As a draft, without starting it");
+    UIAction *rename = [UIAction actionWithTitle:LSLoc(@"Rename") image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf renameSavedRoute:route];
     }];
-    UIAction *share = [UIAction actionWithTitle:@"Share…" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *share = [UIAction actionWithTitle:LSLoc(@"Share…") image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf shareSavedRoute:route];
     }];
-    share.subtitle = route.fromTrack ? @"As a GPX file" : @"As an Apple Maps link";
-    UIAction *remove = [UIAction actionWithTitle:@"Delete" image:[UIImage systemImageNamed:@"trash"] identifier:nil handler:^(__unused UIAction *action) {
+    share.subtitle = route.fromTrack ? LSLoc(@"As a GPX file") : LSLoc(@"As an Apple Maps link");
+    UIAction *remove = [UIAction actionWithTitle:LSLoc(@"Delete") image:[UIImage systemImageNamed:@"trash"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf deleteSavedRoute:route];
     }];
     remove.attributes = UIMenuElementAttributesDestructive;
@@ -2018,7 +2022,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
 - (UISwipeActionsConfiguration *)savedRouteSwipeActions:(LSRouteArchive *)route leading:(BOOL)leading {
     __weak typeof(self) weakSelf = self;
     if (leading) {
-        UIContextualAction *start = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:@"Start" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+        UIContextualAction *start = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:LSLoc(@"Start") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
             done(YES);
             dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf openSavedRoute:route start:YES]; });
         }];
@@ -2029,13 +2033,13 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         configuration.performsFirstActionWithFullSwipe = YES;
         return configuration;
     }
-    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"Delete" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:LSLoc(@"Delete") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
         [weakSelf deleteSavedRoute:route];
         done(YES);
     }];
     remove.image = [UIImage systemImageNamed:@"trash.fill"];
     remove.backgroundColor = LSFillColor(LSErrorColor());
-    UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:@"Rename" handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
+    UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:LSLoc(@"Rename") handler:^(__unused UIContextualAction *action, __unused UIView *view, void (^done)(BOOL)) {
         done(YES);
         dispatch_async(dispatch_get_main_queue(), ^{ [weakSelf renameSavedRoute:route]; });
     }];
@@ -2058,11 +2062,11 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSRouteArchive *current = [LSRouteStore.shared routeWithID:route.identifier];
     if (!current) { [self reloadSavedPlacesAnimated:YES]; return; }
     __weak typeof(self) weakSelf = self;
-    [self promptRouteName:current.name title:@"Rename route" button:@"Save" save:^BOOL(NSString *name) {
+    [self promptRouteName:current.name title:LSLoc(@"Rename route") button:LSLoc(@"Save") save:^BOOL(NSString *name) {
         typeof(self) self = weakSelf;
         BOOL renamed = [LSRouteStore.shared renameRouteWithID:current.identifier name:name];
         if (renamed) LSHapticSuccess(); else LSHapticWarning();
-        [self showMessage:renamed ? @"Route renamed." : @"The route could not be renamed." symbol:renamed ? @"bookmark.fill" : @"exclamationmark.triangle.fill"];
+        [self showMessage:renamed ? LSLoc(@"Route renamed.") : LSLoc(@"The route could not be renamed.") symbol:renamed ? @"bookmark.fill" : @"exclamationmark.triangle.fill"];
         if (renamed) self.savedPulseKey = [self savedRouteKey:current];
         [self reloadSavedPlacesAnimated:YES];
         return renamed;
@@ -2076,18 +2080,18 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
     LSHapticImpact(UIImpactFeedbackStyleMedium);
     [self reloadSavedPlacesAnimated:YES];
     __weak typeof(self) weakSelf = self;
-    LSShowActionToast(self.view, [self savedToastAnchorView], [NSString stringWithFormat:@"Deleted “%@”", stored.name], @"trash.fill", @"Undo", ^{
+    LSShowActionToast(self.view, [self savedToastAnchorView], [NSString stringWithFormat:LSLoc(@"Deleted “%@”"), stored.name], @"trash.fill", LSLoc(@"Undo"), ^{
         typeof(self) self = weakSelf;
         if (![LSRouteStore.shared insertRoute:stored atIndex:index]) {
             LSHapticWarning();
-            [self showMessage:@"The route could not be restored." symbol:@"exclamationmark.triangle.fill"];
+            [self showMessage:LSLoc(@"The route could not be restored.") symbol:@"exclamationmark.triangle.fill"];
             return;
         }
         LSHapticSuccess();
         self.savedPulseKey = [self savedRouteKey:stored];
         [self reloadSavedPlacesAnimated:YES];
         if (self.tab == LSPickerTabRoute) [self updateRouteUI];
-        LSAnnounce([NSString stringWithFormat:@"Restored %@.", stored.name]);
+        LSAnnounce([NSString stringWithFormat:LSLoc(@"Restored %@."), stored.name]);
     });
     if (self.tab == LSPickerTabRoute) [self updateRouteUI];
 }
@@ -2129,7 +2133,7 @@ static UIImage *LSSavedRenderPin(UIImage *glyph, UIColor *color, UIGraphicsImage
         dispatch_async(dispatch_get_main_queue(), ^{
             typeof(self) self = weakSelf;
             if (!self || self.closed) return;
-            if (!written) { LSHapticWarning(); [self showMessage:@"The route could not be exported." symbol:@"exclamationmark.triangle.fill"]; return; }
+            if (!written) { LSHapticWarning(); [self showMessage:LSLoc(@"The route could not be exported.") symbol:@"exclamationmark.triangle.fill"]; return; }
             [self presentShareItems:@[file] from:source];
         });
     });

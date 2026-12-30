@@ -1,4 +1,5 @@
 #import "LSBackup.h"
+#import "LSLocalized.h"
 #import "BookmarksManager.h"
 #import "PersistenceManager.h"
 #import "LSSettings.h"
@@ -39,7 +40,7 @@ static id LSNumber(NSDictionary *dictionary, NSString *key) {
     }
     NSMutableArray *recents = [NSMutableArray array];
     for (NSDictionary *entry in store.recentLocations) {
-        [recents addObject:@{@"name":entry[@"LSRecentName"] ?: @"Recent location", @"lat":entry[@"LSRecentLat"] ?: @0,
+        [recents addObject:@{@"name":entry[@"LSRecentName"] ?: LSLoc(@"Recent location"), @"lat":entry[@"LSRecentLat"] ?: @0,
                              @"lon":entry[@"LSRecentLon"] ?: @0, @"date":entry[@"LSRecentDate"] ?: @""}];
     }
     NSMutableDictionary *playback = [@{@"smoothMotion":@(store.smoothMotion), @"accelerationProfile":@(store.accelerationProfile),
@@ -78,16 +79,16 @@ static id LSNumber(NSDictionary *dictionary, NSString *key) {
 }
 
 + (NSDictionary *)parse:(NSData *)data error:(NSString **)error {
-    if (![data isKindOfClass:NSData.class] || !data.length) { if (error) *error = @"The file is empty."; return nil; }
-    if (data.length > kLSBackupMaximumBytes) { if (error) *error = @"The file is too large to be an LSpoof backup."; return nil; }
+    if (![data isKindOfClass:NSData.class] || !data.length) { if (error) *error = LSLoc(@"The file is empty."); return nil; }
+    if (data.length > kLSBackupMaximumBytes) { if (error) *error = LSLoc(@"The file is too large to be an LSpoof backup."); return nil; }
     id object = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     if (![object isKindOfClass:NSDictionary.class] || ![object[@"format"] isEqual:kLSBackupFormat]) {
-        if (error) *error = @"This isn’t an LSpoof backup file.";
+        if (error) *error = LSLoc(@"This isn’t an LSpoof backup file.");
         return nil;
     }
     id version = object[@"version"];
-    if (![version isKindOfClass:NSNumber.class] || [version integerValue] < 1) { if (error) *error = @"The backup has no version."; return nil; }
-    if ([version integerValue] > kLSBackupVersion) { if (error) *error = @"This backup was made by a newer LSpoof. Update LSpoof and try again."; return nil; }
+    if (![version isKindOfClass:NSNumber.class] || [version integerValue] < 1) { if (error) *error = LSLoc(@"The backup has no version."); return nil; }
+    if ([version integerValue] > kLSBackupVersion) { if (error) *error = LSLoc(@"This backup was made by a newer LSpoof. Update LSpoof and try again."); return nil; }
     return object;
 }
 

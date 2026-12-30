@@ -1,4 +1,5 @@
 #import "LSRecorder.h"
+#import "LSLocalized.h"
 #import "LSRecordLog.h"
 #import "LSTrackCodec.h"
 #import "LocationSpoofer.h"
@@ -65,8 +66,8 @@ static NSUserDefaults *LSRecorderDefaults(void) { return [[NSUserDefaults alloc]
 - (NSString *)problem {
     if (self.state != LSRecorderStateRecording) return nil;
     if (self.failure) return self.failure;
-    if (self.fileBroken) return @"The recording can’t be written to storage right now. Keep the app open until you stop it.";
-    return NSProcessInfo.processInfo.systemUptime - self.lastUsable > kLSSignalPatience ? @"Waiting for a good GPS signal." : nil;
+    if (self.fileBroken) return LSLoc(@"The recording can’t be written to storage right now. Keep the app open until you stop it.");
+    return NSProcessInfo.processInfo.systemUptime - self.lastUsable > kLSSignalPatience ? LSLoc(@"Waiting for a good GPS signal.") : nil;
 }
 
 - (void)changed { [NSNotificationCenter.defaultCenter postNotificationName:LSRecorderDidChangeNotification object:self]; }
@@ -103,13 +104,13 @@ static NSUserDefaults *LSRecorderDefaults(void) { return [[NSUserDefaults alloc]
 - (BOOL)startWithReason:(NSString **)reason {
     if (self.state == LSRecorderStateRecording) return YES;
     if (self.state == LSRecorderStateStopped) {
-        if (reason) *reason = @"Save or discard the last recording first.";
+        if (reason) *reason = LSLoc(@"Save or discard the last recording first.");
         return NO;
     }
     // A recording the last launch left must not be written over before it was read.
     [self restore];
     if (self.restoring) {
-        if (reason) *reason = @"Still reading the last recording. Try again in a moment.";
+        if (reason) *reason = LSLoc(@"Still reading the last recording. Try again in a moment.");
         return NO;
     }
     LSRecordReset(&_log);
@@ -136,11 +137,11 @@ static NSUserDefaults *LSRecorderDefaults(void) { return [[NSUserDefaults alloc]
     LSMarkLibraryLocationManager(manager);
     CLAuthorizationStatus status = manager.authorizationStatus;
     if (status != kCLAuthorizationStatusAuthorizedAlways && status != kCLAuthorizationStatusAuthorizedWhenInUse) {
-        if (reason) *reason = @"This app has no location access. Allow it in the app itself or in iOS Settings.";
+        if (reason) *reason = LSLoc(@"This app has no location access. Allow it in the app itself or in iOS Settings.");
         return NO;
     }
     if (manager.accuracyAuthorization == CLAccuracyAuthorizationReducedAccuracy) {
-        if (reason) *reason = @"Precise Location is off for this app, so your route can't be recorded. Turn it on in iOS Settings.";
+        if (reason) *reason = LSLoc(@"Precise Location is off for this app, so your route can't be recorded. Turn it on in iOS Settings.");
         return NO;
     }
     manager.delegate = self;
@@ -304,14 +305,14 @@ static NSMutableData *LSPackedFixes(const LSRecordFix *fixes, size_t count, BOOL
 - (void)locationManager:(CLLocationManager *)manager didFailWithError:(NSError *)error {
     if (manager != self.manager || ![error.domain isEqualToString:kCLErrorDomain]) return;
     // Anything else, such as no position yet, passes by itself.
-    if (error.code == kCLErrorDenied) { self.failure = @"Location access was turned off, so nothing is being recorded."; [self changed]; }
+    if (error.code == kCLErrorDenied) { self.failure = LSLoc(@"Location access was turned off, so nothing is being recorded."); [self changed]; }
 }
 
 - (void)locationManagerDidChangeAuthorization:(CLLocationManager *)manager {
     if (manager != self.manager) return;
     CLAuthorizationStatus status = manager.authorizationStatus;
     BOOL allowed = status == kCLAuthorizationStatusAuthorizedAlways || status == kCLAuthorizationStatusAuthorizedWhenInUse;
-    self.failure = allowed ? nil : @"Location access was turned off, so nothing is being recorded.";
+    self.failure = allowed ? nil : LSLoc(@"Location access was turned off, so nothing is being recorded.");
     if (allowed) [manager startUpdatingLocation];
     [self changed];
 }
@@ -344,9 +345,9 @@ static NSMutableData *LSPackedFixes(const LSRecordFix *fixes, size_t count, BOOL
 }
 
 - (NSString *)suggestedName {
-    NSDictionary<NSString *, NSString *> *names = @{@"walking": @"Walk", @"running": @"Run", @"cycling": @"Ride", @"driving": @"Drive"};
+    NSDictionary<NSString *, NSString *> *names = @{@"walking": LSLoc(@"Walk"), @"running": LSLoc(@"Run"), @"cycling": LSLoc(@"Ride"), @"driving": LSLoc(@"Drive")};
     NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
     [formatter setLocalizedDateFormatFromTemplate:@"dMMMjmm"];
-    return [NSString stringWithFormat:@"%@ on %@", names[self.activity] ?: @"Trip", [formatter stringFromDate:self.startDate ?: NSDate.date]];
+    return [NSString stringWithFormat:LSLoc(@"%@ on %@"), names[self.activity] ?: LSLoc(@"Trip"), [formatter stringFromDate:self.startDate ?: NSDate.date]];
 }
 @end

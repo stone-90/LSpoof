@@ -1,4 +1,5 @@
 #import "LSUI.h"
+#import "LSLocalized.h"
 #import "SessionController.h"
 #import "LSUnits.h"
 #import <objc/message.h>
@@ -111,12 +112,12 @@ NSString *LSSessionSymbol(NSInteger mode) {
 }
 NSString *LSSessionTitle(NSInteger mode) {
     switch ((LSSessionMode)mode) {
-        case LSSessionModeStatic: return @"Holding location";
-        case LSSessionModeMoving: return @"Moving along route";
-        case LSSessionModePaused: return @"Route paused";
+        case LSSessionModeStatic: return LSLoc(@"Holding location");
+        case LSSessionModeMoving: return LSLoc(@"Moving along route");
+        case LSSessionModePaused: return LSLoc(@"Route paused");
         case LSSessionModeOff: break;
     }
-    return @"Off · real location";
+    return LSLoc(@"Off · real location");
 }
 
 // MARK: - Typography
@@ -1877,7 +1878,7 @@ NSString *LSJoinFacts(NSArray<NSString *> *facts) {
 }
 NSString *LSRelativeDate(NSDate *date) {
     if (!date) return @"";
-    if (fabs(date.timeIntervalSinceNow) < 60) return @"Just now";
+    if (fabs(date.timeIntervalSinceNow) < 60) return LSLoc(@"Just now");
     NSRelativeDateTimeFormatter *formatter = [[NSRelativeDateTimeFormatter alloc] init];
     formatter.unitsStyle = NSRelativeDateTimeFormatterUnitsStyleFull;
     return [formatter localizedStringForDate:date relativeToDate:NSDate.date];
@@ -1918,11 +1919,11 @@ NSString *LSResumeSummary(LSResumeOffer *offer, BOOL spoken) {
     NSTimeInterval seconds = offer.remainingTime;
     NSString *left;
     if (isfinite(seconds) && seconds > 0) {
-        left = [NSString stringWithFormat:@"%@ left", LSTimeLeftText(seconds, spoken)];
+        left = [NSString stringWithFormat:LSLoc(@"%@ left"), LSTimeLeftText(seconds, spoken)];
     } else {
-        left = [NSString stringWithFormat:@"%@ to go", LSDistanceText(offer.remainingDistance, spoken)];
+        left = [NSString stringWithFormat:LSLoc(@"%@ to go"), LSDistanceText(offer.remainingDistance, spoken)];
     }
-    return [NSString stringWithFormat:spoken ? @"From about %@ along, %@" : @"From about %@ · %@", along, left];
+    return [NSString stringWithFormat:spoken ? LSLoc(@"From about %@ along, %@") : LSLoc(@"From about %@ · %@"), along, left];
 }
 
 // MARK: - Empty states and tips
@@ -2037,8 +2038,8 @@ UIView *LSTipView(NSString *symbol, NSString *title, NSString *message, dispatch
     UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem];
     close.configuration = closeStyle;
     close.translatesAutoresizingMaskIntoConstraints = NO;
-    close.accessibilityLabel = @"Dismiss tip";
-    close.largeContentTitle = @"Dismiss tip";
+    close.accessibilityLabel = LSLoc(@"Dismiss tip");
+    close.largeContentTitle = LSLoc(@"Dismiss tip");
     LSInstallLargeContentViewer(close);
     NSLayoutConstraint *closeWidth = [close.widthAnchor constraintEqualToConstant:44];
     NSLayoutConstraint *closeHeight = [close.heightAnchor constraintEqualToConstant:44];
@@ -2214,7 +2215,7 @@ static NSString *LSSymbolForSessionTitle(NSString *title) {
     }
     // Denser than other washes: the chip is the "what is happening now" signal.
     self.backgroundColor = LSWash(color, 0.22, 0.32);
-    self.accessibilityLabel = [NSString stringWithFormat:@"Status: %@", title];
+    self.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Status: %@"), title];
     self.largeContentTitle = title;
     self.largeContentImage = symbol ? [UIImage systemImageNamed:symbol] : nil;
     [self ls_updateEdge];

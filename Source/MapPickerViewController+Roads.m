@@ -1,4 +1,5 @@
 #import "MapPickerViewController+Private.h"
+#import "LSLocalized.h"
 #import "LSRoads.h"
 #import "LSUnits.h"
 #import "PersistenceManager.h"
@@ -37,14 +38,14 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
 @implementation MapPickerViewController (LSRoadsUI)
 
 - (UIView *)buildRoadsRow {
-    self.roadsButton = LSChipButton(@"Real roads", @"road.lanes");
+    self.roadsButton = LSChipButton(LSLoc(@"Real roads"), @"road.lanes");
     self.roadsButton.showsMenuAsPrimaryAction = YES;
-    self.roadsButton.accessibilityHint = @"Drive at the speed limits, stop at lights and signs, lose the signal in tunnels and follow the traffic.";
+    self.roadsButton.accessibilityHint = LSLoc(@"Drive at the speed limits, stop at lights and signs, lose the signal in tunnels and follow the traffic.");
     __weak typeof(self) weakSelf = self;
     UIDeferredMenuElement *items = [UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
         completion([weakSelf roadsMenuItems] ?: @[]);
     }];
-    self.roadsButton.menu = [UIMenu menuWithTitle:@"Drive like on the real road" children:@[items]];
+    self.roadsButton.menu = [UIMenu menuWithTitle:LSLoc(@"Drive like on the real road") children:@[items]];
     self.roadsLabel = LSLabel(@"", UIFontTextStyleFootnote);
     self.roadsLabel.textColor = UIColor.secondaryLabelColor;
     self.roadsLabel.numberOfLines = 0;
@@ -73,7 +74,11 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
 
 - (NSString *)limitsPhrase {
     NSString *over = LSOverLimit([self limitFactor], YES);
-    if (!over) return @"the speed limits";
+    if (!over) return LSLoc(@"the speed limits");
+    if (LSIsChineseLocale()) {
+        long percent = lround(([self limitFactor] - 1) * 100);
+        return [NSString stringWithFormat:percent > 0 ? @"高于限速 %ld%%" : @"低于限速 %ld%%", labs(percent)];
+    }
     return [[over stringByReplacingOccurrencesOfString:@" percent" withString:@" %"] stringByAppendingString:@" the limits"];
 }
 
@@ -88,11 +93,11 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
 - (NSArray<NSString *> *)roadSummaryOfRoute:(LSRoute *)route options:(LSPlaybackOptions *)options {
     if (options.recordedPace || ![LSRoads drivingDistanceOfRoute:route]) return @[];
     NSMutableArray<NSString *> *parts = [NSMutableArray array];
-    if (options.stopsAtLights && route.road.marks.length) [parts addObject:@"stops at lights and signs"];
-    if (options.losesSignal && route.road.tunnelCount) [parts addObject:@"no signal in tunnels"];
+    if (options.stopsAtLights && route.road.marks.length) [parts addObject:LSLoc(@"stops at lights and signs")];
+    if (options.losesSignal && route.road.tunnelCount) [parts addObject:LSLoc(@"no signal in tunnels")];
     if (options.followsTraffic && [self draftHasRoadSpeed]) {
         for (LSRouteLeg *leg in route.legs) if (isfinite(leg.trafficTime)) {
-            [parts addObject:[LSRoads trafficIsStaleForRoute:route] ? @"with earlier traffic" : @"in current traffic"];
+            [parts addObject:[LSRoads trafficIsStaleForRoute:route] ? LSLoc(@"with earlier traffic") : LSLoc(@"in current traffic")];
             break;
         }
     }
@@ -105,12 +110,12 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
     BOOL shown = [self draftDrives] && !self.draftRecordedPace;
     if (self.roadsWrap.hidden == shown) self.roadsWrap.hidden = !shown;
     if (!shown) return;
-    NSArray<NSString *> *names = @[@"limits", @"lights", @"tunnels", @"traffic"];
+    NSArray<NSString *> *names = @[LSLoc(@"limits"), LSLoc(@"lights"), LSLoc(@"tunnels"), LSLoc(@"traffic")];
     NSMutableArray<NSString *> *on = [NSMutableArray array];
     for (NSInteger which = 0; which < kLSRoadSwitchCount; which++) if (LSRoadSwitchIsOn(which)) [on addObject:names[which]];
-    NSString *title = @"Real roads";
-    if (on.count == names.count) title = @"Real roads: all on";
-    else if (on.count) title = [NSString stringWithFormat:@"Real roads: %@", [on componentsJoinedByString:@", "]];
+    NSString *title = LSLoc(@"Real roads");
+    if (on.count == names.count) title = LSLoc(@"Real roads: all on");
+    else if (on.count) title = [NSString stringWithFormat:LSLoc(@"Real roads: %@"), [on componentsJoinedByString:@", "]];
     UIButtonConfiguration *config = self.roadsButton.configuration;
     if (![config.title isEqualToString:title]) {
         config.title = title;
@@ -131,44 +136,44 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
         LSRoadData *road = route.road;
         NSString *problem = [roads problemForRoute:route];
         if ([roads isLookingUpRoute:route]) {
-            [lines addObject:@"Looking up the roads…"];
+            [lines addObject:LSLoc(@"Looking up the roads…")];
         } else if (road) {
             NSMutableArray<NSString *> *known = [NSMutableArray array];
             double driving = [LSRoads drivingDistanceOfRoute:route];
             long share = lround(100 * MIN(1, road.postedDistance / MAX(1, driving)));
-            [known addObject:[NSString stringWithFormat:@"limits on %ld %% of the drive", share]];
-            [known addObject:LSCounted([road countOfKind:LSMotionHaltLight], @"light", @"lights")];
+            [known addObject:[NSString stringWithFormat:LSLoc(@"limits on %ld %% of the drive"), share]];
+            [known addObject:LSCounted([road countOfKind:LSMotionHaltLight], LSLoc(@"light"), LSLoc(@"lights"))];
             NSUInteger signs = [road countOfKind:LSMotionHaltStopSign], gates = [road countOfKind:LSMotionHaltGate];
-            if (signs) [known addObject:LSCounted(signs, @"stop sign", @"stop signs")];
-            if (gates) [known addObject:LSCounted(gates, @"gate", @"gates")];
-            if (road.tunnelCount) [known addObject:LSCounted(road.tunnelCount, @"tunnel", @"tunnels")];
-            NSString *found = [NSString stringWithFormat:@"Known: %@.", [known componentsJoinedByString:@", "]];
-            if (share < 95 && PersistenceManager.shared.roadLimits) found = [found stringByAppendingString:@" The rest plays at each street’s usual speed."];
+            if (signs) [known addObject:LSCounted(signs, LSLoc(@"stop sign"), LSLoc(@"stop signs"))];
+            if (gates) [known addObject:LSCounted(gates, LSLoc(@"gate"), LSLoc(@"gates"))];
+            if (road.tunnelCount) [known addObject:LSCounted(road.tunnelCount, LSLoc(@"tunnel"), LSLoc(@"tunnels"))];
+            NSString *found = [NSString stringWithFormat:LSLoc(@"Known: %@."), [known componentsJoinedByString:@", "]];
+            if (share < 95 && PersistenceManager.shared.roadLimits) found = [found stringByAppendingString:LSLoc(@" The rest plays at each street’s usual speed.")];
             [lines addObject:found];
-            if (road.isPartial) [lines addObject:@"Part of the route could not be looked up. The menu can try again."];
-            else if (!road.hasSigns) [lines addObject:@"Stop signs, gates and some lights could not be looked up. The menu can try again."];
-            [lines addObject:@"© OpenStreetMap contributors"];
+            if (road.isPartial) [lines addObject:LSLoc(@"Part of the route could not be looked up. The menu can try again.")];
+            else if (!road.hasSigns) [lines addObject:LSLoc(@"Stop signs, gates and some lights could not be looked up. The menu can try again.")];
+            [lines addObject:LSLoc(@"© OpenStreetMap contributors")];
         } else if (problem) {
             [lines addObject:problem];
         } else if (!PersistenceManager.shared.roadLookupAllowed) {
-            [lines addObject:@"The roads are not looked up yet. Choose Look up the roads in the menu."];
+            [lines addObject:LSLoc(@"The roads are not looked up yet. Choose Look up the roads in the menu.")];
         }
     }
     if (PersistenceManager.shared.roadTraffic) {
         NSTimeInterval seconds = 0;
         for (LSRouteLeg *leg in route.legs) if (isfinite(leg.trafficTime)) seconds += leg.trafficTime;
-        if ([roads isAskingTrafficForRoute:route]) [lines addObject:@"Asking Apple Maps about the traffic…"];
+        if ([roads isAskingTrafficForRoute:route]) [lines addObject:LSLoc(@"Asking Apple Maps about the traffic…")];
         else if (seconds > 0 && route.trafficDate) {
             BOOL today = [NSCalendar.currentCalendar isDateInToday:route.trafficDate];
             NSString *clock = [NSDateFormatter localizedStringFromDate:route.trafficDate dateStyle:today ? NSDateFormatterNoStyle : NSDateFormatterMediumStyle
                                                              timeStyle:NSDateFormatterShortStyle];
-            [lines addObject:[NSString stringWithFormat:@"With the traffic %@ %@: %@ of driving.", today ? @"at" : @"of", clock, LSTimeLeftText(seconds, NO)]];
+            [lines addObject:[NSString stringWithFormat:LSLoc(@"With the traffic %@ %@: %@ of driving."), today ? LSLoc(@"at") : LSLoc(@"of"), clock, LSTimeLeftText(seconds, NO)]];
         }
         NSString *problem = [roads trafficProblemForRoute:route];
         if (problem) [lines addObject:problem];
     }
     if ((PersistenceManager.shared.roadLimits || PersistenceManager.shared.roadTraffic) && ![self draftHasRoadSpeed]) {
-        [lines addObject:@"Limits and traffic count at the Drive speed. The speed picked above stays as it is."];
+        [lines addObject:LSLoc(@"Limits and traffic count at the Drive speed. The speed picked above stays as it is.")];
     }
     return lines.count ? [lines componentsJoinedByString:@"\n"] : nil;
 }
@@ -177,10 +182,10 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
     __weak typeof(self) weakSelf = self;
     PersistenceManager *store = PersistenceManager.shared;
     NSArray<NSArray<NSString *> *> *texts = @[
-        @[@"Speed limits", @"gauge.with.dots.needle.67percent", @"Drive goes as fast as each street allows"],
-        @[@"Lights and stop signs", @"exclamationmark.octagon", @"Some lights are red; gates take their time to open"],
-        @[@"No signal in tunnels", @"antenna.radiowaves.left.and.right.slash", @"Your app gets no new position until the exit"],
-        @[@"Current traffic", @"car.2", @"Drive takes as long as Apple Maps says right now"]];
+        @[LSLoc(@"Speed limits"), @"gauge.with.dots.needle.67percent", LSLoc(@"Drive goes as fast as each street allows")],
+        @[LSLoc(@"Lights and stop signs"), @"exclamationmark.octagon", LSLoc(@"Some lights are red; gates take their time to open")],
+        @[LSLoc(@"No signal in tunnels"), @"antenna.radiowaves.left.and.right.slash", LSLoc(@"Your app gets no new position until the exit")],
+        @[LSLoc(@"Current traffic"), @"car.2", LSLoc(@"Drive takes as long as Apple Maps says right now")]];
     NSMutableArray<UIMenuElement *> *switches = [NSMutableArray array];
     NSUInteger on = 0;
     for (NSInteger which = 0; which < kLSRoadSwitchCount; which++) {
@@ -201,32 +206,32 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
         double current = [self limitFactor];
         for (NSNumber *value in @[@0.8, @0.9, @1.0, @1.1, @1.2, @1.3]) {
             double factor = value.doubleValue;
-            UIAction *action = [UIAction actionWithTitle:LSOverLimit(factor, NO) ?: @"At the limit" image:nil identifier:nil handler:^(__unused UIAction *item) { [weakSelf setLimitFactor:factor]; }];
+            UIAction *action = [UIAction actionWithTitle:LSOverLimit(factor, NO) ?: LSLoc(@"At the limit") image:nil identifier:nil handler:^(__unused UIAction *item) { [weakSelf setLimitFactor:factor]; }];
             action.state = fabs(current - factor) < 0.001 ? UIMenuElementStateOn : UIMenuElementStateOff;
             [factors addObject:action];
         }
-        UIMenu *over = [UIMenu menuWithTitle:@"Over or under the limit" image:[UIImage systemImageNamed:@"plusminus"] identifier:nil options:UIMenuOptionsSingleSelection children:factors];
-        over.subtitle = LSOverLimit(current, NO) ?: @"At the limit";
+        UIMenu *over = [UIMenu menuWithTitle:LSLoc(@"Over or under the limit") image:[UIImage systemImageNamed:@"plusminus"] identifier:nil options:UIMenuOptionsSingleSelection children:factors];
+        over.subtitle = LSOverLimit(current, NO) ?: LSLoc(@"At the limit");
         [more addObject:over];
     }
     BOOL all = on == (NSUInteger)kLSRoadSwitchCount;
-    [more addObject:[UIAction actionWithTitle:all ? @"Turn all off" : @"Turn all on" image:[UIImage systemImageNamed:all ? @"xmark.circle" : @"checkmark.circle"] identifier:nil
+    [more addObject:[UIAction actionWithTitle:all ? LSLoc(@"Turn all off") : LSLoc(@"Turn all on") image:[UIImage systemImageNamed:all ? @"xmark.circle" : @"checkmark.circle"] identifier:nil
                                       handler:^(__unused UIAction *item) { [weakSelf setRoadSwitches:@[@0, @1, @2, @3] on:!all]; }]];
     LSRoute *route = self.fetchedRoute;
     LSRoads *roads = LSRoads.shared;
     if (route && LSNeedsRoadData() && ![roads isLookingUpRoute:route] && !route.road.isComplete) {
-        [more addObject:[UIAction actionWithTitle:route.road || [roads problemForRoute:route] ? @"Try the lookup again" : @"Look up the roads" image:[UIImage systemImageNamed:@"arrow.clockwise"] identifier:nil
+        [more addObject:[UIAction actionWithTitle:route.road || [roads problemForRoute:route] ? LSLoc(@"Try the lookup again") : LSLoc(@"Look up the roads") image:[UIImage systemImageNamed:@"arrow.clockwise"] identifier:nil
                                           handler:^(__unused UIAction *item) { [weakSelf lookUpRoadsAgain]; }]];
     }
     if (route && store.roadTraffic && ![roads isAskingTrafficForRoute:route]) {
-        [more addObject:[UIAction actionWithTitle:@"Update the traffic" image:[UIImage systemImageNamed:@"arrow.triangle.2.circlepath"] identifier:nil
+        [more addObject:[UIAction actionWithTitle:LSLoc(@"Update the traffic") image:[UIImage systemImageNamed:@"arrow.triangle.2.circlepath"] identifier:nil
                                           handler:^(__unused UIAction *item) { [LSRoads.shared updateTrafficForRoute:route]; }]];
     }
     if (route.road) [more addObject:[self mapErrorItem]];
     if (store.roadLookupAllowed) {
-        UIAction *stop = [UIAction actionWithTitle:@"Stop asking OpenStreetMap" image:[UIImage systemImageNamed:@"hand.raised"] identifier:nil
+        UIAction *stop = [UIAction actionWithTitle:LSLoc(@"Stop asking OpenStreetMap") image:[UIImage systemImageNamed:@"hand.raised"] identifier:nil
                                            handler:^(__unused UIAction *item) { [weakSelf forbidRoadLookup]; }];
-        stop.subtitle = @"Turns the first three off and asks before the next lookup";
+        stop.subtitle = LSLoc(@"Turns the first three off and asks before the next lookup");
         [more addObject:stop];
     }
     [items addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:more]];
@@ -236,12 +241,12 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
 // The servers' terms ask for this link next to what comes from OpenStreetMap.
 - (UIAction *)mapErrorItem {
     __weak typeof(self) weakSelf = self;
-    UIAction *action = [UIAction actionWithTitle:@"Report a map error" image:[UIImage systemImageNamed:@"exclamationmark.bubble"] identifier:nil handler:^(__unused UIAction *item) {
+    UIAction *action = [UIAction actionWithTitle:LSLoc(@"Report a map error") image:[UIImage systemImageNamed:@"exclamationmark.bubble"] identifier:nil handler:^(__unused UIAction *item) {
         [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"https://www.openstreetmap.org/fixthemap"] options:@{} completionHandler:^(BOOL opened) {
-            if (!opened) [weakSelf showMessage:@"Couldn’t open openstreetmap.org/fixthemap." symbol:@"exclamationmark.triangle.fill"];
+            if (!opened) [weakSelf showMessage:LSLoc(@"Couldn’t open openstreetmap.org/fixthemap.") symbol:@"exclamationmark.triangle.fill"];
         }];
     }];
-    action.subtitle = @"Opens OpenStreetMap’s page in your browser";
+    action.subtitle = LSLoc(@"Opens OpenStreetMap’s page in your browser");
     return action;
 }
 
@@ -250,9 +255,9 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
 // A route's line shows where someone starts and where they go, so it is only sent with a yes.
 - (void)askForRoadLookup:(dispatch_block_t)allowed {
     if (PersistenceManager.shared.roadLookupAllowed) { allowed(); return; }
-    NSString *message = [NSString stringWithFormat:@"The limits, lights, signs and tunnels come from OpenStreetMap. To find them, the line of your driving route, with its start and end, is sent to two public map servers: %@. "
+    NSString *message = [NSString stringWithFormat:LSLoc(@"The limits, lights, signs and tunnels come from OpenStreetMap. To find them, the line of your driving route, with its start and end, is sent to two public map servers: %@. ")
                          "They also see your IP address, like any website. Nothing else is sent. The line only goes out while one of these is on; a place marked as a garage or drive-thru also asks for its building.", LSRoads.serverNames];
-    [self confirmAction:@"Look up roads online?" message:message button:@"Look up roads" action:^{
+    [self confirmAction:LSLoc(@"Look up roads online?") message:message button:LSLoc(@"Look up roads") action:^{
         PersistenceManager.shared.roadLookupAllowed = YES;
         allowed();
     }];
@@ -262,7 +267,7 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
     PersistenceManager.shared.roadLookupAllowed = NO;
     PersistenceManager.shared.buildingLookupAllowed = NO;
     [self setRoadSwitches:@[@(LSRoadSwitchLimits), @(LSRoadSwitchLights), @(LSRoadSwitchTunnels)] on:NO];
-    [self showMessage:@"No more lookups on OpenStreetMap’s servers." symbol:@"hand.raised.fill"];
+    [self showMessage:LSLoc(@"No more lookups on OpenStreetMap’s servers.") symbol:@"hand.raised.fill"];
 }
 
 - (void)setRoadSwitches:(NSArray<NSNumber *> *)switches on:(BOOL)on {
@@ -288,15 +293,15 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
         // From one limit to the next in no time, or dead stops at lights, no car can do.
         if (on && moves && !store.smoothMotion) {
             store.smoothMotion = YES;
-            [also addObject:@"Motion is Smooth now, so it brakes and speeds up."];
+            [also addObject:LSLoc(@"Motion is Smooth now, so it brakes and speeds up.")];
         }
         if (on && [switches containsObject:@(LSRoadSwitchLimits)] && !store.speedVariationWasChosen) {
             store.speedVariation = 2;
-            [also addObject:@"The speed varies a little."];
+            [also addObject:LSLoc(@"The speed varies a little.")];
         }
         if (!LSNeedsRoadData()) [LSRoads.shared cancelLookup];
         [self refreshRoads];
-        [self optionsChanged:on ? @"Real roads updated." : @"Turned off."];
+        [self optionsChanged:on ? LSLoc(@"Real roads updated.") : LSLoc(@"Turned off.")];
         if (also.count) [self showMessage:[also componentsJoinedByString:@" "] symbol:@"road.lanes"];
     };
     if (needsLookup) [self askForRoadLookup:apply];
@@ -307,7 +312,7 @@ static NSString *LSCounted(NSUInteger count, NSString *one, NSString *many) {
     PersistenceManager.shared.roadLimitFactor = factor;
     self.draftLimitFactor = 0;
     LSHapticSelection();
-    [self optionsChanged:[NSString stringWithFormat:@"Driving at %@.", [self limitsPhrase]]];
+    [self optionsChanged:[NSString stringWithFormat:LSLoc(@"Driving at %@."), [self limitsPhrase]]];
 }
 
 - (void)lookUpRoadsAgain {

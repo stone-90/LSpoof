@@ -1,4 +1,5 @@
 #import "LSRealLocation.h"
+#import "LSLocalized.h"
 #import "LocationSpoofer.h"
 
 // A fix this good ends the wait; otherwise the best one so far is used when time is up.
@@ -46,7 +47,7 @@ static BOOL LSGoodFix(CLLocation *location, CLLocationManager *manager) {
     self.completion = completion;
     self.best = nil;
     self.manager = LSRealManager();
-    if (!LSAccessGranted(self.manager)) { [self finish:nil failure:@"This app has no location access."]; return; }
+    if (!LSAccessGranted(self.manager)) { [self finish:nil failure:LSLoc(@"This app has no location access.")]; return; }
     CLLocation *known = self.manager.location;
     if (LSUsableFix(known) && LSGoodFix(known, self.manager) && -known.timestamp.timeIntervalSinceNow < kLSRecentFix) {
         [self finish:known failure:nil];
@@ -62,13 +63,13 @@ static BOOL LSGoodFix(CLLocation *location, CLLocationManager *manager) {
             typeof(self) self = weakSelf;
             if (!self || request != self.request || !self.completion) return;
             if (enabled) [self.manager startUpdatingLocation];
-            else [self finish:nil failure:@"Location Services are off."];
+            else [self finish:nil failure:LSLoc(@"Location Services are off.")];
         });
     });
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kLSFindTimeout * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         typeof(self) self = weakSelf;
         if (!self || request != self.request || !self.completion) return;
-        [self finish:self.best failure:self.best ? nil : @"No position yet. Try again near a window or outdoors."];
+        [self finish:self.best failure:self.best ? nil : LSLoc(@"No position yet. Try again near a window or outdoors.")];
     });
 }
 
@@ -96,6 +97,6 @@ static BOOL LSGoodFix(CLLocation *location, CLLocationManager *manager) {
 - (void)locationManager:(CLLocationManager *)manager didFailWithError:(NSError *)error {
     if (manager != self.manager) return;
     // Anything else (no fix yet, say) can still turn into a position before time is up.
-    if ([error.domain isEqualToString:kCLErrorDomain] && error.code == kCLErrorDenied) [self finish:nil failure:@"This app has no location access."];
+    if ([error.domain isEqualToString:kCLErrorDomain] && error.code == kCLErrorDenied) [self finish:nil failure:LSLoc(@"This app has no location access.")];
 }
 @end

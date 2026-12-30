@@ -1,4 +1,5 @@
 #import "MapPickerViewController+Private.h"
+#import "LSLocalized.h"
 #import "LSUI.h"
 #import "PersistenceManager.h"
 
@@ -141,7 +142,7 @@ static const NSUInteger kLSMostEdits = 30;
     for (LSPlannedPlace *place in edit.places) [self lookUpVisitOfPlace:place.pin];
     if (!quietly) {
         LSHapticSelection();
-        [self showMessage:[NSString stringWithFormat:@"Undone: %@.", edit.what] symbol:@"arrow.uturn.backward.circle.fill"];
+        [self showMessage:[NSString stringWithFormat:LSLoc(@"Undone: %@."), edit.what] symbol:@"arrow.uturn.backward.circle.fill"];
     }
     [self updateUndoButton];
 }
@@ -192,16 +193,16 @@ static const NSUInteger kLSMostEdits = 30;
         [self applyLegSpeedsToDraft];
         [self applyWaitsToDraft];
     }
-    [self setRouteFeedback:plays ? @"The applied route keeps moving when you close the picker."
-        : (session.snapshot.mode == LSSessionModeOff ? @"Route ready. Tap Start route when you’re ready."
-           : (follows ? @"Route retained. Replay it when you’re ready." : @"Route ready. Replace the applied session to follow it."))
+    [self setRouteFeedback:plays ? LSLoc(@"The applied route keeps moving when you close the picker.")
+        : (session.snapshot.mode == LSSessionModeOff ? LSLoc(@"Route ready. Tap Start route when you’re ready.")
+           : (follows ? LSLoc(@"Route retained. Replay it when you’re ready.") : LSLoc(@"Route ready. Replace the applied session to follow it.")))
                       tone:plays || follows ? LSRouteToneInfo : LSRouteToneSuccess];
 }
 
 #pragma mark - Button and message
 
 - (void)buildUndoButton {
-    UIButton *button = LSPlainIconButton(@"arrow.uturn.backward", @"Undo", LSAccentTextColor(), nil);
+    UIButton *button = LSPlainIconButton(@"arrow.uturn.backward", LSLoc(@"Undo"), LSAccentTextColor(), nil);
     button.accessibilityUserInputLabels = @[@"Undo"];
     LSAddPressFeedback(button);
     [button addTarget:self action:@selector(undoRouteEdit) forControlEvents:UIControlEventTouchUpInside];
@@ -229,7 +230,7 @@ static const NSUInteger kLSMostEdits = 30;
     }
     LSRouteEdit *last = self.routeEdits.lastObject;
     self.undoButton.enabled = last != nil;
-    self.undoButton.accessibilityLabel = last ? [NSString stringWithFormat:@"Undo: %@", last.what] : @"Undo";
+    self.undoButton.accessibilityLabel = last ? [NSString stringWithFormat:LSLoc(@"Undo: %@"), last.what] : LSLoc(@"Undo");
     UIView *panel = self.undoPanel;
     if (show == self.undoShown) return;
     self.undoShown = show;
@@ -245,7 +246,7 @@ static const NSUInteger kLSMostEdits = 30;
 
 - (void)offerUndo:(NSString *)message symbol:(NSString *)symbol {
     __weak typeof(self) weakSelf = self;
-    [self offer:@"Undo" message:message symbol:symbol action:^{ [weakSelf undoRouteEdit]; }];
+    [self offer:LSLoc(@"Undo") message:message symbol:symbol action:^{ [weakSelf undoRouteEdit]; }];
 }
 
 // Something to do about the latest edit, for as long as it is the latest.

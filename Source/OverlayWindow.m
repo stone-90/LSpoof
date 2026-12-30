@@ -1,4 +1,5 @@
 #import "OverlayWindow.h"
+#import "LSLocalized.h"
 #import "LSPlaceNames.h"
 #import "LSRecorder.h"
 #import "LSRoads.h"
@@ -109,7 +110,7 @@ static NSString *LSOpenerSymbol(LSSessionMode mode) {
     return LSSessionSymbol(mode);
 }
 static NSString *LSOpenerAnnouncement(LSSessionMode mode) {
-    return mode == LSSessionModeOff ? @"Spoofing is off" : LSSessionTitle(mode);
+    return mode == LSSessionModeOff ? LSLoc(@"Spoofing is off") : LSSessionTitle(mode);
 }
 // Two scenes can each show an opener; one spoken message is enough.
 static void LSOpenerAnnounce(NSString *message) {
@@ -136,7 +137,7 @@ static NSString *LSOpenerSpeedText(void) {
     LSPlaybackOptions *options = engine.options;
     if (engine.currentLegFollowsRoad) return LSRoadSpeedText(engine, NO);
     return options.recordedPace && engine.route.hasTiming
-        ? [NSString stringWithFormat:@"Recorded pace ×%@", LSFormatDecimal(options.paceMultiplier, 2)]
+        ? [NSString stringWithFormat:LSLoc(@"Recorded pace ×%@"), LSFormatDecimal(options.paceMultiplier, 2)]
         : LSSpeedText(engine.setSpeedKmh);
 }
 // Seconds the route that plays still stands at a light, a stop or a gate; NAN while it moves.
@@ -158,7 +159,7 @@ static NSString *LSOpenerStatus(BOOL spoken) {
     LSSessionMode mode = snapshot.mode;
     if (snapshot.steered) {
         double kmh = snapshot.location.speed * 3.6;
-        return [@[@"Moving by hand", spoken ? LSSpokenSpeed(kmh) : LSSpeedText(kmh), LSSteering.shared.direction] componentsJoinedByString:spoken ? @", " : @" · "];
+        return [@[LSLoc(@"Moving by hand"), spoken ? LSSpokenSpeed(kmh) : LSSpeedText(kmh), LSSteering.shared.direction] componentsJoinedByString:spoken ? @", " : @" · "];
     }
     LSRouteSimulator *engine = LSRouteSimulator.shared;
     NSMutableArray<NSString *> *parts = [NSMutableArray arrayWithObject:spoken ? LSOpenerAnnouncement(mode) : LSSessionTitle(mode)];
@@ -166,17 +167,17 @@ static NSString *LSOpenerStatus(BOOL spoken) {
         double wait = NAN;
         // The same words as in the picker.
         parts[0] = LSPlaybackState(engine, NULL, NULL, &wait);
-        if (engine.signalLost) [parts addObject:mode == LSSessionModePaused ? @"no signal in the tunnel" : @"no signal"];
-        [parts addObject:[NSString stringWithFormat:spoken ? @"%.0f percent done" : @"%.0f%%", floor(LSOpenerRouteProgress() * 100)]];
+        if (engine.signalLost) [parts addObject:mode == LSSessionModePaused ? LSLoc(@"no signal in the tunnel") : LSLoc(@"no signal")];
+        [parts addObject:[NSString stringWithFormat:spoken ? LSLoc(@"%.0f percent done") : @"%.0f%%", floor(LSOpenerRouteProgress() * 100)]];
         if (isfinite(wait)) {
-            [parts addObject:[NSString stringWithFormat:@"moving on in %@", LSTimeLeftText(wait, spoken)]];
+            [parts addObject:[NSString stringWithFormat:LSLoc(@"moving on in %@"), LSTimeLeftText(wait, spoken)]];
         } else {
             // Creeping in a garage, whatever speed is set.
             double kmh = engine.currentSpeed * 3.6;
             BOOL creeping = mode == LSSessionModeMoving && LSVisitState(engine);
             [parts addObject:creeping ? (spoken ? LSSpokenSpeed(kmh) : LSSpeedText(kmh)) : LSOpenerSpeedText()];
             double left = mode == LSSessionModeMoving ? [engine remainingTimeEstimate] : NAN;
-            if (isfinite(left) && left > 0) [parts addObject:[NSString stringWithFormat:@"%@ left", LSTimeLeftText(left, spoken)]];
+            if (isfinite(left) && left > 0) [parts addObject:[NSString stringWithFormat:LSLoc(@"%@ left"), LSTimeLeftText(left, spoken)]];
         }
     } else if (mode == LSSessionModeStatic) {
         CLLocationCoordinate2D spot = LSOpenerSpot();
@@ -184,7 +185,7 @@ static NSString *LSOpenerStatus(BOOL spoken) {
         if (name) [parts addObject:name];
         else if (!spoken && CLLocationCoordinate2DIsValid(spot)) [parts addObject:LSCoordinateText(spot)];
     }
-    if (spoken && LSRecorder.shared.state == LSRecorderStateRecording) [parts addObject:@"recording your real route"];
+    if (spoken && LSRecorder.shared.state == LSRecorderStateRecording) [parts addObject:LSLoc(@"recording your real route")];
     return [parts componentsJoinedByString:spoken ? @", " : @" · "];
 }
 
@@ -431,7 +432,7 @@ static NSString *LSOpenerStatus(BOOL spoken) {
     // Its menu grows out of the button and shrinks back into it: a disc, not its square frame.
     LSSetCornerRadius(button, kLSOpenerSize / 2);
     button.accessibilityLabel = @"LSpoof";
-    button.accessibilityHint = @"Opens the LSpoof picker. You can hide this button in Settings.";
+    button.accessibilityHint = LSLoc(@"Opens the LSpoof picker. You can hide this button in Settings.");
     button.largeContentTitle = @"LSpoof";
     button.showsLargeContentViewer = YES;
     button.scalesLargeContentImage = YES;
@@ -619,8 +620,8 @@ static NSString *LSOpenerStatus(BOOL spoken) {
         [self pop];
         if (arrived) LSHapticSuccess();
         if (self.arrivalPeek) [self peekForArrival];
-        NSString *message = arrived ? @"Arrived. Holding location" : LSOpenerAnnouncement(mode);
-        if (offerLast) message = @"Spoofing is off. Apply last location is in quick actions";
+        NSString *message = arrived ? LSLoc(@"Arrived. Holding location") : LSOpenerAnnouncement(mode);
+        if (offerLast) message = LSLoc(@"Spoofing is off. Apply last location is in quick actions");
         LSOpenerAnnounce(message);
     }
 }
@@ -906,7 +907,7 @@ static NSString *LSOpenerStatus(BOOL spoken) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.9 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         LSOpenerViewController *strongSelf = weakSelf;
         if (!strongSelf || strongSelf.tucked) return;
-        [strongSelf showHintOnce:kLSOpenerHintKey title:@"Tap to open LSpoof" message:@"Touch and hold for quick controls. Drag to move it."];
+        [strongSelf showHintOnce:kLSOpenerHintKey title:LSLoc(@"Tap to open LSpoof") message:LSLoc(@"Touch and hold for quick controls. Drag to move it.")];
     });
 }
 - (void)openerWillHide {
@@ -1011,8 +1012,8 @@ static NSString *LSOpenerStatus(BOOL spoken) {
         BOOL changed = [strongSelf nudge:direction];
         LSRouteSimulator *engine = LSRouteSimulator.shared;
         BOOL plain = !engine.currentLegFollowsRoad && !(engine.options.recordedPace && engine.route.hasTiming);
-        NSString *speed = plain ? [@"Set to " stringByAppendingString:LSOpenerSpeedText()] : LSOpenerSpeedText();
-        [strongSelf.player say:changed ? speed : (direction > 0 ? @"Fastest speed" : @"Slowest speed")];
+        NSString *speed = plain ? [LSLoc(@"Set to ") stringByAppendingString:LSOpenerSpeedText()] : LSOpenerSpeedText();
+        [strongSelf.player say:changed ? speed : (direction > 0 ? LSLoc(@"Fastest speed") : LSLoc(@"Slowest speed"))];
         [strongSelf waitToClosePlayer];
     };
     player.closed = ^{
@@ -1282,7 +1283,7 @@ static NSString *LSOpenerStatus(BOOL spoken) {
         strongSelf.snapAnimator = nil;
         [strongSelf.view setNeedsLayout];
         [strongSelf scheduleDim];
-        if (newlyTucked && strongSelf.tucked) [strongSelf showHintOnce:kLSOpenerTuckHintKey title:@"Tucked away" message:@"Tap the tab to bring it back."];
+        if (newlyTucked && strongSelf.tucked) [strongSelf showHintOnce:kLSOpenerTuckHintKey title:LSLoc(@"Tucked away") message:LSLoc(@"Tap the tab to bring it back.")];
     }];
     self.snapAnimator = animator;
     [animator startAnimation];
@@ -1294,18 +1295,18 @@ static NSString *LSOpenerStatus(BOOL spoken) {
 }
 - (void)setTuckedAway:(BOOL)tucked {
     [self settleOnRight:self.right tucked:tucked y:self.container.center.y velocity:CGPointZero];
-    LSOpenerAnnounce(tucked ? @"Tucked into the edge" : @"Opener back in place");
+    LSOpenerAnnounce(tucked ? LSLoc(@"Tucked into the edge") : LSLoc(@"Opener back in place"));
 }
 - (void)moveToRight:(BOOL)right {
     [self settleOnRight:right tucked:NO y:self.container.center.y velocity:CGPointZero];
-    LSOpenerAnnounce(right ? @"Moved to the right side" : @"Moved to the left side");
+    LSOpenerAnnounce(right ? LSLoc(@"Moved to the right side") : LSLoc(@"Moved to the left side"));
 }
 - (void)moveVertically:(NSInteger)direction {
     CGRect dock = [self dockRect];
     if (![self usableDock:dock]) return;
     CGFloat y = self.container.center.y + direction * MAX(44, dock.size.height / 5);
     [self settleOnRight:self.right tucked:self.tucked y:y velocity:CGPointZero];
-    LSOpenerAnnounce(direction < 0 ? @"Moved up" : @"Moved down");
+    LSOpenerAnnounce(direction < 0 ? LSLoc(@"Moved up") : LSLoc(@"Moved down"));
 }
 
 // MARK: First-use hint
@@ -1488,28 +1489,28 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
     UIMenu *(^section)(NSString *, NSArray<UIMenuElement *> *) = ^UIMenu *(NSString *title, NSArray<UIMenuElement *> *children) {
         return [UIMenu menuWithTitle:title image:nil identifier:nil options:UIMenuOptionsDisplayInline children:children];
     };
-    UIAction *open = [UIAction actionWithTitle:@"Open LSpoof" image:[UIImage systemImageNamed:@"map"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *open = [UIAction actionWithTitle:LSLoc(@"Open LSpoof") image:[UIImage systemImageNamed:@"map"] identifier:nil handler:^(__unused UIAction *action) {
         LSOpenerViewController *strongSelf = weakSelf;
         if (strongSelf.openPicker) strongSelf.openPicker();
     }];
     NSString *tuckSymbol = self.tucked ? (self.right ? @"arrow.uturn.left" : @"arrow.uturn.right") : (self.right ? @"arrow.right.to.line" : @"arrow.left.to.line");
-    UIAction *tuck = [UIAction actionWithTitle:self.tucked ? @"Bring back" : @"Tuck into edge" image:[UIImage systemImageNamed:tuckSymbol] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *tuck = [UIAction actionWithTitle:self.tucked ? LSLoc(@"Bring back") : LSLoc(@"Tuck into edge") image:[UIImage systemImageNamed:tuckSymbol] identifier:nil handler:^(__unused UIAction *action) {
         LSOpenerViewController *strongSelf = weakSelf;
         [strongSelf setTuckedAway:!strongSelf.tucked];
     }];
     if (mode == LSSessionModeMoving || mode == LSSessionModePaused) {
         BOOL paused = mode == LSSessionModePaused;
-        UIAction *slower = [UIAction actionWithTitle:@"Slower" image:[UIImage systemImageNamed:@"tortoise.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf nudge:-1]; }];
-        UIAction *toggle = [UIAction actionWithTitle:paused ? @"Resume" : @"Pause" image:[UIImage systemImageNamed:paused ? @"play.fill" : @"pause.fill"] identifier:nil
+        UIAction *slower = [UIAction actionWithTitle:LSLoc(@"Slower") image:[UIImage systemImageNamed:@"tortoise.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf nudge:-1]; }];
+        UIAction *toggle = [UIAction actionWithTitle:paused ? LSLoc(@"Resume") : LSLoc(@"Pause") image:[UIImage systemImageNamed:paused ? @"play.fill" : @"pause.fill"] identifier:nil
                                              handler:^(__unused UIAction *action) { [weakSelf togglePause]; }];
-        UIAction *faster = [UIAction actionWithTitle:@"Faster" image:[UIImage systemImageNamed:@"hare.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf nudge:1]; }];
+        UIAction *faster = [UIAction actionWithTitle:LSLoc(@"Faster") image:[UIImage systemImageNamed:@"hare.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf nudge:1]; }];
         // Speed steps keep the menu open; the header is refreshed after each one.
         slower.attributes = UIMenuElementAttributesKeepsMenuPresented;
         faster.attributes = UIMenuElementAttributesKeepsMenuPresented;
         UIMenu *controls = section(@"", @[slower, toggle, faster]);
         controls.preferredElementSize = UIMenuElementSizeMedium;
         [sections addObject:controls];
-        UIAction *hold = [UIAction actionWithTitle:@"Stop and hold here" image:[UIImage systemImageNamed:@"stop.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf stopAndHold]; }];
+        UIAction *hold = [UIAction actionWithTitle:LSLoc(@"Stop and hold here") image:[UIImage systemImageNamed:@"stop.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf stopAndHold]; }];
         [sections addObject:section(@"", @[hold])];
         [sections addObject:section(@"", @[open, tuck])];
     } else {
@@ -1517,12 +1518,12 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
         // A route that stopped part-way, after a relaunch or Stop and hold (#20).
         LSResumeOffer *offer = LSSessionController.shared.resumeOffer;
         if (offer) {
-            UIAction *resume = [UIAction actionWithTitle:@"Resume route" image:[UIImage systemImageNamed:@"play.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf resumeStoppedRoute]; }];
+            UIAction *resume = [UIAction actionWithTitle:LSLoc(@"Resume route") image:[UIImage systemImageNamed:@"play.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf resumeStoppedRoute]; }];
             resume.subtitle = LSResumeSummary(offer, NO);
             [first addObject:resume];
         }
         if (mode == LSSessionModeOff && PersistenceManager.shared.hasStoredCoordinate) {
-            UIAction *apply = [UIAction actionWithTitle:@"Apply last location" image:[UIImage systemImageNamed:@"clock.arrow.circlepath"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf applyLastLocation]; }];
+            UIAction *apply = [UIAction actionWithTitle:LSLoc(@"Apply last location") image:[UIImage systemImageNamed:@"clock.arrow.circlepath"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf applyLastLocation]; }];
             apply.subtitle = LSKnownPlaceName(PersistenceManager.shared.spoofCoordinate) ?: LSCoordinateText(PersistenceManager.shared.spoofCoordinate);
             [first addObject:apply];
         }
@@ -1532,21 +1533,21 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
     }
     // Moving by hand (#34): from where the location is, or the real one when nothing is applied.
     BOOL stick = LSSteering.shared.isOpen;
-    UIAction *joystick = [UIAction actionWithTitle:stick ? @"Close joystick" : @"Joystick" image:[UIImage systemImageNamed:@"gamecontroller"] identifier:nil
+    UIAction *joystick = [UIAction actionWithTitle:stick ? LSLoc(@"Close joystick") : LSLoc(@"Joystick") image:[UIImage systemImageNamed:@"gamecontroller"] identifier:nil
                                            handler:^(__unused UIAction *action) { [weakSelf toggleJoystick]; }];
-    if (!stick) joystick.subtitle = mode == LSSessionModeOff ? @"Move by hand, from your real location" : (mode == LSSessionModeStatic ? @"Move the location by hand" : @"Stops the route");
+    if (!stick) joystick.subtitle = mode == LSSessionModeOff ? LSLoc(@"Move by hand, from your real location") : (mode == LSSessionModeStatic ? LSLoc(@"Move the location by hand") : LSLoc(@"Stops the route"));
     // Recording the real route goes on beside whatever is applied (#34).
     LSRecorder *recorder = LSRecorder.shared;
     BOOL recording = recorder.state == LSRecorderStateRecording, unsaved = recorder.state == LSRecorderStateStopped;
-    UIAction *record = [UIAction actionWithTitle:recording ? @"Stop recording" : (unsaved ? @"Save the recording…" : @"Start recording")
+    UIAction *record = [UIAction actionWithTitle:recording ? LSLoc(@"Stop recording") : (unsaved ? LSLoc(@"Save the recording…") : LSLoc(@"Start recording"))
                                            image:[UIImage systemImageNamed:recording ? @"stop.circle" : @"record.circle"] identifier:nil
                                          handler:^(__unused UIAction *action) { [weakSelf toggleRecording]; }];
     // While a route plays there are more rows: kept short, so Turn off is not pushed under the header.
     BOOL full = mode == LSSessionModeMoving || mode == LSSessionModePaused;
-    record.subtitle = recording || unsaved ? [NSString stringWithFormat:@"%@ so far", LSDistanceText(recorder.distance, NO)] : (full ? nil : @"Your real route, to save or replay");
+    record.subtitle = recording || unsaved ? [NSString stringWithFormat:LSLoc(@"%@ so far"), LSDistanceText(recorder.distance, NO)] : (full ? nil : LSLoc(@"Your real route, to save or replay"));
     [sections addObject:section(@"", @[joystick, record])];
     if (mode != LSSessionModeOff) {
-        UIAction *off = [UIAction actionWithTitle:@"Turn off" image:[UIImage systemImageNamed:@"power"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf turnOff]; }];
+        UIAction *off = [UIAction actionWithTitle:LSLoc(@"Turn off") image:[UIImage systemImageNamed:@"power"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf turnOff]; }];
         off.attributes = UIMenuElementAttributesDestructive;
         [sections addObject:section(@"", @[off])];
     }
@@ -1574,10 +1575,10 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
     BOOL changed = [LSSessionController.shared nudgeSpeed:direction];
     if (changed) {
         LSHapticSelection();
-        LSOpenerAnnounce([NSString stringWithFormat:@"Speed %@", LSOpenerSpeedText()]);
+        LSOpenerAnnounce([NSString stringWithFormat:LSLoc(@"Speed %@"), LSOpenerSpeedText()]);
     } else {
         LSHapticWarning();
-        LSOpenerAnnounce(direction > 0 ? @"Already at the fastest speed" : @"Already at the slowest speed");
+        LSOpenerAnnounce(direction > 0 ? LSLoc(@"Already at the fastest speed") : LSLoc(@"Already at the slowest speed"));
     }
     [self refreshVisibleMenu];
     return changed;
@@ -1590,8 +1591,8 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
 - (void)toggleJoystick {
     LSSteering *steering = LSSteering.shared;
     LSHapticSelection();
-    if (steering.isOpen) { [steering close]; LSOpenerAnnounce(@"Joystick closed"); }
-    else { [steering open]; LSOpenerAnnounce(@"Joystick opened"); }
+    if (steering.isOpen) { [steering close]; LSOpenerAnnounce(LSLoc(@"Joystick closed")); }
+    else { [steering open]; LSOpenerAnnounce(LSLoc(@"Joystick opened")); }
 }
 - (void)toggleRecording {
     LSRecorder *recorder = LSRecorder.shared;
@@ -1599,11 +1600,11 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
         NSString *reason = nil;
         if ([recorder startWithReason:&reason]) {
             LSHapticSuccess();
-            LSOpenerAnnounce(@"Recording started");
+            LSOpenerAnnounce(LSLoc(@"Recording started"));
             return;
         }
         LSHapticError();
-        LSOpenerAnnounce(reason ?: @"Couldn't start recording");
+        LSOpenerAnnounce(reason ?: LSLoc(@"Couldn't start recording"));
         // The picker says it on the screen as well.
         recorder.startFailure = reason;
         if (self.openPicker) self.openPicker();
@@ -1611,7 +1612,7 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
     }
     [recorder stop];
     LSHapticSuccess();
-    if (recorder.state == LSRecorderStateIdle) { LSOpenerAnnounce(@"Nothing was recorded"); return; }
+    if (recorder.state == LSRecorderStateIdle) { LSOpenerAnnounce(LSLoc(@"Nothing was recorded")); return; }
     recorder.wantsFinishing = YES;
     if (self.openPicker) self.openPicker();
 }
@@ -1621,7 +1622,7 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
 }
 - (void)resumeStoppedRoute {
     if ([LSSessionController.shared resumeRoute]) LSHapticSuccess();
-    else { LSHapticError(); LSOpenerAnnounce(@"Couldn't resume the route"); }
+    else { LSHapticError(); LSOpenerAnnounce(LSLoc(@"Couldn't resume the route")); }
 }
 - (void)applyLastLocation {
     if (!PersistenceManager.shared.hasStoredCoordinate) return;
@@ -1629,7 +1630,7 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
     // A saved place wanders as far as it was set to.
     LSBookmark *saved = [BookmarksManager.shared bookmarkNearCoordinate:last];
     if ([LSSessionController.shared applyStaticCoordinate:last radiusOverride:saved ? saved.radius : NAN]) LSHapticSuccess();
-    else { LSHapticError(); LSOpenerAnnounce(@"Couldn't apply the last location"); }
+    else { LSHapticError(); LSOpenerAnnounce(LSLoc(@"Couldn't apply the last location")); }
 }
 - (void)turnOff {
     // The state change then says that Apply last location can bring it back.
@@ -1649,26 +1650,26 @@ static UIBezierPath *LSHintBubblePath(CGRect body, CGFloat r, BOOL tailOnRight, 
     };
     if (mode == LSSessionModeMoving || mode == LSSessionModePaused) {
         BOOL paused = mode == LSSessionModePaused;
-        add(paused ? @"Resume route" : @"Pause route", paused ? @"play.fill" : @"pause.fill", ^{ [weakSelf togglePause]; });
-        add(@"Faster", @"hare.fill", ^{ [weakSelf nudge:1]; });
-        add(@"Slower", @"tortoise.fill", ^{ [weakSelf nudge:-1]; });
-        add(@"Stop and hold here", @"stop.fill", ^{ [weakSelf stopAndHold]; });
+        add(paused ? LSLoc(@"Resume route") : LSLoc(@"Pause route"), paused ? @"play.fill" : @"pause.fill", ^{ [weakSelf togglePause]; });
+        add(LSLoc(@"Faster"), @"hare.fill", ^{ [weakSelf nudge:1]; });
+        add(LSLoc(@"Slower"), @"tortoise.fill", ^{ [weakSelf nudge:-1]; });
+        add(LSLoc(@"Stop and hold here"), @"stop.fill", ^{ [weakSelf stopAndHold]; });
     } else if (mode == LSSessionModeOff && PersistenceManager.shared.hasStoredCoordinate) {
-        add(@"Apply last location", @"clock.arrow.circlepath", ^{ [weakSelf applyLastLocation]; });
+        add(LSLoc(@"Apply last location"), @"clock.arrow.circlepath", ^{ [weakSelf applyLastLocation]; });
     } else if (LSSessionController.shared.resumeOffer) {
-        add(@"Resume route", @"play.fill", ^{ [weakSelf resumeStoppedRoute]; });
+        add(LSLoc(@"Resume route"), @"play.fill", ^{ [weakSelf resumeStoppedRoute]; });
     }
-    if (mode != LSSessionModeOff) add(@"Turn off", @"power", ^{ [weakSelf turnOff]; });
-    add(LSSteering.shared.isOpen ? @"Close joystick" : @"Open joystick", @"gamecontroller", ^{ [weakSelf toggleJoystick]; });
+    if (mode != LSSessionModeOff) add(LSLoc(@"Turn off"), @"power", ^{ [weakSelf turnOff]; });
+    add(LSSteering.shared.isOpen ? LSLoc(@"Close joystick") : LSLoc(@"Open joystick"), @"gamecontroller", ^{ [weakSelf toggleJoystick]; });
     LSRecorderState recorder = LSRecorder.shared.state;
-    add(recorder == LSRecorderStateIdle ? @"Start recording" : (recorder == LSRecorderStateRecording ? @"Stop recording" : @"Save the recording"),
+    add(recorder == LSRecorderStateIdle ? LSLoc(@"Start recording") : (recorder == LSRecorderStateRecording ? LSLoc(@"Stop recording") : LSLoc(@"Save the recording")),
         @"record.circle", ^{ [weakSelf toggleRecording]; });
     BOOL right = self.right;
-    add(right ? @"Move to the left side" : @"Move to the right side", right ? @"arrow.left" : @"arrow.right", ^{ [weakSelf moveToRight:!right]; });
-    add(@"Move up", @"arrow.up", ^{ [weakSelf moveVertically:-1]; });
-    add(@"Move down", @"arrow.down", ^{ [weakSelf moveVertically:1]; });
+    add(right ? LSLoc(@"Move to the left side") : LSLoc(@"Move to the right side"), right ? @"arrow.left" : @"arrow.right", ^{ [weakSelf moveToRight:!right]; });
+    add(LSLoc(@"Move up"), @"arrow.up", ^{ [weakSelf moveVertically:-1]; });
+    add(LSLoc(@"Move down"), @"arrow.down", ^{ [weakSelf moveVertically:1]; });
     BOOL tucked = self.tucked;
-    add(tucked ? @"Bring back" : @"Tuck into edge", tucked ? @"arrow.uturn.left" : @"arrow.right.to.line", ^{ [weakSelf setTuckedAway:!tucked]; });
+    add(tucked ? LSLoc(@"Bring back") : LSLoc(@"Tuck into edge"), tucked ? @"arrow.uturn.left" : @"arrow.right.to.line", ^{ [weakSelf setTuckedAway:!tucked]; });
     return actions;
 }
 @end

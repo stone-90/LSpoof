@@ -1,4 +1,5 @@
 #import "LSRoute.h"
+#import "LSLocalized.h"
 #import "LSPlaceNames.h"
 #import "RouteGeometry.h"
 
@@ -70,7 +71,7 @@ MKDirectionsTransportType LSTransportTypeForArchivePath(NSString *path, MKDirect
     LSRouteWaypoint *waypoint = [[self alloc] init];
     NSString *trimmed = [name isKindOfClass:NSString.class] ? [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @"";
     if (trimmed.length > 120) trimmed = [trimmed substringToIndex:120];
-    waypoint->_name = trimmed.length ? [trimmed copy] : @"Map point";
+    waypoint->_name = trimmed.length ? [trimmed copy] : LSLoc(@"Map point");
     waypoint->_coordinate = coordinate;
     waypoint->_wait = isfinite(wait) && wait >= 0 && wait <= 3600 ? wait : NAN;
     waypoint->_visit = [visit isKindOfClass:LSPlaceVisit.class] ? visit : nil;
@@ -178,7 +179,7 @@ static BOOL LSTransportUsable(MKDirectionsTransportType type) {
 @end
 
 static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
-    return [NSString stringWithFormat:@"%@ to %@", waypoints.firstObject.name, waypoints.lastObject.name];
+    return [NSString stringWithFormat:LSLoc(@"%@ to %@"), waypoints.firstObject.name, waypoints.lastObject.name];
 }
 
 @implementation LSRoute
@@ -317,7 +318,7 @@ static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
     _stopDwells = [dwells copy];
     _waypoints = @[];
     _legs = @[];
-    _name = @"Route";
+    _name = LSLoc(@"Route");
     _transportType = MKDirectionsTransportTypeAny;
     _polyline = LSPolyline(_coordinateData.bytes, (NSUInteger)keptCount);
     return self;
@@ -419,13 +420,13 @@ static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
                                 name:(NSString *)name transportType:(MKDirectionsTransportType)transportType startDate:(NSDate *)startDate {
     LSRoute *route = [[self alloc] initWithRaw:coordinates times:times count:count stopMarkers:@[]];
     if (!route) return nil;
-    NSString *title = [name isKindOfClass:NSString.class] && name.length ? name : @"Imported track";
+    NSString *title = [name isKindOfClass:NSString.class] && name.length ? name : LSLoc(@"Imported track");
     route.name = title.length > 120 ? [title substringToIndex:120] : title;
     route.transportType = transportType;
     route.recordedStartDate = route.hasTiming ? startDate : nil;
     route.fromTrack = YES;
-    route.waypoints = @[[LSRouteWaypoint waypointWithName:@"Track start" coordinate:route.coordinates[0]],
-                        [LSRouteWaypoint waypointWithName:@"Track end" coordinate:route.coordinates[route.pointCount - 1]]];
+    route.waypoints = @[[LSRouteWaypoint waypointWithName:LSLoc(@"Track start") coordinate:route.coordinates[0]],
+                        [LSRouteWaypoint waypointWithName:LSLoc(@"Track end") coordinate:route.coordinates[route.pointCount - 1]]];
     [route useDefaultLegs];
     return route;
 }
@@ -539,19 +540,19 @@ static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
 }
 
 - (NSString *)title {
-    NSString *name = self.name.length ? self.name : @"Route";
+    NSString *name = self.name.length ? self.name : LSLoc(@"Route");
     NSArray<LSRouteWaypoint *> *places = self.waypoints;
     if (places.count < 2 || ![name isEqualToString:LSNameFromPlaces(places)]) return name;
     BOOL from = !LSIsPlaceholderName(places.firstObject.name), to = !LSIsPlaceholderName(places.lastObject.name);
     if (from && to) return name;
-    if (to) return [NSString stringWithFormat:@"To %@", places.lastObject.name];
-    return from ? [NSString stringWithFormat:@"From %@", places.firstObject.name] : @"Route";
+    if (to) return [NSString stringWithFormat:LSLoc(@"To %@"), places.lastObject.name];
+    return from ? [NSString stringWithFormat:LSLoc(@"From %@"), places.firstObject.name] : LSLoc(@"Route");
 }
 
 - (NSString *)destinationTitle {
     NSString *name = self.waypoints.count >= 2 ? self.waypoints.lastObject.name : nil;
-    if (LSIsPlaceholderName(name) || [@[@"Track end", @"End"] containsObject:name]) return self.title;
-    return [NSString stringWithFormat:@"To %@", name];
+    if (LSIsPlaceholderName(name) || [@[@"Track end", @"End", LSLoc(@"Track end"), LSLoc(@"End")] containsObject:name]) return self.title;
+    return [NSString stringWithFormat:LSLoc(@"To %@"), name];
 }
 
 - (instancetype)routeWithPlaceNames:(NSArray<NSString *> *)names {
@@ -723,12 +724,12 @@ static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
         }
     }
     if (waypoints.count < 2) {
-        waypoints = [@[[LSRouteWaypoint waypointWithName:@"Start" coordinate:route.coordinates[0]],
-                       [LSRouteWaypoint waypointWithName:@"End" coordinate:route.coordinates[count - 1]]] mutableCopy];
+        waypoints = [@[[LSRouteWaypoint waypointWithName:LSLoc(@"Start") coordinate:route.coordinates[0]],
+                       [LSRouteWaypoint waypointWithName:LSLoc(@"End") coordinate:route.coordinates[count - 1]]] mutableCopy];
     }
     route.waypoints = waypoints;
     id name = dictionary[@"name"];
-    route.name = [name isKindOfClass:NSString.class] && [name length] ? name : @"Route";
+    route.name = [name isKindOfClass:NSString.class] && [name length] ? name : LSLoc(@"Route");
     id transport = dictionary[@"transport"];
     route.transportType = [transport isKindOfClass:NSNumber.class] ? [transport unsignedIntegerValue] : MKDirectionsTransportTypeAny;
     id eta = dictionary[@"eta"];
@@ -772,7 +773,7 @@ static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
 - (LSRouteArchive *)archive {
     LSRouteArchive *archive = [[LSRouteArchive alloc] init];
     NSString *name = [self.name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    archive.name = name.length ? (name.length > 120 ? [name substringToIndex:120] : name) : @"Route";
+    archive.name = name.length ? (name.length > 120 ? [name substringToIndex:120] : name) : LSLoc(@"Route");
     NSMutableArray<LSArchivedPlace *> *places = [NSMutableArray array];
     for (LSRouteWaypoint *waypoint in self.waypoints) {
         LSArchivedPlace *place = [LSArchivedPlace placeWithName:waypoint.name latitude:waypoint.coordinate.latitude
@@ -788,8 +789,8 @@ static NSString *LSNameFromPlaces(NSArray<LSRouteWaypoint *> *waypoints) {
     }
     if (places.count < 2 && self.pointCount >= 2) {
         CLLocationCoordinate2D start = self.coordinates[0], end = self.coordinates[self.pointCount - 1];
-        places = [@[[LSArchivedPlace placeWithName:@"Start" latitude:start.latitude longitude:start.longitude],
-                    [LSArchivedPlace placeWithName:@"End" latitude:end.latitude longitude:end.longitude]] mutableCopy];
+        places = [@[[LSArchivedPlace placeWithName:LSLoc(@"Start") latitude:start.latitude longitude:start.longitude],
+                    [LSArchivedPlace placeWithName:LSLoc(@"End") latitude:end.latitude longitude:end.longitude]] mutableCopy];
     }
     archive.places = places;
     archive.path = LSArchivePathForTransportType(self.transportType);

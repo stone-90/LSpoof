@@ -1,4 +1,5 @@
 #import "LSSettingsViewController.h"
+#import "LSLocalized.h"
 #import "LSSettings.h"
 #import "LSUI.h"
 #import "SessionController.h"
@@ -50,7 +51,7 @@ static NSString *LSSettingsDisplayNumber(double value, NSUInteger digits) {
 }
 
 static NSString *LSSettingsAltitudeText(double meters) {
-    if (fabs(meters) < 1) return @"At sea level";
+    if (fabs(meters) < 1) return LSLoc(@"At sea level");
     static const struct { double meters; const char *text; } marks[] = {
         {-430, "About as low as the Dead Sea shore"}, {330, "About the height of the Eiffel Tower"},
         {828, "About the height of the Burj Khalifa"}, {1609, "About as high as Denver"},
@@ -59,29 +60,29 @@ static NSString *LSSettingsAltitudeText(double meters) {
     for (size_t i = 0; i < sizeof(marks) / sizeof(marks[0]); i++) {
         if (fabs(meters - marks[i].meters) <= fabs(marks[i].meters) * 0.15) return @(marks[i].text);
     }
-    if (meters < 0) return [NSString stringWithFormat:@"%@ m below sea level", LSSettingsDisplayNumber(-meters, 0)];
-    if (meters < 50) return @"Near sea level, like most coastal cities";
-    return [NSString stringWithFormat:@"%@ m above sea level", LSSettingsDisplayNumber(meters, 0)];
+    if (meters < 0) return [NSString stringWithFormat:LSLoc(@"%@ m below sea level"), LSSettingsDisplayNumber(-meters, 0)];
+    if (meters < 50) return LSLoc(@"Near sea level, like most coastal cities");
+    return [NSString stringWithFormat:LSLoc(@"%@ m above sea level"), LSSettingsDisplayNumber(meters, 0)];
 }
 static NSString *LSSettingsCourseText(double course) {
-    NSArray<NSString *> *names = @[@"north", @"northeast", @"east", @"southeast", @"south", @"southwest", @"west", @"northwest"];
+    NSArray<NSString *> *names = @[LSLoc(@"north"), LSLoc(@"northeast"), LSLoc(@"east"), LSLoc(@"southeast"), LSLoc(@"south"), LSLoc(@"southwest"), LSLoc(@"west"), LSLoc(@"northwest")];
     NSUInteger index = (NSUInteger)floor(fmod(course + 22.5, 360.0) / 45.0) % 8;
-    return [NSString stringWithFormat:@"Facing %@", names[index]];
+    return [NSString stringWithFormat:LSLoc(@"Facing %@"), names[index]];
 }
 static NSString *LSSettingsWanderComparison(double radius) {
     double across = radius * 2;
-    if (across < 6) return @"About the size of a room";
-    if (across < 15) return @"About the size of a house";
-    if (across < 35) return @"About a tennis court";
-    if (across < 70) return @"About an Olympic pool";
-    if (across < 140) return @"About a soccer field";
-    if (across < 300) return @"About a city block";
-    if (across < 700) return @"A few city blocks";
-    if (across < 1400) return @"About a neighborhood";
-    return @"About a small town center";
+    if (across < 6) return LSLoc(@"About the size of a room");
+    if (across < 15) return LSLoc(@"About the size of a house");
+    if (across < 35) return LSLoc(@"About a tennis court");
+    if (across < 70) return LSLoc(@"About an Olympic pool");
+    if (across < 140) return LSLoc(@"About a soccer field");
+    if (across < 300) return LSLoc(@"About a city block");
+    if (across < 700) return LSLoc(@"A few city blocks");
+    if (across < 1400) return LSLoc(@"About a neighborhood");
+    return LSLoc(@"About a small town center");
 }
 static NSString *LSSettingsWanderText(double radius) {
-    return LSJoinFacts(@[LSSettingsWanderComparison(radius), [LSSettingsDisplayNumber(radius * 2, 1) stringByAppendingString:@" m across"]]);
+    return LSJoinFacts(@[LSSettingsWanderComparison(radius), [LSSettingsDisplayNumber(radius * 2, 1) stringByAppendingString:LSLoc(@" m across")]]);
 }
 // The slider runs on a square-root scale so 1 to 50 m, where most choices are, gets most of its travel.
 static float LSSettingsSliderValue(double meters) { return (float)sqrt(MAX(0, MIN(1, (meters - 1) / 999.0))); }
@@ -161,7 +162,7 @@ static LSSettingsReflowStack *LSSettingsFlow(NSArray<UIView *> *views, CGFloat s
     UIView *hit = [super hitTest:point withEvent:event];
     return !hit || [hit isDescendantOfView:self.toggle] ? hit : self;
 }
-- (NSString *)accessibilityValue { return self.toggle.on ? @"On" : @"Off"; }
+- (NSString *)accessibilityValue { return self.toggle.on ? LSLoc(@"On") : LSLoc(@"Off"); }
 - (BOOL)accessibilityActivate { [self flip]; return YES; }
 @end
 
@@ -568,10 +569,10 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
 @implementation LSSettingsViewController
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Settings";
+    self.title = LSLoc(@"Settings");
     self.view.backgroundColor = UIColor.clearColor; // LSGlassSheet is behind it.
     self.steps = [NSMutableArray array];
-    self.undoItem = [[UIBarButtonItem alloc] initWithTitle:@"Undo" style:UIBarButtonItemStylePlain target:self action:@selector(undo)];
+    self.undoItem = [[UIBarButtonItem alloc] initWithTitle:LSLoc(@"Undo") style:UIBarButtonItemStylePlain target:self action:@selector(undo)];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(close)];
     [self buildControls];
 
@@ -605,9 +606,9 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     [center addObserver:self selector:@selector(updateClipboardButton) name:UIApplicationDidBecomeActiveNotification object:nil];
 }
 - (void)buildControls {
-    self.altitudeField = LSNumberField(@"Altitude in meters");
-    self.courseField = LSNumberField(@"Course in degrees");
-    self.radiusField = LSNumberField(@"Exact wander radius in meters");
+    self.altitudeField = LSNumberField(LSLoc(@"Altitude in meters"));
+    self.courseField = LSNumberField(LSLoc(@"Course in degrees"));
+    self.radiusField = LSNumberField(LSLoc(@"Exact wander radius in meters"));
     for (UITextField *field in @[self.altitudeField, self.courseField, self.radiusField]) field.accessibilityLabel = [self labelForField:field];
     self.altitudeField.placeholder = @"0";
     self.courseField.placeholder = @"0";
@@ -646,10 +647,10 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     self.openerSwitch.on = stored.showFloatingButton;
     self.backgroundSwitch.on = stored.continueInBackground;
     // In the order of LSUnitPreference.
-    self.unitsSegment = [[LSSegments alloc] initWithItems:@[@"Automatic", @"Kilometers", @"Miles"]];
+    self.unitsSegment = [[LSSegments alloc] initWithItems:@[LSLoc(@"Automatic"), LSLoc(@"Kilometers"), LSLoc(@"Miles")]];
     self.unitsSegment.translatesAutoresizingMaskIntoConstraints = NO;
     self.unitsSegment.selectedSegmentIndex = stored.units;
-    self.unitsSegment.accessibilityLabel = @"Units";
+    self.unitsSegment.accessibilityLabel = LSLoc(@"Units");
     [self.unitsSegment.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
     [self.unitsSegment addTarget:self action:@selector(unitsChanged) forControlEvents:UIControlEventValueChanged];
     self.unitsDetail = LSSettingsDetail(@"");
@@ -667,33 +668,33 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     return field == self.courseField ? @"course" : @"fluctuationRadius";
 }
 - (NSString *)nameForField:(UITextField *)field {
-    if (field == self.altitudeField) return @"Altitude";
-    return field == self.courseField ? @"Course" : @"Wander radius";
+    if (field == self.altitudeField) return LSLoc(@"Altitude");
+    return field == self.courseField ? LSLoc(@"Course") : LSLoc(@"Wander radius");
 }
 - (NSString *)labelForField:(UITextField *)field {
-    if (field == self.altitudeField) return @"Altitude in meters";
-    if (field == self.courseField) return @"Course in degrees";
-    return @"Exact wander radius in meters";
+    if (field == self.altitudeField) return LSLoc(@"Altitude in meters");
+    if (field == self.courseField) return LSLoc(@"Course in degrees");
+    return LSLoc(@"Exact wander radius in meters");
 }
 - (NSString *)hintForField:(UITextField *)field {
-    if (field == self.altitudeField) return @"From −500 to 10,000 meters, sent with held spots and routes.";
-    if (field == self.courseField) return @"From 0 to less than 360 degrees. 0 is north, 90 is east.";
-    return @"From 1 to 1,000 meters.";
+    if (field == self.altitudeField) return LSLoc(@"From −500 to 10,000 meters, sent with held spots and routes.");
+    if (field == self.courseField) return LSLoc(@"From 0 to less than 360 degrees. 0 is north, 90 is east.");
+    return LSLoc(@"From 1 to 1,000 meters.");
 }
 
 #pragma mark Sections
 
 - (UIView *)locationSection {
-    UIView *altitude = [self fieldRow:@"Altitude" badge:LSIconBadge(@"mountain.2.fill", UIColor.systemBrownColor, kLSSettingsBadge)
+    UIView *altitude = [self fieldRow:LSLoc(@"Altitude") badge:LSIconBadge(@"mountain.2.fill", UIColor.systemBrownColor, kLSSettingsBadge)
                                 field:self.altitudeField detail:self.altitudeDetail error:self.altitudeErrorRow separator:NO];
-    UIView *course = [self fieldRow:@"Course" badge:[self compassBadge]
+    UIView *course = [self fieldRow:LSLoc(@"Course") badge:[self compassBadge]
                               field:self.courseField detail:self.courseDetail error:self.courseErrorRow separator:YES];
-    return LSSettingsSection(@"Reported location", LSSettingsCard(@[altitude, course]),
-                             @"Altitude is sent with held spots and routes. Course applies to held spots; a route faces the way it travels.");
+    return LSSettingsSection(LSLoc(@"Reported location"), LSSettingsCard(@[altitude, course]),
+                             LSLoc(@"Altitude is sent with held spots and routes. Course applies to held spots; a route faces the way it travels."));
 }
 - (UIView *)wanderSection {
-    UIView *toggle = [self switchRow:@"Wander while holding" detail:@"Drifts slowly, like a real GPS fix"
-                                hint:@"While a spot is held, the reported position drifts slowly inside the radius at an uneven pace, the way a real GPS fix does."
+    UIView *toggle = [self switchRow:LSLoc(@"Wander while holding") detail:LSLoc(@"Drifts slowly, like a real GPS fix")
+                                hint:LSLoc(@"While a spot is held, the reported position drifts slowly inside the radius at an uneven pace, the way a real GPS fix does.")
                               symbol:@"dot.radiowaves.left.and.right" color:LSRouteColor() control:self.fluctuationSwitch separator:NO];
     self.wanderPreview = [[LSSettingsWanderPreview alloc] init];
     [self.wanderPreview.heightAnchor constraintEqualToConstant:104].active = YES;
@@ -714,12 +715,12 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     self.radiusSlider.minimumValueImage = [UIImage systemImageNamed:@"circle" withConfiguration:small];
     self.radiusSlider.maximumValueImage = [UIImage systemImageNamed:@"circle" withConfiguration:large];
     self.radiusSlider.tintColor = UIColor.secondaryLabelColor;
-    self.radiusSlider.accessibilityLabel = @"Wander radius";
-    self.radiusSlider.accessibilityHint = @"Swipe up or down to step through 1, 5, 10, 25, 50, 100, 250, 500 and 1,000 meters.";
+    self.radiusSlider.accessibilityLabel = LSLoc(@"Wander radius");
+    self.radiusSlider.accessibilityHint = LSLoc(@"Swipe up or down to step through 1, 5, 10, 25, 50, 100, 250, 500 and 1,000 meters.");
     __weak typeof(self) weakSelf = self;
     self.radiusSlider.describe = ^NSString *{
         NSNumber *radius = [weakSelf liveValue:weakSelf.radiusField];
-        return radius ? [NSString stringWithFormat:@"%@ meters, %@", LSSettingsDisplayNumber(radius.doubleValue, 1), LSSettingsWanderComparison(radius.doubleValue).lowercaseString] : @"Not set";
+        return radius ? [NSString stringWithFormat:LSLoc(@"%@ meters, %@"), LSSettingsDisplayNumber(radius.doubleValue, 1), LSSettingsWanderComparison(radius.doubleValue).lowercaseString] : LSLoc(@"Not set");
     };
     [self.radiusSlider addTarget:self action:@selector(radiusSlid) forControlEvents:UIControlEventValueChanged];
     [self.radiusSlider addTarget:self action:@selector(radiusReleased) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
@@ -736,49 +737,49 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     self.radiusRow.alpha = self.fluctuationSwitch.on ? 1 : 0;
     self.wanderNote = LSSettingsDetail(@"");
     [self updateWanderNote];
-    return LSSettingsSectionWithNote(@"Wander", LSSettingsCard(@[toggle, self.radiusRow]), self.wanderNote);
+    return LSSettingsSectionWithNote(LSLoc(@"Wander"), LSSettingsCard(@[toggle, self.radiusRow]), self.wanderNote);
 }
 // The circle is explained only while it is there.
 - (void)updateWanderNote {
     self.wanderNote.text = self.fluctuationSwitch.on
-        ? @"Drag the circle to resize it; its streets are about 100 m apart. Outdoors a phone is usually accurate to 5–20 m, so a small radius looks most natural. Saved places can set their own radius."
-        : @"Off, a held spot stays exactly where it is. Saved places can set their own radius.";
+        ? LSLoc(@"Drag the circle to resize it; its streets are about 100 m apart. Outdoors a phone is usually accurate to 5–20 m, so a small radius looks most natural. Saved places can set their own radius.")
+        : LSLoc(@"Off, a held spot stays exactly where it is. Saved places can set their own radius.");
 }
 - (UIView *)screenSection {
-    UIView *real = [self switchRow:@"Real location on map" detail:@"A separate marker; the app still sees the spoof"
-                              hint:@"Shows where you really are as a separate marker, using permission the app already has. It never changes the location the app receives."
+    UIView *real = [self switchRow:LSLoc(@"Real location on map") detail:LSLoc(@"A separate marker; the app still sees the spoof")
+                              hint:LSLoc(@"Shows where you really are as a separate marker, using permission the app already has. It never changes the location the app receives.")
                             symbol:@"person.crop.circle" color:UIColor.systemGrayColor control:self.realSwitch separator:NO];
-    UIView *opener = [self switchRow:@"Floating button" detail:@"Tap to open, hold for route controls"
-                                hint:@"A button you can drag anywhere over the app. Tap it to open this picker, or touch and hold it for quick route controls."
+    UIView *opener = [self switchRow:LSLoc(@"Floating button") detail:LSLoc(@"Tap to open, hold for route controls")
+                                hint:LSLoc(@"A button you can drag anywhere over the app. Tap it to open this picker, or touch and hold it for quick route controls.")
                               symbol:@"hand.tap.fill" color:LSAccentColor() control:self.openerSwitch separator:YES];
-    UILabel *name = LSSettingsTitle(@"Speed and distance");
+    UILabel *name = LSSettingsTitle(LSLoc(@"Speed and distance"));
     UIStackView *text = LSStack(@[LSStack(@[name, self.unitsDetail], 2), self.unitsSegment], LSSpaceS);
     LSSettingsReflowStack *content = LSSettingsFlow(@[LSIconBadge(@"speedometer", UIColor.systemBlueColor, kLSSettingsBadge), text], LSSpaceM, UIStackViewAlignmentTop, YES);
     UIView *units = LSSettingsRow([[UIView alloc] init], content, YES, kLSSettingsInset);
-    return LSSettingsSection(@"On screen", LSSettingsCard(@[real, opener, units]),
-                             @"With the button hidden, hold three fingers on the screen for a moment to open the picker.");
+    return LSSettingsSection(LSLoc(@"On screen"), LSSettingsCard(@[real, opener, units]),
+                             LSLoc(@"With the button hidden, hold three fingers on the screen for a moment to open the picker."));
 }
 - (UIView *)routineSection {
-    UIView *background = [self switchRow:@"Keep routes moving in the background" detail:@"Keeps playing after you leave the app"
-                                    hint:@"A playing route keeps going after you leave the app, as long as the app already has background location access and iOS keeps it running. Otherwise the route pauses until you come back. Schedules need this to start on time in the background."
+    UIView *background = [self switchRow:LSLoc(@"Keep routes moving in the background") detail:LSLoc(@"Keeps playing after you leave the app")
+                                    hint:LSLoc(@"A playing route keeps going after you leave the app, as long as the app already has background location access and iOS keeps it running. Otherwise the route pauses until you come back. Schedules need this to start on time in the background.")
                                   symbol:@"figure.walk.motion" color:LSSuccessColor() control:self.backgroundSwitch separator:NO];
-    UIView *remember = [self switchRow:@"Remember last selection" detail:@"Keeps your last spot to apply again"
-                                  hint:@"Keeps the last spot you applied ready to apply again after Turn off or a relaunch. Turning this off forgets that spot."
+    UIView *remember = [self switchRow:LSLoc(@"Remember last selection") detail:LSLoc(@"Keeps your last spot to apply again")
+                                  hint:LSLoc(@"Keeps the last spot you applied ready to apply again after Turn off or a relaunch. Turning this off forgets that spot.")
                                 symbol:@"clock.arrow.circlepath" color:UIColor.systemIndigoColor control:self.rememberSwitch separator:YES];
-    return LSSettingsSection(@"Routes and memory", LSSettingsCard(@[background, remember]),
-                             @"Turn off in the picker always stops spoofing, whatever is remembered.");
+    return LSSettingsSection(LSLoc(@"Routes and memory"), LSSettingsCard(@[background, remember]),
+                             LSLoc(@"Turn off in the picker always stops spoofing, whatever is remembered."));
 }
 - (UIView *)backupSection {
-    UIView *export = [self actionRow:@"Export backup file" symbol:@"square.and.arrow.up" color:LSAccentColor()
-                                hint:@"Opens the share sheet with a backup file to keep in Files or iCloud Drive." action:@selector(exportBackup:) separator:NO];
-    UIView *copy = [self actionRow:@"Copy backup" symbol:@"doc.on.doc" color:UIColor.systemGrayColor
-                              hint:@"Copies the backup as text to paste into Notes or a message." action:@selector(copyBackup) separator:YES];
-    UIView *file = [self actionRow:@"Restore from file" symbol:@"folder" color:UIColor.systemOrangeColor
-                              hint:@"Choose a backup file. You see what it holds before anything changes." action:@selector(restoreFromFile) separator:YES];
-    self.clipboardRestoreRow = [self actionRow:@"Restore from clipboard" symbol:@"doc.on.clipboard" color:UIColor.systemOrangeColor
-                                          hint:@"Reads a copied backup. You see what it holds before anything changes." action:@selector(restoreFromClipboard) separator:YES];
-    return LSSettingsSection(@"Backup", LSSettingsCard(@[export, copy, file, self.clipboardRestoreRow]),
-                             @"Holds settings, saved places and routes, recents and route preferences.");
+    UIView *export = [self actionRow:LSLoc(@"Export backup file") symbol:@"square.and.arrow.up" color:LSAccentColor()
+                                hint:LSLoc(@"Opens the share sheet with a backup file to keep in Files or iCloud Drive.") action:@selector(exportBackup:) separator:NO];
+    UIView *copy = [self actionRow:LSLoc(@"Copy backup") symbol:@"doc.on.doc" color:UIColor.systemGrayColor
+                              hint:LSLoc(@"Copies the backup as text to paste into Notes or a message.") action:@selector(copyBackup) separator:YES];
+    UIView *file = [self actionRow:LSLoc(@"Restore from file") symbol:@"folder" color:UIColor.systemOrangeColor
+                              hint:LSLoc(@"Choose a backup file. You see what it holds before anything changes.") action:@selector(restoreFromFile) separator:YES];
+    self.clipboardRestoreRow = [self actionRow:LSLoc(@"Restore from clipboard") symbol:@"doc.on.clipboard" color:UIColor.systemOrangeColor
+                                          hint:LSLoc(@"Reads a copied backup. You see what it holds before anything changes.") action:@selector(restoreFromClipboard) separator:YES];
+    return LSSettingsSection(LSLoc(@"Backup"), LSSettingsCard(@[export, copy, file, self.clipboardRestoreRow]),
+                             LSLoc(@"Holds settings, saved places and routes, recents and route preferences."));
 }
 
 #pragma mark Rows
@@ -877,7 +878,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     // Reading the clipboard shows a paste banner; hasStrings does not.
     BOOL available = UIPasteboard.generalPasteboard.hasStrings;
     self.clipboardRestoreRow.enabled = available;
-    self.clipboardRestoreRow.accessibilityHint = available ? @"Reads a copied backup. You see what it holds before anything changes." : @"The clipboard is empty. Copy a backup first.";
+    self.clipboardRestoreRow.accessibilityHint = available ? LSLoc(@"Reads a copied backup. You see what it holds before anything changes.") : LSLoc(@"The clipboard is empty. Copy a backup first.");
 }
 // An untouched field keeps its stored precision rather than the rounded text it shows.
 - (BOOL)fieldChanged:(UITextField *)field {
@@ -918,9 +919,9 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
 }
 - (void)updateLiveDetailsAnimated:(BOOL)animated {
     NSNumber *altitude = [self liveValue:self.altitudeField];
-    self.altitudeDetail.text = altitude ? LSSettingsAltitudeText(altitude.doubleValue) : @"From −500 to 10,000 m";
+    self.altitudeDetail.text = altitude ? LSSettingsAltitudeText(altitude.doubleValue) : LSLoc(@"From −500 to 10,000 m");
     NSNumber *course = [self liveValue:self.courseField];
-    self.courseDetail.text = course ? LSSettingsCourseText(course.doubleValue) : @"From 0 to less than 360°";
+    self.courseDetail.text = course ? LSSettingsCourseText(course.doubleValue) : LSLoc(@"From 0 to less than 360°");
     if (course) {
         CGAffineTransform turn = CGAffineTransformMakeRotation((CGFloat)(course.doubleValue * M_PI / 180.0));
         if (animated) LSAnimate(^{ self.compassArrow.transform = turn; }, nil);
@@ -928,7 +929,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     }
     NSNumber *radius = [self liveValue:self.radiusField];
     self.radiusValue.text = radius ? [NSString stringWithFormat:@"%@ m", LSSettingsDisplayNumber(radius.doubleValue, 1)] : @"–";
-    self.radiusDetail.text = radius ? LSSettingsWanderText(radius.doubleValue) : @"From 1 to 1,000 m";
+    self.radiusDetail.text = radius ? LSSettingsWanderText(radius.doubleValue) : LSLoc(@"From 1 to 1,000 m");
     if (radius) [self.wanderPreview setRadius:radius.doubleValue animated:animated];
     for (UITextField *field in @[self.altitudeField, self.courseField]) {
         if ([self errorRowForField:field].hidden) {
@@ -959,7 +960,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     step.forgotten = store.hasStoredCoordinate ? store.spoofCoordinate : kCLLocationCoordinate2DInvalid;
     [settings setValue:value forKey:key];
     if (![LSSessionController.shared saveSettings:settings]) {
-        LSShowToast(self.view, @"This setting couldn’t be changed. Try again.", @"exclamationmark.triangle.fill");
+        LSShowToast(self.view, LSLoc(@"This setting couldn’t be changed. Try again."), @"exclamationmark.triangle.fill");
         LSHapticWarning();
         [self showStored];
         return;
@@ -970,7 +971,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
 }
 - (void)settingsChanged {
     LSSettingsStep *last = self.steps.lastObject;
-    self.undoItem.accessibilityLabel = last ? [NSString stringWithFormat:@"Undo %@", last.name] : @"Undo";
+    self.undoItem.accessibilityLabel = last ? [NSString stringWithFormat:LSLoc(@"Undo %@"), last.name] : LSLoc(@"Undo");
     UIBarButtonItem *item = last ? self.undoItem : nil;
     if (self.navigationItem.leftBarButtonItem != item) [self.navigationItem setLeftBarButtonItem:item animated:LSMapAnimationsEnabled()];
     [LSOverlayManager refreshOpeners];
@@ -993,7 +994,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     [self showStored];
     [self settingsChanged];
     LSHapticSelection();
-    LSAnnounce([NSString stringWithFormat:@"%@ is back to what it was", step.name]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"%@ is back to what it was"), step.name]);
     UIView *control = step.control;
     if (control.window) [self.scroll scrollRectToVisible:CGRectInset([control convertRect:control.bounds toView:self.scroll], 0, -LSSpaceXL) animated:LSMapAnimationsEnabled()];
 }
@@ -1066,22 +1067,22 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
 - (void)unitsChanged {
     LSHapticSelection();
     [self updateUnitsDetail];
-    [self set:@"units" to:@(self.unitsSegment.selectedSegmentIndex) name:@"Speed and distance" control:self.unitsSegment];
+    [self set:@"units" to:@(self.unitsSegment.selectedSegmentIndex) name:LSLoc(@"Speed and distance") control:self.unitsSegment];
 }
 - (void)updateUnitsDetail {
     BOOL miles = LSPreferenceUsesMiles(self.unitsSegment.selectedSegmentIndex);
-    NSString *units = miles ? @"Miles and mph" : @"Kilometers and km/h";
-    self.unitsDetail.text = self.unitsSegment.selectedSegmentIndex == LSUnitPreferenceAutomatic ? [units stringByAppendingString:@", from your region"] : units;
+    NSString *units = miles ? LSLoc(@"Miles and mph") : LSLoc(@"Kilometers and km/h");
+    self.unitsDetail.text = self.unitsSegment.selectedSegmentIndex == LSUnitPreferenceAutomatic ? [units stringByAppendingString:LSLoc(@", from your region")] : units;
 }
 - (void)switchChanged:(UISwitch *)control {
     LSHapticSelection();
     if (control == self.fluctuationSwitch) {
         [self setRadiusRowVisible:control.on];
-        [self set:@"fluctuationEnabled" to:@(control.on) name:@"Wander while holding" control:control];
-    } else if (control == self.realSwitch) [self set:@"showRealLocation" to:@(control.on) name:@"Real location on map" control:control];
-    else if (control == self.openerSwitch) [self set:@"showFloatingButton" to:@(control.on) name:@"Floating button" control:control];
-    else if (control == self.backgroundSwitch) [self set:@"continueInBackground" to:@(control.on) name:@"Keep routes moving" control:control];
-    else if (control == self.rememberSwitch) [self set:@"rememberLocation" to:@(control.on) name:@"Remember last selection" control:control];
+        [self set:@"fluctuationEnabled" to:@(control.on) name:LSLoc(@"Wander while holding") control:control];
+    } else if (control == self.realSwitch) [self set:@"showRealLocation" to:@(control.on) name:LSLoc(@"Real location on map") control:control];
+    else if (control == self.openerSwitch) [self set:@"showFloatingButton" to:@(control.on) name:LSLoc(@"Floating button") control:control];
+    else if (control == self.backgroundSwitch) [self set:@"continueInBackground" to:@(control.on) name:LSLoc(@"Keep routes moving") control:control];
+    else if (control == self.rememberSwitch) [self set:@"rememberLocation" to:@(control.on) name:LSLoc(@"Remember last selection") control:control];
 }
 - (void)setRadiusRowVisible:(BOOL)visible {
     if (self.radiusRow.hidden == !visible) return;
@@ -1104,9 +1105,9 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
 - (BOOL)validateField:(UITextField *)field {
     NSNumber *value = [self liveValue:field];
     UILabel *error = [self errorForField:field];
-    if (field == self.altitudeField) error.text = @"Not applied. Enter an altitude from −500 to 10,000 meters.";
-    else if (field == self.courseField) error.text = @"Not applied. Enter a course from 0 to less than 360 degrees.";
-    else error.text = @"Not applied. Enter a radius from 1 to 1,000 meters.";
+    if (field == self.altitudeField) error.text = LSLoc(@"Not applied. Enter an altitude from −500 to 10,000 meters.");
+    else if (field == self.courseField) error.text = LSLoc(@"Not applied. Enter a course from 0 to less than 360 degrees.");
+    else error.text = LSLoc(@"Not applied. Enter a radius from 1 to 1,000 meters.");
     [self showError:value == nil forField:field];
     return value != nil;
 }
@@ -1147,7 +1148,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     [NSFileManager.defaultManager createDirectoryAtURL:folder withIntermediateDirectories:YES attributes:nil error:NULL];
     NSURL *file = [folder URLByAppendingPathComponent:[LSBackup suggestedFileName]];
     if (!data.length || ![data writeToURL:file atomically:YES]) {
-        LSShowToast(self.view, @"The backup could not be written.", @"exclamationmark.triangle.fill");
+        LSShowToast(self.view, LSLoc(@"The backup could not be written."), @"exclamationmark.triangle.fill");
         LSHapticWarning();
         return;
     }
@@ -1162,7 +1163,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     if (!text.length) return;
     UIPasteboard.generalPasteboard.string = text;
     LSHapticSuccess();
-    LSShowToast(self.view, @"Backup copied. Paste it into Notes or a message to keep it.", @"doc.on.doc.fill");
+    LSShowToast(self.view, LSLoc(@"Backup copied. Paste it into Notes or a message to keep it."), @"doc.on.doc.fill");
     [self updateClipboardButton];
 }
 
@@ -1183,7 +1184,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
     NSData *data = size.unsignedLongLongValue <= LSBackup.maximumBytes ? [NSData dataWithContentsOfURL:url] : nil;
     if (scoped) [url stopAccessingSecurityScopedResource];
     if (!data) {
-        LSShowToast(self.view, size.unsignedLongLongValue > LSBackup.maximumBytes ? @"That file is too large to be an LSpoof backup." : @"The file could not be read.", @"exclamationmark.triangle.fill");
+        LSShowToast(self.view, size.unsignedLongLongValue > LSBackup.maximumBytes ? LSLoc(@"That file is too large to be an LSpoof backup.") : LSLoc(@"The file could not be read."), @"exclamationmark.triangle.fill");
         LSHapticWarning();
         return;
     }
@@ -1193,7 +1194,7 @@ static UIView *LSSettingsSection(NSString *header, UIView *card, NSString *foote
 - (void)restoreFromClipboard {
     NSString *text = UIPasteboard.generalPasteboard.string;
     if (![LSBackup textLooksLikeBackup:text]) {
-        LSShowToast(self.view, @"The clipboard doesn’t hold an LSpoof backup.", @"doc.on.clipboard");
+        LSShowToast(self.view, LSLoc(@"The clipboard doesn’t hold an LSpoof backup."), @"doc.on.clipboard");
         LSHapticWarning();
         return;
     }
@@ -1209,40 +1210,40 @@ static NSString *LSSettingsCount(NSUInteger count, NSString *one, NSString *many
     NSString *error = nil;
     LSBackupSummary *summary = [LSBackup inspectData:data error:&error];
     if (!summary) {
-        LSShowToast(self.view, error ?: @"This isn’t an LSpoof backup.", @"exclamationmark.triangle.fill");
+        LSShowToast(self.view, LSLocOpt(error) ?: LSLoc(@"This isn’t an LSpoof backup."), @"exclamationmark.triangle.fill");
         LSHapticWarning();
         return;
     }
     NSMutableArray<NSString *> *parts = [NSMutableArray array];
-    [parts addObject:LSSettingsCount(summary.placeCount, @"saved place", @"saved places")];
-    if (summary.routeCount) [parts addObject:LSSettingsCount(summary.routeCount, @"saved route", @"saved routes")];
-    [parts addObject:LSSettingsCount(summary.recentCount, @"recent location", @"recent locations")];
-    if (summary.hasSettings) [parts addObject:@"settings"];
-    NSString *when = summary.exportedAt ? [NSString stringWithFormat:@" from %@", [NSDateFormatter localizedStringFromDate:summary.exportedAt dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]] : @"";
+    [parts addObject:LSSettingsCount(summary.placeCount, LSLoc(@"saved place"), LSLoc(@"saved places"))];
+    if (summary.routeCount) [parts addObject:LSSettingsCount(summary.routeCount, LSLoc(@"saved route"), LSLoc(@"saved routes"))];
+    [parts addObject:LSSettingsCount(summary.recentCount, LSLoc(@"recent location"), LSLoc(@"recent locations"))];
+    if (summary.hasSettings) [parts addObject:LSLoc(@"settings")];
+    NSString *when = summary.exportedAt ? [NSString stringWithFormat:LSLoc(@" from %@"), [NSDateFormatter localizedStringFromDate:summary.exportedAt dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]] : @"";
     NSUInteger places = BookmarksManager.shared.allBookmarks.count, recents = PersistenceManager.shared.recentLocations.count;
     // Routes are only replaced by a backup that has a routes list (#20).
     NSUInteger routes = summary.hasRoutes ? LSRouteStore.shared.count : 0;
     NSMutableArray<NSString *> *kept = [NSMutableArray array];
-    if (places) [kept addObject:LSSettingsCount(places, @"saved place", @"saved places")];
-    if (LSRouteStore.shared.count) [kept addObject:LSSettingsCount(LSRouteStore.shared.count, @"saved route", @"saved routes")];
+    if (places) [kept addObject:LSSettingsCount(places, LSLoc(@"saved place"), LSLoc(@"saved places"))];
+    if (LSRouteStore.shared.count) [kept addObject:LSSettingsCount(LSRouteStore.shared.count, LSLoc(@"saved route"), LSLoc(@"saved routes"))];
     NSMutableArray<NSString *> *replaced = [NSMutableArray array];
-    if (places) [replaced addObject:LSSettingsCount(places, @"saved place", @"saved places")];
-    if (routes) [replaced addObject:LSSettingsCount(routes, @"saved route", @"saved routes")];
-    if (recents) [replaced addObject:LSSettingsCount(recents, @"recent location", @"recent locations")];
+    if (places) [replaced addObject:LSSettingsCount(places, LSLoc(@"saved place"), LSLoc(@"saved places"))];
+    if (routes) [replaced addObject:LSSettingsCount(routes, LSLoc(@"saved route"), LSLoc(@"saved routes"))];
+    if (recents) [replaced addObject:LSSettingsCount(recents, LSLoc(@"recent location"), LSLoc(@"recent locations"))];
     // Names what each choice does to what is on this device now.
-    NSString *mergeText = kept.count ? [NSString stringWithFormat:@"Merge keeps your %@ and adds the ones you don’t have yet.", [NSListFormatter localizedStringByJoiningStrings:kept]]
-                             : @"Merge adds the backup’s places.";
+    NSString *mergeText = kept.count ? [NSString stringWithFormat:LSLoc(@"Merge keeps your %@ and adds the ones you don’t have yet."), [NSListFormatter localizedStringByJoiningStrings:kept]]
+                             : LSLoc(@"Merge adds the backup’s places.");
     NSString *replaceText = places || recents || routes
-        ? [NSString stringWithFormat:@"Replace removes your %@ and uses the backup’s instead.", [NSListFormatter localizedStringByJoiningStrings:replaced]]
-        : @"Replace uses the backup’s places and recents.";
-    NSString *message = [NSString stringWithFormat:@"This backup%@ has %@.\n\n%@\n%@\nSettings are restored either way.",
+        ? [NSString stringWithFormat:LSLoc(@"Replace removes your %@ and uses the backup’s instead."), [NSListFormatter localizedStringByJoiningStrings:replaced]]
+        : LSLoc(@"Replace uses the backup’s places and recents.");
+    NSString *message = [NSString stringWithFormat:LSLoc(@"This backup%@ has %@.\n\n%@\n%@\nSettings are restored either way."),
                                 when, [NSListFormatter localizedStringByJoiningStrings:parts], mergeText, replaceText];
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Restore backup?" message:message preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:LSLoc(@"Restore backup?") message:message preferredStyle:UIAlertControllerStyleAlert];
     __weak typeof(self) weakSelf = self;
-    UIAlertAction *merge = [UIAlertAction actionWithTitle:@"Merge" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf restore:data replace:NO]; }];
+    UIAlertAction *merge = [UIAlertAction actionWithTitle:LSLoc(@"Merge") style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) { [weakSelf restore:data replace:NO]; }];
     [alert addAction:merge];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Replace" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) { [weakSelf restore:data replace:YES]; }]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Replace") style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) { [weakSelf restore:data replace:YES]; }]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     alert.preferredAction = merge;
     [self presentViewController:alert animated:LSMapAnimationsEnabled() completion:nil];
 }
@@ -1251,16 +1252,16 @@ static NSString *LSSettingsCount(NSUInteger count, NSString *one, NSString *many
     NSString *error = nil;
     LSBackupSummary *result = [LSBackup restoreData:data replace:replace error:&error];
     if (!result) {
-        LSShowToast(self.view, error ?: @"The backup could not be restored.", @"exclamationmark.triangle.fill");
+        LSShowToast(self.view, LSLocOpt(error) ?: LSLoc(@"The backup could not be restored."), @"exclamationmark.triangle.fill");
         LSHapticWarning();
         return;
     }
     // The stored settings changed underneath this screen, so it closes.
     [LSOverlayManager refreshOpeners];
     LSHapticSuccess();
-    NSMutableArray<NSString *> *added = [NSMutableArray arrayWithObject:LSSettingsCount(result.placeCount, @"place", @"places")];
-    if (result.routeCount) [added addObject:LSSettingsCount(result.routeCount, @"route", @"routes")];
-    NSString *message = [NSString stringWithFormat:@"Backup restored: %@ added.", [NSListFormatter localizedStringByJoiningStrings:added]];
+    NSMutableArray<NSString *> *added = [NSMutableArray arrayWithObject:LSSettingsCount(result.placeCount, LSLoc(@"place"), LSLoc(@"places"))];
+    if (result.routeCount) [added addObject:LSSettingsCount(result.routeCount, LSLoc(@"route"), LSLoc(@"routes"))];
+    NSString *message = [NSString stringWithFormat:LSLoc(@"Backup restored: %@ added."), [NSListFormatter localizedStringByJoiningStrings:added]];
     void (^done)(NSString *) = self.didRestore;
     [self dismissViewControllerAnimated:LSMapAnimationsEnabled() completion:^{ if (done) done(message); }];
 }
@@ -1268,10 +1269,10 @@ static NSString *LSSettingsCount(NSUInteger count, NSString *one, NSString *many
 - (BOOL)accessibilityPerformEscape { [self close]; return YES; }
 - (NSArray<UIKeyCommand *> *)keyCommands {
     UIKeyCommand *close = [UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(close)];
-    close.discoverabilityTitle = @"Close settings";
+    close.discoverabilityTitle = LSLoc(@"Close settings");
     if (!self.steps.count) return @[close];
     UIKeyCommand *undo = [UIKeyCommand keyCommandWithInput:@"z" modifierFlags:UIKeyModifierCommand action:@selector(undo)];
-    undo.discoverabilityTitle = [NSString stringWithFormat:@"Undo %@", self.steps.lastObject.name];
+    undo.discoverabilityTitle = [NSString stringWithFormat:LSLoc(@"Undo %@"), self.steps.lastObject.name];
     return @[close, undo];
 }
 @end

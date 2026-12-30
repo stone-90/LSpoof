@@ -1,4 +1,5 @@
 #import "LSScheduleViewController.h"
+#import "LSLocalized.h"
 #import "LSScheduler.h"
 #import "LSUI.h"
 #import "LSFadingScroll.h"
@@ -33,8 +34,8 @@ static NSString *LSScheduleTime(NSDate *date) {
 }
 static NSString *LSScheduleDay(NSDate *date, BOOL inSentence) {
     NSCalendar *calendar = NSCalendar.currentCalendar;
-    if ([calendar isDateInToday:date]) return inSentence ? @"today" : @"Today";
-    if ([calendar isDateInTomorrow:date]) return inSentence ? @"tomorrow" : @"Tomorrow";
+    if ([calendar isDateInToday:date]) return inSentence ? LSLoc(@"today") : LSLoc(@"Today");
+    if ([calendar isDateInTomorrow:date]) return inSentence ? LSLoc(@"tomorrow") : LSLoc(@"Tomorrow");
     NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
     [formatter setLocalizedDateFormatFromTemplate:@"EEEdMMM"];
     return [formatter stringFromDate:date];
@@ -48,11 +49,11 @@ static NSString *LSScheduleDuration(NSTimeInterval seconds, NSDateComponentsForm
 }
 // The one thing that matters, in big type: "Starts in 25 min", "On until 9:00 PM".
 static NSString *LSScheduleHeadline(NSDate *start, NSDate *end, BOOL active) {
-    if (active) return end ? [NSString stringWithFormat:@"On until %@", LSScheduleTime(end)] : @"On now";
+    if (active) return end ? [NSString stringWithFormat:LSLoc(@"On until %@"), LSScheduleTime(end)] : LSLoc(@"On now");
     NSTimeInterval ahead = start.timeIntervalSinceNow;
-    if (ahead < 60) return @"Starts now";
-    if (ahead < 12 * 3600) return [NSString stringWithFormat:@"Starts in %@", LSScheduleDuration(ahead, NSDateComponentsFormatterUnitsStyleShort)];
-    return [NSString stringWithFormat:@"Starts %@ at %@", LSScheduleDay(start, YES), LSScheduleTime(start)];
+    if (ahead < 60) return LSLoc(@"Starts now");
+    if (ahead < 12 * 3600) return [NSString stringWithFormat:LSLoc(@"Starts in %@"), LSScheduleDuration(ahead, NSDateComponentsFormatterUnitsStyleShort)];
+    return [NSString stringWithFormat:LSLoc(@"Starts %@ at %@"), LSScheduleDay(start, YES), LSScheduleTime(start)];
 }
 
 #pragma mark - Building blocks
@@ -117,7 +118,7 @@ static NSString *LSScheduleHeadline(NSDate *start, NSDate *end, BOOL active) {
     UIView *hit = [super hitTest:point withEvent:event];
     return !hit || [hit isDescendantOfView:self.toggle] ? hit : self;
 }
-- (NSString *)accessibilityValue { return self.toggle.on ? @"On" : @"Off"; }
+- (NSString *)accessibilityValue { return self.toggle.on ? LSLoc(@"On") : LSLoc(@"Off"); }
 - (BOOL)accessibilityActivate { [self flip]; return YES; }
 @end
 
@@ -260,7 +261,7 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Schedule";
+    self.title = LSLoc(@"Schedule");
     self.view.backgroundColor = UIColor.clearColor; // LSGlassSheet is behind it.
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(close)];
     self.duration = 3600;
@@ -401,8 +402,8 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     [self renderCurrent:current];
     self.emptyView.hidden = current != nil || self.subject.length > 0;
     if (!self.subject.length) return;
-    self.previewHeader.text = current ? @"Replace with" : @"New schedule";
-    NSString *title = current ? @"Replace schedule" : @"Schedule";
+    self.previewHeader.text = current ? LSLoc(@"Replace with") : LSLoc(@"New schedule");
+    NSString *title = current ? LSLoc(@"Replace schedule") : LSLoc(@"Schedule");
     UIButtonConfiguration *config = self.saveButton.configuration;
     config.title = title;
     self.saveButton.configuration = config;
@@ -417,17 +418,17 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     UIStackView *chipLine = LSStack(@[self.currentChip], 0);
     chipLine.alignment = UIStackViewAlignmentLeading;
     self.currentSlot = LSStack(@[], 0);
-    self.cancelButton = LSButton(@"Cancel schedule", @"xmark.circle", NO);
+    self.cancelButton = LSButton(LSLoc(@"Cancel schedule"), @"xmark.circle", NO);
     UIButtonConfiguration *style = self.cancelButton.configuration;
     style.baseForegroundColor = LSErrorColor();
     style.baseBackgroundColor = LSErrorColor(); // Tinted style: a soft red pill, not red on blue.
     self.cancelButton.configuration = style;
     [self.cancelButton addTarget:self action:@selector(confirmCancel:) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *body = LSStack(@[chipLine, self.currentSlot, self.cancelButton], LSSpaceL);
-    [self.currentSection addArrangedSubview:LSScheduleInset(LSSectionLabel(@"Current schedule"))];
+    [self.currentSection addArrangedSubview:LSScheduleInset(LSSectionLabel(LSLoc(@"Current schedule")))];
     [self.currentSection addArrangedSubview:LSInsetPanel(body)];
     if (!self.subject.length) {
-        [self.currentSection addArrangedSubview:LSScheduleInset(LSScheduleFootnote(@"To schedule something else, pick a spot or build a route, then tap the clock button."))];
+        [self.currentSection addArrangedSubview:LSScheduleInset(LSScheduleFootnote(LSLoc(@"To schedule something else, pick a spot or build a route, then tap the clock button.")))];
     }
 }
 
@@ -438,10 +439,10 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     NSInteger state = current.isActive ? 2 : 1;
     if (state != self.chipState) {
         self.chipState = state;
-        [self.currentChip setTitle:current.isActive ? @"On now" : @"Waiting to start" color:current.isActive ? LSSuccessColor() : UIColor.systemIndigoColor active:current.isActive];
-        self.cancelButton.accessibilityHint = current.isActive ? @"Stops the schedule. What is on now stays on." : @"Asks before removing the schedule.";
+        [self.currentChip setTitle:current.isActive ? LSLoc(@"On now") : LSLoc(@"Waiting to start") color:current.isActive ? LSSuccessColor() : UIColor.systemIndigoColor active:current.isActive];
+        self.cancelButton.accessibilityHint = current.isActive ? LSLoc(@"Stops the schedule. What is on now stays on.") : LSLoc(@"Asks before removing the schedule.");
     }
-    NSString *what = current.isRoute ? [NSString stringWithFormat:@"Play the route “%@”", current.name] : [NSString stringWithFormat:@"Hold “%@”", current.name];
+    NSString *what = current.isRoute ? [NSString stringWithFormat:LSLoc(@"Play the route “%@”"), current.name] : [NSString stringWithFormat:LSLoc(@"Hold “%@”"), current.name];
     self.currentSignature = [self fillSlot:self.currentSlot signature:self.currentSignature what:what route:current.isRoute
                                      start:current.startDate end:current.endDate daily:current.repeatsDaily active:current.isActive draft:NO];
 }
@@ -473,12 +474,12 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
 - (NSString *)spokenWhat:(NSString *)what start:(NSDate *)start end:(nullable NSDate *)end daily:(BOOL)daily active:(BOOL)active {
     BOOL now = !active && start.timeIntervalSinceNow < 60;
     NSMutableString *spoken = [NSMutableString stringWithFormat:@"%@. ", LSScheduleHeadline(start, end, active)];
-    if (active) [spoken appendFormat:@"%@ started %@ at %@. ", what, LSScheduleDay(start, YES), LSScheduleTime(start)];
-    else if (now) [spoken appendFormat:@"%@ right away. ", what];
-    else [spoken appendFormat:@"%@ %@ at %@. ", what, LSScheduleDay(start, YES), LSScheduleTime(start)];
-    if (end) [spoken appendFormat:@"Turns off %@ at %@, after %@. ", LSScheduleDay(end, YES), LSScheduleTime(end), LSScheduleDuration([end timeIntervalSinceDate:start], NSDateComponentsFormatterUnitsStyleFull)];
-    else [spoken appendString:@"Stays on until you turn it off. "];
-    [spoken appendString:daily ? @"Repeats every day." : @"Runs once."];
+    if (active) [spoken appendFormat:LSLoc(@"%@ started %@ at %@. "), what, LSScheduleDay(start, YES), LSScheduleTime(start)];
+    else if (now) [spoken appendFormat:LSLoc(@"%@ right away. "), what];
+    else [spoken appendFormat:LSLoc(@"%@ %@ at %@. "), what, LSScheduleDay(start, YES), LSScheduleTime(start)];
+    if (end) [spoken appendFormat:LSLoc(@"Turns off %@ at %@, after %@. "), LSScheduleDay(end, YES), LSScheduleTime(end), LSScheduleDuration([end timeIntervalSinceDate:start], NSDateComponentsFormatterUnitsStyleFull)];
+    else [spoken appendString:LSLoc(@"Stays on until you turn it off. ")];
+    [spoken appendString:daily ? LSLoc(@"Repeats every day.") : LSLoc(@"Runs once.")];
     return spoken;
 }
 
@@ -490,18 +491,18 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     headline.font = LSNumberFont(UIFontTextStyleTitle1, UIFontWeightBold, 48);
     headline.isAccessibilityElement = NO;
     BOOL now = !active && start.timeIntervalSinceNow < 60;
-    NSString *startAux = active ? @"Started" : (now ? (draft ? @"As soon as you schedule it" : @"Starting") : LSScheduleDay(start, NO));
-    UIView *first = [self eventTime:now ? @"Now" : LSScheduleTime(start) aux:startAux text:what
+    NSString *startAux = active ? LSLoc(@"Started") : (now ? (draft ? LSLoc(@"As soon as you schedule it") : LSLoc(@"Starting")) : LSScheduleDay(start, NO));
+    UIView *first = [self eventTime:now ? LSLoc(@"Now") : LSScheduleTime(start) aux:startAux text:what
                               color:active ? LSSuccessColor() : (route ? LSRouteColor() : LSAccentColor()) filled:YES connects:YES];
     UIView *second;
     if (end) {
-        NSString *after = [NSString stringWithFormat:@"after %@", LSScheduleDuration([end timeIntervalSinceDate:start], NSDateComponentsFormatterUnitsStyleShort)];
+        NSString *after = [NSString stringWithFormat:LSLoc(@"after %@"), LSScheduleDuration([end timeIntervalSinceDate:start], NSDateComponentsFormatterUnitsStyleShort)];
         NSString *aux = [NSCalendar.currentCalendar isDate:end inSameDayAsDate:start] ? after : [NSString stringWithFormat:@"%@ · %@", LSScheduleDay(end, NO), after];
-        second = [self eventTime:LSScheduleTime(end) aux:aux text:@"Turn off · your real location comes back" color:UIColor.secondaryLabelColor filled:NO connects:NO];
+        second = [self eventTime:LSScheduleTime(end) aux:aux text:LSLoc(@"Turn off · your real location comes back") color:UIColor.secondaryLabelColor filled:NO connects:NO];
     } else {
-        second = [self eventTime:nil aux:nil text:@"Stays on until you turn it off" color:UIColor.tertiaryLabelColor filled:NO connects:NO];
+        second = [self eventTime:nil aux:nil text:LSLoc(@"Stays on until you turn it off") color:UIColor.tertiaryLabelColor filled:NO connects:NO];
     }
-    UIView *repeat = LSScheduleBullet(daily ? @"repeat" : @"1.circle", daily ? @"Repeats every day at these times" : @"Runs once");
+    UIView *repeat = LSScheduleBullet(daily ? @"repeat" : @"1.circle", daily ? LSLoc(@"Repeats every day at these times") : LSLoc(@"Runs once"));
     UIStackView *stack = LSStack(@[headline, LSStack(@[first, second], 0), repeat], LSSpaceM);
     stack.isAccessibilityElement = YES;
     stack.accessibilityLabel = [self spokenWhat:what start:start end:end daily:daily active:active];
@@ -576,12 +577,12 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     self.startPicker.datePickerMode = UIDatePickerModeDateAndTime;
     self.startPicker.preferredDatePickerStyle = UIDatePickerStyleCompact;
     self.startPicker.minuteInterval = 1;
-    self.startPicker.accessibilityLabel = @"Start time";
+    self.startPicker.accessibilityLabel = LSLoc(@"Start time");
     self.endPicker = [[UIDatePicker alloc] init];
     self.endPicker.datePickerMode = UIDatePickerModeDateAndTime;
     self.endPicker.preferredDatePickerStyle = UIDatePickerStyleCompact;
     self.endPicker.minuteInterval = 1;
-    self.endPicker.accessibilityLabel = @"Turn off time";
+    self.endPicker.accessibilityLabel = LSLoc(@"Turn off time");
     [self updatePickerLimits];
     self.startPicker.date = LSRoundedFuture(10 * 60);
     [self updatePickerLimits];
@@ -594,30 +595,30 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     [self.dailySwitch addTarget:self action:@selector(dailyToggled) forControlEvents:UIControlEventValueChanged];
 
     __weak typeof(self) weakSelf = self;
-    UIButton *soon = LSScheduleChip(@"In 15 min", @"Start in 15 minutes");
+    UIButton *soon = LSScheduleChip(LSLoc(@"In 15 min"), LSLoc(@"Start in 15 minutes"));
     [soon addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [weakSelf setStart:LSScheduleNextMinute(15 * 60)]; }] forControlEvents:UIControlEventTouchUpInside];
-    UIButton *hour = LSScheduleChip(@"In 1 hour", @"Start in 1 hour");
+    UIButton *hour = LSScheduleChip(LSLoc(@"In 1 hour"), LSLoc(@"Start in 1 hour"));
     [hour addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [weakSelf setStart:LSScheduleNextMinute(3600)]; }] forControlEvents:UIControlEventTouchUpInside];
-    NSString *morning = [NSString stringWithFormat:@"Tomorrow %@", LSScheduleTime(LSScheduleTomorrowAt(9))];
-    UIButton *tomorrow = LSScheduleChip(morning, [NSString stringWithFormat:@"Start %@", morning.lowercaseString]);
+    NSString *morning = [NSString stringWithFormat:LSLoc(@"Tomorrow %@"), LSScheduleTime(LSScheduleTomorrowAt(9))];
+    UIButton *tomorrow = LSScheduleChip(morning, [NSString stringWithFormat:LSLoc(@"Start %@"), morning.lowercaseString]);
     [tomorrow addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [weakSelf setStart:LSScheduleTomorrowAt(9)]; }] forControlEvents:UIControlEventTouchUpInside];
     NSMutableArray<UIButton *> *lengths = [NSMutableArray array];
     for (NSNumber *minutes in @[@30, @60, @120]) {
         NSTimeInterval seconds = minutes.doubleValue * 60;
-        NSString *title = [NSString stringWithFormat:@"For %@", LSScheduleDuration(seconds, NSDateComponentsFormatterUnitsStyleShort)];
-        UIButton *chip = LSScheduleChip(title, [NSString stringWithFormat:@"Turn off after %@", LSScheduleDuration(seconds, NSDateComponentsFormatterUnitsStyleFull)]);
+        NSString *title = [NSString stringWithFormat:LSLoc(@"For %@"), LSScheduleDuration(seconds, NSDateComponentsFormatterUnitsStyleShort)];
+        UIButton *chip = LSScheduleChip(title, [NSString stringWithFormat:LSLoc(@"Turn off after %@"), LSScheduleDuration(seconds, NSDateComponentsFormatterUnitsStyleFull)]);
         [chip addAction:[UIAction actionWithHandler:^(__unused UIAction *action) { [weakSelf setDuration:seconds fromChip:YES]; }] forControlEvents:UIControlEventTouchUpInside];
         [lengths addObject:chip];
     }
 
-    UIView *startRow = [self dateRow:@"Starts" badge:LSIconBadge(@"play.fill", LSSuccessColor(), kLSScheduleBadge) picker:self.startPicker
+    UIView *startRow = [self dateRow:LSLoc(@"Starts") badge:LSIconBadge(@"play.fill", LSSuccessColor(), kLSScheduleBadge) picker:self.startPicker
                                chips:@[soon, hour, tomorrow] separator:NO];
-    UIView *endToggle = [self switchRow:@"Turn off later" hint:@"Adds a time when LSpoof turns off and your real location comes back."
+    UIView *endToggle = [self switchRow:LSLoc(@"Turn off later") hint:LSLoc(@"Adds a time when LSpoof turns off and your real location comes back.")
                                  symbol:@"stop.fill" color:LSErrorColor() control:self.endSwitch separator:YES];
-    self.endRow = [self dateRow:@"Turns off" badge:nil picker:self.endPicker chips:lengths separator:YES];
+    self.endRow = [self dateRow:LSLoc(@"Turns off") badge:nil picker:self.endPicker chips:lengths separator:YES];
     self.endRow.hidden = YES;
     self.endRow.alpha = 0;
-    UIView *daily = [self switchRow:@"Every day" hint:@"Repeats at the same times each day until you cancel."
+    UIView *daily = [self switchRow:LSLoc(@"Every day") hint:LSLoc(@"Repeats at the same times each day until you cancel.")
                              symbol:@"repeat" color:UIColor.systemIndigoColor control:self.dailySwitch separator:YES];
 
     UIImageView *errorIcon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"exclamationmark.circle.fill"]];
@@ -634,19 +635,19 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     self.errorRow.hidden = YES;
     self.errorRow.alpha = 0;
 
-    self.previewHeader = LSSectionLabel(@"New schedule");
+    self.previewHeader = LSSectionLabel(LSLoc(@"New schedule"));
     self.previewSlot = LSStack(@[], 0);
     UIStackView *preview = LSStack(@[LSScheduleInset(self.previewHeader), LSInsetPanel(self.previewSlot)], LSSpaceS);
-    UIStackView *form = LSStack(@[LSScheduleInset(LSSectionLabel(@"When")), LSScheduleCard(@[startRow, endToggle, self.endRow, daily]), LSScheduleInset(self.errorRow)], LSSpaceS);
+    UIStackView *form = LSStack(@[LSScheduleInset(LSSectionLabel(LSLoc(@"When"))), LSScheduleCard(@[startRow, endToggle, self.endRow, daily]), LSScheduleInset(self.errorRow)], LSSpaceS);
 
-    self.saveButton = LSButton(@"Schedule", @"clock.badge.checkmark", YES);
+    self.saveButton = LSButton(LSLoc(@"Schedule"), @"clock.badge.checkmark", YES);
     [self.saveButton addTarget:self action:@selector(save) forControlEvents:UIControlEventTouchUpInside];
 
     UIStackView *notes = LSStack(@[
-        LSScheduleBullet(@"iphone", @"Starts on time while this app is open, or in the background with “Keep routes moving in the background” on."),
-        LSScheduleBullet(@"clock.arrow.circlepath", @"Missed while closed? A place starts when you next open the app; a route over 15 minutes late is skipped."),
-        LSScheduleBullet(@"power", @"Turning off ends whatever is applied at that time.")], LSSpaceM);
-    UIStackView *info = LSStack(@[LSScheduleInset(LSSectionLabel(@"Good to know")), LSInsetPanel(notes)], LSSpaceS);
+        LSScheduleBullet(@"iphone", LSLoc(@"Starts on time while this app is open, or in the background with “Keep routes moving in the background” on.")),
+        LSScheduleBullet(@"clock.arrow.circlepath", LSLoc(@"Missed while closed? A place starts when you next open the app; a route over 15 minutes late is skipped.")),
+        LSScheduleBullet(@"power", LSLoc(@"Turning off ends whatever is applied at that time."))], LSSpaceM);
+    UIStackView *info = LSStack(@[LSScheduleInset(LSSectionLabel(LSLoc(@"Good to know"))), LSInsetPanel(notes)], LSSpaceS);
     [sections addObjectsFromArray:@[preview, form, info]];
 }
 
@@ -694,10 +695,10 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
 }
 
 - (UIView *)buildEmptyState {
-    UIButton *back = LSButton(@"Back to the map", @"map", NO);
+    UIButton *back = LSButton(LSLoc(@"Back to the map"), @"map", NO);
     [back addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
-    UIView *empty = LSEmptyState(@"calendar.badge.clock", @"Nothing to schedule yet",
-                                 @"Pick a spot on the map or build a route, then tap the clock button to start it later, once or every day.", back);
+    UIView *empty = LSEmptyState(@"calendar.badge.clock", LSLoc(@"Nothing to schedule yet"),
+                                 LSLoc(@"Pick a spot on the map or build a route, then tap the clock button to start it later, once or every day."), back);
     empty.translatesAutoresizingMaskIntoConstraints = NO;
     UIView *holder = [[UIView alloc] init];
     holder.translatesAutoresizingMaskIntoConstraints = NO;
@@ -726,14 +727,14 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     LSHapticSelection();
     [self.startPicker setDate:start animated:LSMapAnimationsEnabled()];
     [self startChanged];
-    LSAnnounce([NSString stringWithFormat:@"Starts %@ at %@", LSScheduleDay(self.startPicker.date, YES), LSScheduleTime(self.startPicker.date)]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"Starts %@ at %@"), LSScheduleDay(self.startPicker.date, YES), LSScheduleTime(self.startPicker.date)]);
 }
 - (void)setDuration:(NSTimeInterval)seconds fromChip:(BOOL)chip {
     if (chip) LSHapticSelection();
     self.duration = seconds;
     [self.endPicker setDate:[self.startPicker.date dateByAddingTimeInterval:seconds] animated:LSMapAnimationsEnabled()];
     [self endChanged];
-    if (chip) LSAnnounce([NSString stringWithFormat:@"Turns off at %@", LSScheduleTime(self.endPicker.date)]);
+    if (chip) LSAnnounce([NSString stringWithFormat:LSLoc(@"Turns off at %@"), LSScheduleTime(self.endPicker.date)]);
 }
 // Moving the start moves the turn-off time with it, keeping the same length, like Calendar.
 - (void)startChanged {
@@ -788,24 +789,24 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     NSDate *start = self.startPicker.date;
     NSDate *end = self.endSwitch.on ? self.endPicker.date : nil;
     if (end && [end timeIntervalSinceDate:start] < 60) {
-        [self showError:@"Turn off has to be at least a minute after the start."];
+        [self showError:LSLoc(@"Turn off has to be at least a minute after the start.")];
         return;
     }
     if (end && self.dailySwitch.on && [end timeIntervalSinceDate:start] >= 24 * 3600) {
-        [self showError:@"To repeat every day, turn off within 24 hours of the start."];
+        [self showError:LSLoc(@"To repeat every day, turn off within 24 hours of the start.")];
         return;
     }
     if ([start timeIntervalSinceNow] > kLSScheduleHorizon) {
-        [self showError:@"Pick a start within the next year."];
+        [self showError:LSLoc(@"Pick a start within the next year.")];
         return;
     }
     if (!self.schedule || !self.schedule(start, end, self.dailySwitch.on)) {
-        [self showError:@"This schedule couldn’t be saved. Check the times and try again."];
+        [self showError:LSLoc(@"This schedule couldn’t be saved. Check the times and try again.")];
         return;
     }
     LSHapticSuccess();
     // Without a schedule left it has started already, or could not.
-    NSString *message = LSScheduler.shared.schedule.summary ?: [LSScheduler.shared takeNotice] ?: (self.subjectIsRoute ? @"Route started." : @"Location applied.");
+    NSString *message = LSScheduler.shared.schedule.summary ?: [LSScheduler.shared takeNotice] ?: (self.subjectIsRoute ? LSLoc(@"Route started.") : LSLoc(@"Location applied."));
     [self finish:message];
 }
 
@@ -817,19 +818,19 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     NSString *name = [NSString stringWithFormat:@"“%@”", current.name];
     NSString *message;
     if (current.isActive) {
-        NSMutableString *text = [NSMutableString stringWithFormat:@"%@ stays on", name];
-        if (current.endDate) [text appendFormat:@", but won’t turn off at %@ by itself", LSScheduleTime(current.endDate)];
-        [text appendString:current.repeatsDaily ? @" and won’t start again tomorrow." : @"."];
-        [text appendString:@" Use Turn off in the picker to stop it now."];
+        NSMutableString *text = [NSMutableString stringWithFormat:LSLoc(@"%@ stays on"), name];
+        if (current.endDate) [text appendFormat:LSLoc(@", but won’t turn off at %@ by itself"), LSScheduleTime(current.endDate)];
+        [text appendString:current.repeatsDaily ? LSLoc(@" and won’t start again tomorrow.") : @"."];
+        [text appendString:LSLoc(@" Use Turn off in the picker to stop it now.")];
         message = text;
     } else {
-        message = [NSString stringWithFormat:@"%@ won’t start %@ at %@%@", name, LSScheduleDay(current.startDate, YES), LSScheduleTime(current.startDate),
-                   current.repeatsDaily ? @", or on any later day." : @"."];
+        message = [NSString stringWithFormat:LSLoc(@"%@ won’t start %@ at %@%@"), name, LSScheduleDay(current.startDate, YES), LSScheduleTime(current.startDate),
+                   current.repeatsDaily ? LSLoc(@", or on any later day.") : @"."];
     }
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Cancel this schedule?" message:message preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:LSLoc(@"Cancel this schedule?") message:message preferredStyle:UIAlertControllerStyleAlert];
     __weak typeof(self) weakSelf = self;
-    [alert addAction:[UIAlertAction actionWithTitle:@"Keep schedule" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel schedule" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) { [weakSelf cancelSchedule]; }]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Keep schedule") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Cancel schedule") style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) { [weakSelf cancelSchedule]; }]];
     alert.popoverPresentationController.sourceView = sender;
     alert.popoverPresentationController.sourceRect = sender.bounds;
     [self presentViewController:alert animated:LSMapAnimationsEnabled() completion:nil];
@@ -838,7 +839,7 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
 - (void)cancelSchedule {
     [LSScheduler.shared cancel];
     LSHapticSelection();
-    [self finish:@"Schedule canceled."];
+    [self finish:LSLoc(@"Schedule canceled.")];
 }
 
 - (void)finish:(NSString *)message {
@@ -852,7 +853,7 @@ static UIAccessibilityTraits LSScheduleSummaryTraits(NSDate *start, BOOL active)
     NSMutableArray<UIKeyCommand *> *commands = [NSMutableArray arrayWithObject:[UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(close)]];
     if (self.startPicker) {
         UIKeyCommand *save = [UIKeyCommand keyCommandWithInput:@"s" modifierFlags:UIKeyModifierCommand action:@selector(save)];
-        save.discoverabilityTitle = @"Save schedule";
+        save.discoverabilityTitle = LSLoc(@"Save schedule");
         [commands addObject:save];
     }
     return commands;

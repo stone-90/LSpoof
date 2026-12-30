@@ -10,6 +10,7 @@ LocationSpoofer_FILES = \
 	Source/LSHooking.m \
 	Source/LocationSpoofer.m \
 	Source/SessionController.m \
+	Source/LSLocalized.m \
 	Source/LSUI.m \
 	Source/LSSettings.m \
 	Source/LSSettingsViewController.m \

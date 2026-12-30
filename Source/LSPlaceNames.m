@@ -1,4 +1,5 @@
 #import "LSPlaceNames.h"
+#import "LSLocalized.h"
 #import "BookmarksManager.h"
 #import "PersistenceManager.h"
 
@@ -11,8 +12,11 @@ BOOL LSIsPlaceholderName(NSString *name) {
     static NSSet<NSString *> *names;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        names = [NSSet setWithArray:@[@"Map point", @"Dropped pin", @"Applied location", @"Last selection", @"Selected location", @"Recent location",
-                                          @"Entered coordinates", @"Selected coordinates", @"Map link place", @"Selected place"]];
+        NSArray<NSString *> *base = @[@"Map point", @"Dropped pin", @"Applied location", @"Last selection", @"Selected location", @"Recent location",
+                                      @"Entered coordinates", @"Selected coordinates", @"Map link place", @"Selected place"];
+        NSMutableSet<NSString *> *all = [NSMutableSet setWithArray:base];
+        for (NSString *item in base) [all addObject:LSLoc(item)];
+        names = [all copy];
     });
     return ![name isKindOfClass:NSString.class] || !name.length || [names containsObject:name];
 }

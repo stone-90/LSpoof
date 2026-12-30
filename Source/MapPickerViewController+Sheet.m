@@ -3,6 +3,7 @@
 // button; half what to do with it; full everything. The footer with the tabs is its lower end. On its
 // side a phone keeps the side panel.
 #import "MapPickerViewController+Private.h"
+#import "LSLocalized.h"
 #import "LSUI.h"
 #import "SessionController.h"
 #import "RouteSimulator.h"
@@ -86,7 +87,7 @@ static BOOL LSLeavesDragToPanel(UIScrollView *scroll, UIGestureRecognizer *gestu
     _bar.layer.cornerRadius = 2.5;
     [self addSubview:_bar];
     self.isAccessibilityElement = YES;
-    self.accessibilityLabel = @"Panel height";
+    self.accessibilityLabel = LSLoc(@"Panel height");
     self.accessibilityTraits = UIAccessibilityTraitAdjustable;
     return self;
 }
@@ -178,18 +179,18 @@ static BOOL LSLeavesDragToPanel(UIScrollView *scroll, UIGestureRecognizer *gestu
 }
 
 - (void)buildPlayRow {
-    self.sheetSlower = LSTransportButton(@"tortoise.fill", @"Slower", 52, NO);
-    self.sheetPlay = LSTransportButton(@"pause.fill", @"Pause route", 60, YES);
-    self.sheetFaster = LSTransportButton(@"hare.fill", @"Faster", 52, NO);
-    self.sheetOff = LSTransportButton(@"power", @"Turn off spoofing", 44, NO);
+    self.sheetSlower = LSTransportButton(@"tortoise.fill", LSLoc(@"Slower"), 52, NO);
+    self.sheetPlay = LSTransportButton(@"pause.fill", LSLoc(@"Pause route"), 60, YES);
+    self.sheetFaster = LSTransportButton(@"hare.fill", LSLoc(@"Faster"), 52, NO);
+    self.sheetOff = LSTransportButton(@"power", LSLoc(@"Turn off spoofing"), 44, NO);
     UIButtonConfiguration *off = self.sheetOff.configuration;
     off.baseForegroundColor = LSErrorColor();
     off.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithPointSize:17 weight:UIImageSymbolWeightSemibold];
     self.sheetOff.configuration = off;
-    self.sheetSlower.accessibilityHint = @"Slows the route down one step.";
-    self.sheetFaster.accessibilityHint = @"Speeds the route up one step.";
-    self.sheetOff.accessibilityUserInputLabels = @[@"Turn off", @"Turn off spoofing"];
-    self.sheetOff.accessibilityHint = @"The app gets its real location again.";
+    self.sheetSlower.accessibilityHint = LSLoc(@"Slows the route down one step.");
+    self.sheetFaster.accessibilityHint = LSLoc(@"Speeds the route up one step.");
+    self.sheetOff.accessibilityUserInputLabels = @[LSLoc(@"Turn off"), LSLoc(@"Turn off spoofing")];
+    self.sheetOff.accessibilityHint = LSLoc(@"The app gets its real location again.");
     [self.sheetSlower addTarget:self action:@selector(slowerTapped) forControlEvents:UIControlEventTouchUpInside];
     [self.sheetPlay addTarget:self action:@selector(instrumentPlayPause) forControlEvents:UIControlEventTouchUpInside];
     [self.sheetFaster addTarget:self action:@selector(fasterTapped) forControlEvents:UIControlEventTouchUpInside];
@@ -214,7 +215,7 @@ static BOOL LSLeavesDragToPanel(UIScrollView *scroll, UIGestureRecognizer *gestu
 - (void)updatePlayRow {
     if (!self.sheetPlays) return;
     BOOL paused = LSSessionController.shared.snapshot.mode == LSSessionModePaused;
-    NSString *label = paused ? @"Resume route" : @"Pause route";
+    NSString *label = paused ? LSLoc(@"Resume route") : LSLoc(@"Pause route");
     if (![self.sheetPlay.accessibilityLabel isEqualToString:label] || !self.sheetPlay.tag) {
         UIButtonConfiguration *config = self.sheetPlay.configuration;
         config.image = [UIImage systemImageNamed:paused ? @"play.fill" : @"pause.fill"];
@@ -357,7 +358,7 @@ static BOOL LSLeavesDragToPanel(UIScrollView *scroll, UIGestureRecognizer *gestu
 - (void)sheetHeightChanged {
     self.sheetScroll.scrollEnabled = self.sheetHeight == LSSheetFull;
     self.savedTable.scrollEnabled = self.sideLayout || self.sheetHeight == LSSheetFull;
-    self.sheetGrabber.accessibilityValue = @[@"Low", @"Half", @"Full"][self.sheetHeight];
+    self.sheetGrabber.accessibilityValue = @[LSLoc(@"Low"), LSLoc(@"Half"), LSLoc(@"Full")][self.sheetHeight];
     // VoiceOver does not go on to a map that lies behind the whole panel.
     self.scroll.accessibilityElementsHidden = self.sheetShown && self.sheetHeight == LSSheetFull && self.tab != LSPickerTabLocation;
 }

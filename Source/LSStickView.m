@@ -1,4 +1,5 @@
 #import "LSStickView.h"
+#import "LSLocalized.h"
 #import "LSSteering.h"
 #import "LSStick.h"
 #import "LSUI.h"
@@ -84,8 +85,8 @@ static NSUserDefaults *LSStickDefaults(void) {
     [self addSubview:self.knob];
     [self applyColors];
     self.isAccessibilityElement = YES;
-    self.accessibilityLabel = @"Joystick";
-    self.accessibilityHint = @"Up is north. The actions make it go in a direction, and stop.";
+    self.accessibilityLabel = LSLoc(@"Joystick");
+    self.accessibilityHint = LSLoc(@"Up is north. The actions make it go in a direction, and stop.");
     return self;
 }
 - (void)applyColors {
@@ -216,16 +217,16 @@ static UIButton *LSStickButton(Class type, NSString *symbol, NSString *label) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     __weak typeof(self) weakSelf = self;
-    self.speedButton = LSStickButton(LSMenuButton.class, @"figure.walk", @"Joystick speed");
+    self.speedButton = LSStickButton(LSMenuButton.class, @"figure.walk", LSLoc(@"Joystick speed"));
     for (NSLayoutConstraint *size in self.speedButton.constraints) if (size.firstAttribute == NSLayoutAttributeWidth && size.constant == 44) size.active = NO;
     self.speedButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
     self.speedButton.showsMenuAsPrimaryAction = YES;
-    self.speedButton.accessibilityHint = @"How fast it goes with the stick all the way out.";
-    self.speedButton.menu = [UIMenu menuWithTitle:@"Speed with the stick all the way out" children:@[[UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
+    self.speedButton.accessibilityHint = LSLoc(@"How fast it goes with the stick all the way out.");
+    self.speedButton.menu = [UIMenu menuWithTitle:LSLoc(@"Speed with the stick all the way out") children:@[[UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
         completion([weakSelf speedItems] ?: @[]);
     }]]];
-    UIButton *close = LSStickButton(UIButton.class, @"xmark", @"Close the joystick");
-    close.accessibilityHint = @"The location stays where it is.";
+    UIButton *close = LSStickButton(UIButton.class, @"xmark", LSLoc(@"Close the joystick"));
+    close.accessibilityHint = LSLoc(@"The location stays where it is.");
     [close addTarget:self action:@selector(closeTapped) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *top = [[UIStackView alloc] initWithArrangedSubviews:@[self.speedButton, close]];
 
@@ -235,8 +236,8 @@ static UIButton *LSStickButton(Class type, NSString *symbol, NSString *label) {
     self.status.numberOfLines = 0;
     self.status.adjustsFontForContentSizeCategory = YES;
     [self.status setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisVertical];
-    self.keepButton = LSStickButton(UIButton.class, @"lock.open", @"Keep going");
-    self.keepButton.accessibilityHint = @"Goes on in the last direction without a finger on the stick.";
+    self.keepButton = LSStickButton(UIButton.class, @"lock.open", LSLoc(@"Keep going"));
+    self.keepButton.accessibilityHint = LSLoc(@"Goes on in the last direction without a finger on the stick.");
     [self.keepButton addTarget:self action:@selector(keepTapped) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *bottom = [[UIStackView alloc] initWithArrangedSubviews:@[self.status, self.keepButton]];
     bottom.alignment = UIStackViewAlignmentCenter;
@@ -330,7 +331,7 @@ static UIButton *LSStickButton(Class type, NSString *symbol, NSString *label) {
     button.translatesAutoresizingMaskIntoConstraints = NO;
     button.alpha = 0;
     button.hidden = YES;
-    button.accessibilityHint = @"Shows the joystick.";
+    button.accessibilityHint = LSLoc(@"Shows the joystick.");
     [button.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     [button addTarget:self action:@selector(smallTapped) forControlEvents:UIControlEventTouchUpInside];
     self.smallButton = button;
@@ -433,13 +434,13 @@ static NSString *LSStickSymbol(double kmh) {
     if (!self.pad.isTracking) [self.pad showEast:steering.east north:steering.north animated:steering.east == 0 && steering.north == 0];
     NSString *text, *spoken;
     if (steering.problem) text = spoken = steering.problem;
-    else if (!ready) text = spoken = @"Finding your real location…";
+    else if (!ready) text = spoken = LSLoc(@"Finding your real location…");
     else if (steering.isMoving) {
         text = [NSString stringWithFormat:@"%@\n%@", LSSpeedText(steering.currentKmh), steering.direction];
         spoken = [NSString stringWithFormat:@"%@, %@", steering.direction, LSSpokenSpeed(steering.currentKmh)];
     } else {
-        text = steering.controllerName ? [NSString stringWithFormat:@"Holding\n%@", steering.controllerName] : @"Holding\nUp is north";
-        spoken = @"Holding";
+        text = steering.controllerName ? [NSString stringWithFormat:LSLoc(@"Holding\n%@"), steering.controllerName] : LSLoc(@"Holding\nUp is north");
+        spoken = LSLoc(@"Holding");
     }
     if (![self.status.text isEqualToString:text]) {
         BOOL small = steering.problem == nil;
@@ -479,7 +480,7 @@ static NSString *LSStickSymbol(double kmh) {
     config.image = [UIImage systemImageNamed:symbol];
     config.imageColorTransformer = ^UIColor *(__unused UIColor *base) { return color; };
     self.smallButton.configuration = config;
-    self.smallButton.accessibilityLabel = [NSString stringWithFormat:@"Joystick, %@", LSSpokenSpeed(kmh)];
+    self.smallButton.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Joystick, %@"), LSSpokenSpeed(kmh)];
     if (!self.small) return;
     [self.view setNeedsLayout];
     if (stepped) LSBump(self.smallButton);
@@ -487,8 +488,8 @@ static NSString *LSStickSymbol(double kmh) {
 
 - (NSArray<UIAccessibilityCustomAction *> *)padActions {
     NSMutableArray<UIAccessibilityCustomAction *> *actions = [NSMutableArray array];
-    NSArray<NSArray *> *ways = @[@[@"Stop", @0, @0], @[@"Go north", @0, @1], @[@"Go northeast", @(M_SQRT1_2), @(M_SQRT1_2)], @[@"Go east", @1, @0], @[@"Go southeast", @(M_SQRT1_2), @(-M_SQRT1_2)],
-                                 @[@"Go south", @0, @-1], @[@"Go southwest", @(-M_SQRT1_2), @(-M_SQRT1_2)], @[@"Go west", @-1, @0], @[@"Go northwest", @(-M_SQRT1_2), @(M_SQRT1_2)]];
+    NSArray<NSArray *> *ways = @[@[LSLoc(@"Stop"), @0, @0], @[LSLoc(@"Go north"), @0, @1], @[LSLoc(@"Go northeast"), @(M_SQRT1_2), @(M_SQRT1_2)], @[LSLoc(@"Go east"), @1, @0], @[LSLoc(@"Go southeast"), @(M_SQRT1_2), @(-M_SQRT1_2)],
+                                 @[LSLoc(@"Go south"), @0, @-1], @[LSLoc(@"Go southwest"), @(-M_SQRT1_2), @(-M_SQRT1_2)], @[LSLoc(@"Go west"), @-1, @0], @[LSLoc(@"Go northwest"), @(-M_SQRT1_2), @(M_SQRT1_2)]];
     for (NSArray *way in ways) {
         [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:way[0] actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             if (!LSSteering.shared.isReady) return NO;
@@ -503,7 +504,7 @@ static NSString *LSStickSymbol(double kmh) {
 - (NSArray<UIMenuElement *> *)speedItems {
     __weak typeof(self) weakSelf = self;
     double current = LSSteering.shared.speedKmh;
-    NSArray<NSArray *> *presets = @[@[@"Walk", @(LSTransportModeWalking)], @[@"Jog", @(LSTransportModeJogging)], @[@"Run", @(LSTransportModeRunning)], @[@"Bike", @(LSTransportModeCycling)], @[@"Drive", @(LSTransportModeDriving)]];
+    NSArray<NSArray *> *presets = @[@[LSLoc(@"Walk"), @(LSTransportModeWalking)], @[LSLoc(@"Jog"), @(LSTransportModeJogging)], @[LSLoc(@"Run"), @(LSTransportModeRunning)], @[LSLoc(@"Bike"), @(LSTransportModeCycling)], @[LSLoc(@"Drive"), @(LSTransportModeDriving)]];
     NSMutableArray<UIMenuElement *> *items = [NSMutableArray array];
     for (NSArray *preset in presets) {
         double kmh = LSPresetSpeedKmh((LSTransportMode)[preset[1] integerValue]);
@@ -515,8 +516,8 @@ static NSString *LSStickSymbol(double kmh) {
         action.state = fabs(current - kmh) < 0.01 ? UIMenuElementStateOn : UIMenuElementStateOff;
         [items addObject:action];
     }
-    UIAction *slower = [UIAction actionWithTitle:@"Slower" image:[UIImage systemImageNamed:@"tortoise.fill"] identifier:nil handler:^(__unused UIAction *item) { [weakSelf step:-1]; }];
-    UIAction *faster = [UIAction actionWithTitle:@"Faster" image:[UIImage systemImageNamed:@"hare.fill"] identifier:nil handler:^(__unused UIAction *item) { [weakSelf step:1]; }];
+    UIAction *slower = [UIAction actionWithTitle:LSLoc(@"Slower") image:[UIImage systemImageNamed:@"tortoise.fill"] identifier:nil handler:^(__unused UIAction *item) { [weakSelf step:-1]; }];
+    UIAction *faster = [UIAction actionWithTitle:LSLoc(@"Faster") image:[UIImage systemImageNamed:@"hare.fill"] identifier:nil handler:^(__unused UIAction *item) { [weakSelf step:1]; }];
     slower.attributes = faster.attributes = UIMenuElementAttributesKeepsMenuPresented;
     UIMenu *steps = [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[slower, faster]];
     steps.preferredElementSize = UIMenuElementSizeMedium;
@@ -532,13 +533,13 @@ static NSString *LSStickSymbol(double kmh) {
     LSSteering *steering = LSSteering.shared;
     steering.keepsGoing = !steering.keepsGoing;
     LSHapticSelection();
-    LSAnnounce(steering.keepsGoing ? @"Keeps going" : @"Stops when you let go");
+    LSAnnounce(steering.keepsGoing ? LSLoc(@"Keeps going") : LSLoc(@"Stops when you let go"));
 }
 
 - (void)closeTapped {
     [LSSteering.shared close];
     LSHapticSelection();
-    LSAnnounce(@"Joystick closed. Holding location");
+    LSAnnounce(LSLoc(@"Joystick closed. Holding location"));
 }
 
 #pragma mark - Where it is

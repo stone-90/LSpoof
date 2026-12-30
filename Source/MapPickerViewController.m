@@ -1,4 +1,5 @@
 #import "MapPickerViewController+Private.h"
+#import "LSLocalized.h"
 #import "LSGlassSheet.h"
 #import "LocationSpoofer.h"
 #import "LSSteering.h"
@@ -39,7 +40,7 @@ static UIFont *LSMonoFont(UIFontTextStyle style, UIFontWeight weight, CGFloat ma
     return [[UIFontMetrics metricsForTextStyle:style] scaledFontForFont:[UIFont monospacedSystemFontOfSize:size weight:weight] maximumPointSize:maximum];
 }
 static NSString *LSMapTypeName(MKMapType type) {
-    return type == MKMapTypeHybrid ? @"Hybrid" : (type == MKMapTypeSatellite ? @"Satellite" : @"Standard");
+    return type == MKMapTypeHybrid ? LSLoc(@"Hybrid") : (type == MKMapTypeSatellite ? LSLoc(@"Satellite") : LSLoc(@"Standard"));
 }
 static NSString *LSMapTypeSymbol(MKMapType type) {
     return type == MKMapTypeHybrid ? @"square.2.layers.3d" : (type == MKMapTypeSatellite ? @"globe.americas.fill" : @"map");
@@ -503,7 +504,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.scheduleActiveState = -1;
     self.locationHintDone = [[[NSUserDefaults alloc] initWithSuiteName:kLSDefaultsSuite] boolForKey:kLSLocationHintKey];
     self.selectedCoordinate = kCLLocationCoordinate2DInvalid;
-    self.selectedName = @"Selected location";
+    self.selectedName = LSLoc(@"Selected location");
     self.lookedAt = kCLLocationCoordinate2DInvalid;
     self.tab = LSPickerTabLocation;
     self.previousMode = LSSessionController.shared.snapshot.mode;
@@ -600,7 +601,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     // Control Center used to make the next search or coordinate choice silently vanish.
     BOOL fetching = self.directions != nil;
     [self cancelDirections];
-    if (fetching) { self.routeFeedback.text = @"Route lookup paused. Tap Build route to try again."; [self updateRouteUI]; }
+    if (fetching) { self.routeFeedback.text = LSLoc(@"Route lookup paused. Tap Build route to try again."); [self updateRouteUI]; }
     self.realRevision++;
     [self.realManager stopUpdatingLocation];
 }
@@ -636,7 +637,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     // In a row of its own the icon's width would hold the whole footer narrow.
     self.scheduleButtonWidth.priority = large ? UILayoutPriorityDefaultLow : 999;
     UIButtonConfiguration *clock = self.scheduleButton.configuration;
-    clock.title = large ? @"Schedule" : nil;
+    clock.title = large ? LSLoc(@"Schedule") : nil;
     self.scheduleButton.configuration = clock;
 }
 - (void)refreshButtonFonts:(UIView *)view {
@@ -671,7 +672,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.heldMenu.menuProvider = ^UIMenu *{
         typeof(self) self = weakSelf;
         if (!self || LSSessionController.shared.snapshot.mode != LSSessionModeStatic || !PersistenceManager.shared.hasStoredCoordinate) return nil;
-        UIAction *copy = [UIAction actionWithTitle:@"Copy coordinates" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
+        UIAction *copy = [UIAction actionWithTitle:LSLoc(@"Copy coordinates") image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(__unused UIAction *action) {
             [weakSelf copyHeldCoordinates];
         }];
         return [UIMenu menuWithTitle:@"" children:@[copy]];
@@ -697,23 +698,23 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.statusStack.isAccessibilityElement = YES;
     [self.statusStack setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
     [self.statusStack setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
-    UIButton *settings = LSPlainIconButton(@"gearshape.fill", @"Settings", UIColor.secondaryLabelColor, UIColor.tertiarySystemFillColor);
+    UIButton *settings = LSPlainIconButton(@"gearshape.fill", LSLoc(@"Settings"), UIColor.secondaryLabelColor, UIColor.tertiarySystemFillColor);
     settings.accessibilityUserInputLabels = @[@"Settings"];
     LSAddPressFeedback(settings);
     [settings addTarget:self action:@selector(openSettings) forControlEvents:UIControlEventTouchUpInside];
-    UIButton *close = LSPlainIconButton(@"xmark", @"Close picker", UIColor.secondaryLabelColor, UIColor.tertiarySystemFillColor);
-    close.accessibilityUserInputLabels = @[@"Close", @"Close picker"];
-    close.accessibilityHint = @"Discards unapplied location or route edits. An applied session continues.";
+    UIButton *close = LSPlainIconButton(@"xmark", LSLoc(@"Close picker"), UIColor.secondaryLabelColor, UIColor.tertiarySystemFillColor);
+    close.accessibilityUserInputLabels = @[LSLoc(@"Close"), LSLoc(@"Close picker")];
+    close.accessibilityHint = LSLoc(@"Discards unapplied location or route edits. An applied session continues.");
     LSAddPressFeedback(close);
     [close addTarget:self action:@selector(dismissPicker) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *buttons = LSRow(@[settings, close], 8);
     UIStackView *header = LSRow(@[self.statusStack, buttons], 10);
     header.alignment = UIStackViewAlignmentTop;
     self.headerRow = header;
-    self.tabs = [[LSSegments alloc] initWithItems:@[@"Location", @"Route", @"Saved"]];
+    self.tabs = [[LSSegments alloc] initWithItems:@[LSLoc(@"Location"), LSLoc(@"Route"), LSLoc(@"Saved")]];
     self.tabs.translatesAutoresizingMaskIntoConstraints = NO;
     self.tabs.selectedSegmentIndex = 0;
-    self.tabs.accessibilityLabel = @"Workspace";
+    self.tabs.accessibilityLabel = LSLoc(@"Workspace");
     [self.tabs.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
     [self.tabs addTarget:self action:@selector(tabChanged) forControlEvents:UIControlEventValueChanged];
     UIStackView *stack = LSStack(@[header], 12);
@@ -883,15 +884,15 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.footerKey = nil;
 }
 - (void)buildFooter {
-    self.primaryButton = LSButton(@"Apply location", @"checkmark.circle.fill", YES);
+    self.primaryButton = LSButton(LSLoc(@"Apply location"), @"checkmark.circle.fill", YES);
     [self.primaryButton addTarget:self action:@selector(primaryAction) forControlEvents:UIControlEventTouchUpInside];
-    self.holdButton = LSButton(@"Hold here", @"stop.fill", NO);
-    self.holdButton.accessibilityHint = @"Stops route movement and holds its current point.";
+    self.holdButton = LSButton(LSLoc(@"Hold here"), @"stop.fill", NO);
+    self.holdButton.accessibilityHint = LSLoc(@"Stops route movement and holds its current point.");
     [self.holdButton addTarget:self action:@selector(routeControlTapped) forControlEvents:UIControlEventTouchUpInside];
-    self.offButton = LSButton(@"Turn off", @"power", NO);
-    self.offButton.accessibilityLabel = @"Turn off spoofing";
-    self.offButton.accessibilityUserInputLabels = @[@"Turn off", @"Turn off spoofing"];
-    self.offButton.accessibilityHint = @"The app gets its real location again.";
+    self.offButton = LSButton(LSLoc(@"Turn off"), @"power", NO);
+    self.offButton.accessibilityLabel = LSLoc(@"Turn off spoofing");
+    self.offButton.accessibilityUserInputLabels = @[LSLoc(@"Turn off"), LSLoc(@"Turn off spoofing")];
+    self.offButton.accessibilityHint = LSLoc(@"The app gets its real location again.");
     UIButtonConfiguration *off = self.offButton.configuration;
     off.baseForegroundColor = LSErrorColor();
     off.baseBackgroundColor = LSErrorColor();
@@ -899,13 +900,13 @@ static const NSTimeInterval kLSMapHeld = 10;
     [self.offButton addTarget:self action:@selector(turnOff) forControlEvents:UIControlEventTouchUpInside];
     // Footer buttons keep the system capsule shape (Liquid Glass buttons are capsules); the
     // footer's corner is the 26 pt capsule radius plus its 12 pt inset, so the shapes nest.
-    self.joystickButton = LSButton(@"Joystick", @"gamecontroller.fill", NO);
-    self.joystickButton.accessibilityHint = @"Closes LSpoof and shows a stick that moves the location by hand.";
+    self.joystickButton = LSButton(LSLoc(@"Joystick"), @"gamecontroller.fill", NO);
+    self.joystickButton.accessibilityHint = LSLoc(@"Closes LSpoof and shows a stick that moves the location by hand.");
     [self.joystickButton addTarget:self action:@selector(openJoystick) forControlEvents:UIControlEventTouchUpInside];
     self.playbackRow = [[UIStackView alloc] initWithArrangedSubviews:@[self.holdButton, self.joystickButton, self.offButton]];
     self.playbackRow.distribution = UIStackViewDistributionFillEqually;
     self.playbackRow.spacing = 10;
-    self.scheduleButton = LSPlainIconButton(@"clock", @"Schedule", LSAccentTextColor(), UIColor.tertiarySystemFillColor);
+    self.scheduleButton = LSPlainIconButton(@"clock", LSLoc(@"Schedule"), LSAccentTextColor(), UIColor.tertiarySystemFillColor);
     self.scheduleButton.accessibilityUserInputLabels = @[@"Schedule"];
     UIButtonConfiguration *clock = self.scheduleButton.configuration;
     clock.imagePadding = 8;
@@ -922,7 +923,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         if (constraint.firstAttribute == NSLayoutAttributeWidth) self.scheduleButtonWidth = constraint;
     }
     [self buildScheduleBadge];
-    self.scheduleButton.accessibilityHint = @"Start this location or route later, and turn it off at a set time.";
+    self.scheduleButton.accessibilityHint = LSLoc(@"Start this location or route later, and turn it off at a set time.");
     LSAddPressFeedback(self.scheduleButton);
     [self.scheduleButton addTarget:self action:@selector(openSchedule) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *primaryRow = LSRow(@[self.primaryButton, self.scheduleButton], 10);
@@ -949,7 +950,7 @@ static const NSTimeInterval kLSMapHeld = 10;
 }
 - (void)buildLocationDetails {
     UIButtonConfiguration *searchStyle = UIButtonConfiguration.grayButtonConfiguration;
-    searchStyle.title = @"Search places or addresses";
+    searchStyle.title = LSLoc(@"Search places or addresses");
     searchStyle.image = [UIImage systemImageNamed:@"magnifyingglass"];
     searchStyle.preferredSymbolConfigurationForImage = [UIImageSymbolConfiguration configurationWithTextStyle:UIFontTextStyleBody scale:UIImageSymbolScaleMedium];
     searchStyle.imagePadding = 10;
@@ -966,9 +967,9 @@ static const NSTimeInterval kLSMapHeld = 10;
     search.configuration = searchStyle;
     search.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
     search.translatesAutoresizingMaskIntoConstraints = NO;
-    search.accessibilityLabel = @"Search places";
-    search.accessibilityUserInputLabels = @[@"Search", @"Search places"];
-    search.accessibilityHint = @"Search for a place or address, paste a map link or coordinates, or pick a saved place.";
+    search.accessibilityLabel = LSLoc(@"Search places");
+    search.accessibilityUserInputLabels = @[LSLoc(@"Search"), LSLoc(@"Search places")];
+    search.accessibilityHint = LSLoc(@"Search for a place or address, paste a map link or coordinates, or pick a saved place.");
     [search.heightAnchor constraintGreaterThanOrEqualToConstant:48].active = YES;
     LSAddPressFeedback(search);
     [search addTarget:self action:@selector(searchLocation) forControlEvents:UIControlEventTouchUpInside];
@@ -985,15 +986,15 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.placeStatusLabel.font = LSFont(UIFontTextStyleFootnote, UIFontWeightSemibold, 22);
     self.placeStatusRow = LSRow(@[self.placeStatusIcon, self.placeStatusLabel], 5);
     self.placeStatusRow.hidden = YES;
-    self.placeLabel = LSLabel(@"Choose a location", UIFontTextStyleTitle2);
+    self.placeLabel = LSLabel(LSLoc(@"Choose a location"), UIFontTextStyleTitle2);
     self.placeLabel.font = LSFont(UIFontTextStyleTitle2, UIFontWeightBold, 36);
     self.placeLabel.numberOfLines = 3;
     self.placeLabel.accessibilityTraits = UIAccessibilityTraitHeader;
-    self.coordinateLabel = LSLabel(@"Search, tap the map, or enter coordinates.", UIFontTextStyleSubheadline);
+    self.coordinateLabel = LSLabel(LSLoc(@"Search, tap the map, or enter coordinates."), UIFontTextStyleSubheadline);
     self.coordinateLabel.textColor = UIColor.secondaryLabelColor;
     [self.coordinateLabel setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
-    self.coordinateCopyButton = LSPlainIconButton(@"doc.on.doc", @"Copy coordinates", UIColor.secondaryLabelColor, nil);
-    self.coordinateCopyButton.accessibilityUserInputLabels = @[@"Copy", @"Copy coordinates"];
+    self.coordinateCopyButton = LSPlainIconButton(@"doc.on.doc", LSLoc(@"Copy coordinates"), UIColor.secondaryLabelColor, nil);
+    self.coordinateCopyButton.accessibilityUserInputLabels = @[LSLoc(@"Copy"), LSLoc(@"Copy coordinates")];
     LSAddPressFeedback(self.coordinateCopyButton);
     [self.coordinateCopyButton addTarget:self action:@selector(copyCoordinates) forControlEvents:UIControlEventTouchUpInside];
     // Its symbol ends where the field below does; the rest of the 44 pt lies to its left.
@@ -1005,22 +1006,22 @@ static const NSTimeInterval kLSMapHeld = 10;
     UIStackView *info = LSStack(@[self.placeStatusRow, self.placeLabel, coordinateRow], 2);
     [info setCustomSpacing:4 afterView:self.placeStatusRow];
 
-    UIButton *coordinates = LSPlaceAction(@"Coordinates", @"number");
-    coordinates.accessibilityLabel = @"Edit coordinates";
-    coordinates.accessibilityUserInputLabels = @[@"Coordinates", @"Edit coordinates"];
+    UIButton *coordinates = LSPlaceAction(LSLoc(@"Coordinates"), @"number");
+    coordinates.accessibilityLabel = LSLoc(@"Edit coordinates");
+    coordinates.accessibilityUserInputLabels = @[LSLoc(@"Coordinates"), LSLoc(@"Edit coordinates")];
     [coordinates addTarget:self action:@selector(editCoordinates) forControlEvents:UIControlEventTouchUpInside];
-    self.savePlaceButton = LSPlaceAction(@"Save", @"bookmark");
-    self.savePlaceButton.accessibilityLabel = @"Save place";
-    self.savePlaceButton.accessibilityUserInputLabels = @[@"Save", @"Save place"];
+    self.savePlaceButton = LSPlaceAction(LSLoc(@"Save"), @"bookmark");
+    self.savePlaceButton.accessibilityLabel = LSLoc(@"Save place");
+    self.savePlaceButton.accessibilityUserInputLabels = @[LSLoc(@"Save"), LSLoc(@"Save place")];
     [self.savePlaceButton addTarget:self action:@selector(saveTapped) forControlEvents:UIControlEventTouchUpInside];
-    UIButton *link = LSPlaceAction(@"Link", @"link");
-    link.accessibilityLabel = @"Import a map link or route file";
-    link.accessibilityUserInputLabels = @[@"Link", @"Import"];
+    UIButton *link = LSPlaceAction(LSLoc(@"Link"), @"link");
+    link.accessibilityLabel = LSLoc(@"Import a map link or route file");
+    link.accessibilityUserInputLabels = @[LSLoc(@"Link"), LSLoc(@"Import")];
     link.showsMenuAsPrimaryAction = YES;
     link.menu = [self importMenu];
-    self.useRealButton = LSPlaceAction(@"My location", @"location.fill");
-    self.useRealButton.accessibilityLabel = @"Use my real location";
-    self.useRealButton.accessibilityUserInputLabels = @[@"My location", @"Use my real location"];
+    self.useRealButton = LSPlaceAction(LSLoc(@"My location"), @"location.fill");
+    self.useRealButton.accessibilityLabel = LSLoc(@"Use my real location");
+    self.useRealButton.accessibilityUserInputLabels = @[LSLoc(@"My location"), LSLoc(@"Use my real location")];
     self.useRealButton.hidden = YES;
     [self.useRealButton addTarget:self action:@selector(useRealLocation) forControlEvents:UIControlEventTouchUpInside];
     // Equal tiles that always fit the card: no scrolling strip, nothing cut at the edges. A
@@ -1068,22 +1069,22 @@ static const NSTimeInterval kLSMapHeld = 10;
 - (void)installPlaceActions {
     __weak typeof(self) weakSelf = self;
     self.placeLabel.accessibilityCustomActions = @[
-        [[UIAccessibilityCustomAction alloc] initWithName:@"Drop a pin at the map center" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Drop a pin at the map center") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             return [weakSelf dropPinAtMapCenter];
         }],
-        [[UIAccessibilityCustomAction alloc] initWithName:@"Copy coordinates" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Copy coordinates") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             typeof(self) self = weakSelf;
             if (!self.hasSelection) return NO;
             [self copyCoordinates];
             return YES;
         }],
-        [[UIAccessibilityCustomAction alloc] initWithName:@"Save place" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Save place") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             typeof(self) self = weakSelf;
             if (!self.hasSelection) return NO;
             [self saveSelectedPlace];
             return YES;
         }],
-        [[UIAccessibilityCustomAction alloc] initWithName:@"Edit coordinates" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Edit coordinates") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             [weakSelf editCoordinates];
             return YES;
         }]
@@ -1106,15 +1107,15 @@ static const NSTimeInterval kLSMapHeld = 10;
     [container addLayoutGuide:self.mapVisibleGuide];
     [self replaceMap:nil];
     // One floating glass cluster: style, center, real location (compass appears under it when rotated).
-    self.mapStyleButton = LSPlainIconButton(@"map", @"Map style", LSAccentTextColor(), nil);
+    self.mapStyleButton = LSPlainIconButton(@"map", LSLoc(@"Map style"), LSAccentTextColor(), nil);
     self.mapStyleButton.showsMenuAsPrimaryAction = YES;
-    self.mapStyleButton.accessibilityUserInputLabels = @[@"Map style"];
-    UIButton *center = LSPlainIconButton(@"scope", @"Center on applied location or selection", LSAccentTextColor(), nil);
-    center.accessibilityUserInputLabels = @[@"Center", @"Center map"];
+    self.mapStyleButton.accessibilityUserInputLabels = @[LSLoc(@"Map style")];
+    UIButton *center = LSPlainIconButton(@"scope", LSLoc(@"Center on applied location or selection"), LSAccentTextColor(), nil);
+    center.accessibilityUserInputLabels = @[LSLoc(@"Center"), LSLoc(@"Center map")];
     LSAddPressFeedback(center);
     [center addTarget:self action:@selector(centerMap) forControlEvents:UIControlEventTouchUpInside];
-    self.realCenterButton = LSPlainIconButton(@"location.fill", @"Center on real location", LSAccentTextColor(), nil);
-    self.realCenterButton.accessibilityUserInputLabels = @[@"Real location", @"Center on real location"];
+    self.realCenterButton = LSPlainIconButton(@"location.fill", LSLoc(@"Center on real location"), LSAccentTextColor(), nil);
+    self.realCenterButton.accessibilityUserInputLabels = @[LSLoc(@"Real location"), LSLoc(@"Center on real location")];
     self.realCenterButton.hidden = YES;
     LSAddPressFeedback(self.realCenterButton);
     [self.realCenterButton addTarget:self action:@selector(centerReal) forControlEvents:UIControlEventTouchUpInside];
@@ -1136,7 +1137,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     icon.isAccessibilityElement = NO;
     [icon setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [icon setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    self.mapHintLabel = LSLabel(kLSLocationHint, UIFontTextStyleFootnote);
+    self.mapHintLabel = LSLabel(LSLoc(kLSLocationHint), UIFontTextStyleFootnote);
     self.mapHintLabel.font = LSFont(UIFontTextStyleFootnote, UIFontWeightSemibold, 22);
     UIStackView *row = LSRow(@[icon, self.mapHintLabel], 8);
     UIView *pill = LSGlassPanel(row, 18, 10);
@@ -1154,16 +1155,16 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.mapStateIcon.isAccessibilityElement = NO;
     self.mapStateSpinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
     self.mapStateSpinner.hidesWhenStopped = YES;
-    self.mapStateTitle = LSLabel(@"Map unavailable", UIFontTextStyleHeadline);
+    self.mapStateTitle = LSLabel(LSLoc(@"Map unavailable"), UIFontTextStyleHeadline);
     self.mapStateTitle.font = LSFont(UIFontTextStyleHeadline, UIFontWeightSemibold, 28);
     self.mapStateTitle.textAlignment = NSTextAlignmentCenter;
     self.mapStateTitle.accessibilityTraits = UIAccessibilityTraitHeader;
     self.mapErrorLabel = LSLabel(@"", UIFontTextStyleSubheadline);
     self.mapErrorLabel.textColor = UIColor.secondaryLabelColor;
     self.mapErrorLabel.textAlignment = NSTextAlignmentCenter;
-    self.mapRetryButton = LSButton(@"Try again", @"arrow.clockwise", NO);
-    self.mapRetryButton.accessibilityLabel = @"Retry map";
-    self.mapRetryButton.accessibilityUserInputLabels = @[@"Try again", @"Retry map"];
+    self.mapRetryButton = LSButton(LSLoc(@"Try again"), @"arrow.clockwise", NO);
+    self.mapRetryButton.accessibilityLabel = LSLoc(@"Retry map");
+    self.mapRetryButton.accessibilityUserInputLabels = @[LSLoc(@"Try again"), LSLoc(@"Retry map")];
     [self.mapRetryButton addTarget:self action:@selector(retryMap) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *stack = LSStack(@[self.mapStateIcon, self.mapStateSpinner, self.mapStateTitle, self.mapErrorLabel, self.mapRetryButton], 6);
     stack.alignment = UIStackViewAlignmentCenter;
@@ -1240,9 +1241,9 @@ static const NSTimeInterval kLSMapHeld = 10;
     // Margins follow the floating surfaces, so the legal notice and scale stay uncovered.
     self.mapView.insetsLayoutMarginsFromSafeArea = NO;
     self.mapView.layoutMargins = [self mapObscuredInsets];
-    self.mapView.accessibilityLabel = @"Location preview map";
+    self.mapView.accessibilityLabel = LSLoc(@"Location preview map");
     __weak typeof(self) weakSelf = self;
-    self.mapView.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc] initWithName:@"Drop a pin at the map center" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+    self.mapView.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Drop a pin at the map center") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
         return [weakSelf dropPinAtMapCenter];
     }]];
     [self.mapContainer insertSubview:self.mapView atIndex:0];
@@ -1458,7 +1459,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     config.image = [UIImage systemImageNamed:LSMapTypeSymbol(ls_mapType)];
     self.mapStyleButton.configuration = config;
     self.mapStyleButton.accessibilityValue = LSMapTypeName(ls_mapType);
-    self.mapStyleButton.accessibilityHint = @"Choose a standard, hybrid or satellite map.";
+    self.mapStyleButton.accessibilityHint = LSLoc(@"Choose a standard, hybrid or satellite map.");
     __weak typeof(self) weakSelf = self;
     NSMutableArray<UIMenuElement *> *items = [NSMutableArray array];
     for (NSNumber *value in @[@(MKMapTypeStandard), @(MKMapTypeHybrid), @(MKMapTypeSatellite)]) {
@@ -1469,7 +1470,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         action.state = type == ls_mapType ? UIMenuElementStateOn : UIMenuElementStateOff;
         [items addObject:action];
     }
-    self.mapStyleButton.menu = [UIMenu menuWithTitle:@"Map style" children:items];
+    self.mapStyleButton.menu = [UIMenu menuWithTitle:LSLoc(@"Map style") children:items];
 }
 - (void)setMapStyle:(MKMapType)type {
     if (type == ls_mapType) return;
@@ -1477,7 +1478,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.mapView.mapType = type;
     [self updateMapStyleButton];
     LSHapticSelection();
-    LSAnnounce([NSString stringWithFormat:@"%@ map", LSMapTypeName(type)]);
+    LSAnnounce([NSString stringWithFormat:LSLoc(@"%@ map"), LSMapTypeName(type)]);
 }
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
     (void)gesture;
@@ -1513,7 +1514,7 @@ static const NSTimeInterval kLSMapHeld = 10;
 }
 - (void)dropPinAt:(CLLocationCoordinate2D)coordinate save:(BOOL)save {
     LSHapticPinDrop();
-    [self setSelection:coordinate name:@"Dropped pin"];
+    [self setSelection:coordinate name:LSLoc(@"Dropped pin")];
     [self popPin];
     [self keepPinInSight];
     [self finishLocationHint];
@@ -1521,8 +1522,8 @@ static const NSTimeInterval kLSMapHeld = 10;
     // A held pin is saved once it has a street name (or after a short wait without one).
     [self nameDroppedPinThen:save ? ^{ [weakSelf saveSelectedPlace]; } : nil];
     BOOL named = ![self.selectedName isEqualToString:@"Dropped pin"];
-    NSString *dropped = named ? [NSString stringWithFormat:@"Pin dropped at %@.", self.selectedName] : @"Pin dropped.";
-    LSAnnounce([dropped stringByAppendingString:save ? @" Saving it." : @" Apply location when you’re ready."]);
+    NSString *dropped = named ? [NSString stringWithFormat:LSLoc(@"Pin dropped at %@."), self.selectedName] : LSLoc(@"Pin dropped.");
+    LSAnnounce([dropped stringByAppendingString:save ? LSLoc(@" Saving it.") : LSLoc(@" Apply location when you’re ready.")]);
 }
 - (BOOL)dropPinAtMapCenter {
     CGRect visible = UIEdgeInsetsInsetRect(self.mapView.bounds, [self mapObscuredInsets]);
@@ -1583,7 +1584,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.selectedCoordinate = store.spoofCoordinate;
     self.hasSelection = YES;
     // The spot's own name, so the card and the header agree.
-    self.selectedName = LSKnownPlaceName(self.selectedCoordinate) ?: (store.isSpoofingEnabled ? @"Applied location" : @"Last selection");
+    self.selectedName = LSKnownPlaceName(self.selectedCoordinate) ?: (store.isSpoofingEnabled ? LSLoc(@"Applied location") : LSLoc(@"Last selection"));
 }
 // The spot that was applied is only where the route set off, no preview anyone chose; and a route
 // that stopped or arrived leaves a spot to show. As when the picker opens in either state.
@@ -1620,14 +1621,14 @@ static const NSTimeInterval kLSMapHeld = 10;
     // A stray tap must not turn the route that plays into a new draft.
     if (self.routeFolded) {
         __weak typeof(self) weakSelf = self;
-        LSShowActionToast(self.view, [self toastAnchorView], @"The map changes a route only while you edit it.", @"pencil", @"Edit route", ^{ [weakSelf openRouteEditor]; });
+        LSShowActionToast(self.view, [self toastAnchorView], LSLoc(@"The map changes a route only while you edit it."), @"pencil", LSLoc(@"Edit route"), ^{ [weakSelf openRouteEditor]; });
         return;
     }
     LSEndpoint endpoint = self.endpoint;
-    [self assignEndpoint:endpoint coordinate:coordinate name:@"Map point"];
+    [self assignEndpoint:endpoint coordinate:coordinate name:LSLoc(@"Map point")];
     if (endpoint == LSEndpointStop || !self.startPin == !self.endPin) return;
     [self aimAtMissingEndpoint];
-    self.mapHintLabel.text = self.startPin ? @"From is set. Tap the map again to set To." : @"To is set. Tap the map again to set From.";
+    self.mapHintLabel.text = self.startPin ? LSLoc(@"From is set. Tap the map again to set To.") : LSLoc(@"To is set. Tap the map again to set From.");
     LSAnnounce(self.mapHintLabel.text);
 }
 - (void)setSelection:(CLLocationCoordinate2D)coordinate name:(NSString *)name {
@@ -1635,7 +1636,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.selectionRevision++;
     self.selectedCoordinate = coordinate;
     self.hasSelection = YES;
-    self.selectedName = name.length ? name : @"Selected location";
+    self.selectedName = name.length ? name : LSLoc(@"Selected location");
     [self renderSelectedLocation];
     // A dropped pin is named by the drop itself.
     if (![name isEqualToString:@"Dropped pin"]) [self nameSelection];
@@ -1648,13 +1649,13 @@ static const NSTimeInterval kLSMapHeld = 10;
         [self.mapView addAnnotation:self.pin];
     }
     self.pin.coordinate = coordinate;
-    self.pin.title = @"Selected location";
+    self.pin.title = LSLoc(@"Selected location");
     [self syncMapWorkspace];
     self.pin.subtitle = self.selectedName;
     if (![self.placeLabel.text isEqualToString:self.selectedName]) self.placeLabel.text = self.selectedName;
     self.coordinateLabel.font = LSMonoFont(UIFontTextStyleSubheadline, UIFontWeightRegular, 26);
     self.coordinateLabel.text = LSCoordinateText(coordinate);
-    self.coordinateLabel.accessibilityLabel = [NSString stringWithFormat:@"Coordinates %@", self.coordinateLabel.text];
+    self.coordinateLabel.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Coordinates %@"), self.coordinateLabel.text];
     self.coordinateCopyButton.hidden = NO;
     self.coordinateCopyButton.enabled = YES;
     [self updateSaveAction:[BookmarksManager.shared bookmarkNearCoordinate:coordinate]];
@@ -1665,9 +1666,9 @@ static const NSTimeInterval kLSMapHeld = 10;
     [self sheetContentChanged];
 }
 - (void)renderEmptyPlace {
-    self.placeLabel.text = @"Choose a location";
+    self.placeLabel.text = LSLoc(@"Choose a location");
     self.coordinateLabel.font = LSFont(UIFontTextStyleSubheadline, UIFontWeightRegular, 26);
-    self.coordinateLabel.text = @"Search, tap the map, or enter coordinates.";
+    self.coordinateLabel.text = LSLoc(@"Search, tap the map, or enter coordinates.");
     self.coordinateLabel.accessibilityLabel = nil;
     self.coordinateCopyButton.enabled = NO;
     self.coordinateCopyButton.hidden = YES;
@@ -1688,7 +1689,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (applied == self.placeApplied && self.placeStatusLabel.text.length) return;
     self.placeApplied = applied;
     UIColor *color = applied ? LSSuccessColor() : UIColor.secondaryLabelColor;
-    self.placeStatusLabel.text = applied ? @"Applied now" : @"Preview · not applied yet";
+    self.placeStatusLabel.text = applied ? LSLoc(@"Applied now") : LSLoc(@"Preview · not applied yet");
     self.placeStatusLabel.textColor = color;
     self.placeStatusIcon.image = [UIImage systemImageNamed:applied ? @"checkmark.circle.fill" : @"eye"];
     self.placeStatusIcon.tintColor = color;
@@ -1724,7 +1725,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     // A renamed saved place shows its new name in the header.
     self.appliedName = nil;
     [self syncMapWorkspace];
-    self.pin.title = @"Selected location";
+    self.pin.title = LSLoc(@"Selected location");
     if (route) [self endpointChanged];
     [self updateMapHint];
     if (location && self.hasSelection) [self renderSelectedLocation];
@@ -1757,7 +1758,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     // While a path is drawn, the drawing bar takes its place.
     // Over a route that plays, a tap sets nothing.
     BOOL show = (self.tab == LSPickerTabRoute && !self.isDrawingPath && !self.routeFolded) || (location && !self.locationHintDone);
-    if (location && ![self.mapHintLabel.text isEqualToString:kLSLocationHint]) self.mapHintLabel.text = kLSLocationHint;
+    if (location && ![self.mapHintLabel.text isEqualToString:LSLoc(kLSLocationHint)]) self.mapHintLabel.text = LSLoc(kLSLocationHint);
     self.mapHintView.hidden = !show;
     if (show) { self.mapHintView.alpha = 1; self.mapHintView.transform = CGAffineTransformIdentity; }
     [self updateUndoButton];
@@ -1768,7 +1769,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         if (![self isRouteMarker:annotation]) continue;
         MKAnnotationView *view = [self.mapView viewForAnnotation:annotation];
         view.draggable = !self.routeFolded;
-        view.accessibilityHint = view.draggable ? kLSDragHint : nil;
+        view.accessibilityHint = view.draggable ? LSLoc(kLSDragHint) : nil;
     }
 }
 - (BOOL)isRouteMarker:(id<MKAnnotation>)annotation {
@@ -1881,7 +1882,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (snapshot.location) {
         BOOL added = !self.appliedPin;
         if (added) self.appliedPin = [[LSMovingAnnotation alloc] init];
-        self.appliedPin.title = mode == LSSessionModeMoving ? @"Moving location" : (mode == LSSessionModePaused ? @"Paused location" : @"Applied location");
+        self.appliedPin.title = mode == LSSessionModeMoving ? LSLoc(@"Moving location") : (mode == LSSessionModePaused ? LSLoc(@"Paused location") : LSLoc(@"Applied location"));
         self.appliedPin.coordinate = snapshot.location.coordinate;
         if (added) [self.mapView addAnnotation:self.appliedPin];
         LSPuckView *puck = (id)[self.mapView viewForAnnotation:self.appliedPin];
@@ -1924,8 +1925,8 @@ static const NSTimeInterval kLSMapHeld = 10;
     BOOL heldUp = NO;
     double progress = 0, wait = NAN;
     if (mode == LSSessionModeOff || !location) {
-        title = @"Nothing applied";
-        spoken = @"Your app sees its real location";
+        title = LSLoc(@"Nothing applied");
+        spoken = LSLoc(@"Your app sees its real location");
     } else if (mode == LSSessionModeStatic) {
         title = [self appliedPlaceName];
         // The held spot, not the wandering sample, so the line stays calm.
@@ -1933,20 +1934,20 @@ static const NSTimeInterval kLSMapHeld = 10;
         // rows show them, and a long press on the name copies them.
         PersistenceManager *store = PersistenceManager.shared;
         NSString *coordinates = LSCoordinateText(store.hasStoredCoordinate ? store.spoofCoordinate : location.coordinate);
-        spoken = [NSString stringWithFormat:@"Coordinates %@", coordinates];
+        spoken = [NSString stringWithFormat:LSLoc(@"Coordinates %@"), coordinates];
     } else {
         double total = engine.totalDistance;
         progress = total > 0 ? MIN(1, engine.distanceCovered / total) : 0;
-        title = LSSessionController.shared.retainedRoute.title ?: @"Route";
+        title = LSSessionController.shared.retainedRoute.title ?: LSLoc(@"Route");
         // The same words as on the floating button. The card on the Route tab has the numbers.
         state = LSPlaybackState(engine, &symbol, &heldUp, &wait);
         if (heldUp) color = LSWarningColor();
         NSTimeInterval rest = engine.remainingTimeEstimate;
-        left = isfinite(rest) ? [NSString stringWithFormat:@"%@ left", LSTimeLeftText(rest, NO)]
-                              : [NSString stringWithFormat:@"%@ to go", LSDistanceText(total - engine.distanceCovered, NO)];
-        spoken = [NSString stringWithFormat:@"%@ done", [self percentText:floor(progress * 100) / 100]];
-        if (isfinite(rest)) spoken = [spoken stringByAppendingFormat:@", %@ left", LSTimeLeftText(rest, YES)];
-        if (total > 0) spoken = [spoken stringByAppendingFormat:@", %@ to go", LSDistanceText(total - engine.distanceCovered, YES)];
+        left = isfinite(rest) ? [NSString stringWithFormat:LSLoc(@"%@ left"), LSTimeLeftText(rest, NO)]
+                              : [NSString stringWithFormat:LSLoc(@"%@ to go"), LSDistanceText(total - engine.distanceCovered, NO)];
+        spoken = [NSString stringWithFormat:LSLoc(@"%@ done"), [self percentText:floor(progress * 100) / 100]];
+        if (isfinite(rest)) spoken = [spoken stringByAppendingFormat:LSLoc(@", %@ left"), LSTimeLeftText(rest, YES)];
+        if (total > 0) spoken = [spoken stringByAppendingFormat:LSLoc(@", %@ to go"), LSDistanceText(total - engine.distanceCovered, YES)];
     }
     BOOL animated = self.view.window != nil;
     [self.statusChip setTitle:state symbol:symbol color:color active:mode == LSSessionModeMoving && !heldUp];
@@ -1979,7 +1980,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         shown = [title substringToIndex:town.location];
     }
     if (![self.brandLabel.text isEqualToString:shown]) self.brandLabel.text = shown;
-    NSString *label = [NSString stringWithFormat:@"Status: %@. %@", state, title];
+    NSString *label = [NSString stringWithFormat:LSLoc(@"Status: %@. %@"), state, title];
     if (![self.statusStack.accessibilityLabel isEqualToString:label]) self.statusStack.accessibilityLabel = label;
     if (![self.statusStack.accessibilityValue isEqualToString:spoken]) self.statusStack.accessibilityValue = spoken;
 }
@@ -1995,7 +1996,7 @@ static const NSTimeInterval kLSMapHeld = 10;
 }
 - (NSString *)appliedPlaceName {
     PersistenceManager *store = PersistenceManager.shared;
-    if (!store.hasStoredCoordinate) return @"Applied location";
+    if (!store.hasStoredCoordinate) return LSLoc(@"Applied location");
     CLLocationCoordinate2D base = store.spoofCoordinate;
     if (self.appliedName && fabs(base.latitude - self.appliedNameCoordinate.latitude) < 1e-7 && fabs(base.longitude - self.appliedNameCoordinate.longitude) < 1e-7) return self.appliedName;
     // Cached per spot: this runs on every refresh and the recents list is read from disk. Without a
@@ -2018,25 +2019,25 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (mode == LSSessionModeOff) return @[];
     __weak typeof(self) weakSelf = self;
     NSMutableArray<UIAccessibilityCustomAction *> *actions = [NSMutableArray array];
-    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Show on map" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Show on map") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
         return [weakSelf showAppliedOnMap];
     }]];
     if (mode == LSSessionModeStatic) {
-        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Copy coordinates" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Copy coordinates") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             return [weakSelf copyHeldCoordinates];
         }]];
     }
     if (mode == LSSessionModeMoving || mode == LSSessionModePaused) {
-        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:mode == LSSessionModePaused ? @"Resume route" : @"Pause route" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:mode == LSSessionModePaused ? LSLoc(@"Resume route") : LSLoc(@"Pause route") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             [weakSelf togglePause];
             return YES;
         }]];
-        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Stop route and hold here" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+        [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Stop route and hold here") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
             [weakSelf holdHere];
             return YES;
         }]];
     }
-    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:@"Turn off spoofing" actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
+    [actions addObject:[[UIAccessibilityCustomAction alloc] initWithName:LSLoc(@"Turn off spoofing") actionHandler:^BOOL(__unused UIAccessibilityCustomAction *action) {
         [weakSelf turnOff];
         return YES;
     }]];
@@ -2047,7 +2048,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (LSSessionController.shared.snapshot.mode != LSSessionModeStatic || !store.hasStoredCoordinate) return NO;
     UIPasteboard.generalPasteboard.string = LSCoordinateText(store.spoofCoordinate);
     LSHapticSuccess();
-    [self showMessage:@"Coordinates copied." symbol:@"doc.on.doc.fill"];
+    [self showMessage:LSLoc(@"Coordinates copied.") symbol:@"doc.on.doc.fill"];
     return YES;
 }
 - (BOOL)showAppliedOnMap {
@@ -2094,17 +2095,17 @@ static const NSTimeInterval kLSMapHeld = 10;
     self.footerKey = key;
     NSString *title, *symbol;
     if (controlsCurrentRoute) {
-        title = mode == LSSessionModePaused ? @"Resume route" : @"Pause route";
+        title = mode == LSSessionModePaused ? LSLoc(@"Resume route") : LSLoc(@"Pause route");
         symbol = mode == LSSessionModePaused ? @"play.fill" : @"pause.fill";
     } else if (self.tab == LSPickerTabRoute) {
-        title = replay ? @"Replay route" : (mode == LSSessionModeOff ? @"Start route" : @"Replace with this route");
+        title = replay ? LSLoc(@"Replay route") : (mode == LSSessionModeOff ? LSLoc(@"Start route") : LSLoc(@"Replace with this route"));
         symbol = replay ? @"arrow.counterclockwise" : (mode == LSSessionModeOff ? @"play.fill" : @"arrow.triangle.2.circlepath");
     } else if (applied) {
         // Nothing left to apply here, so the same button leads back.
-        title = [NSString stringWithFormat:@"Back to %@", LSHostAppName() ?: @"the app"];
+        title = [NSString stringWithFormat:LSLoc(@"Back to %@"), LSHostAppName() ?: LSLoc(@"the app")];
         symbol = @"arrow.uturn.backward";
     } else {
-        title = mode == LSSessionModeOff ? @"Apply location" : @"Replace location";
+        title = mode == LSSessionModeOff ? LSLoc(@"Apply location") : LSLoc(@"Replace location");
         symbol = mode == LSSessionModeOff ? @"checkmark.circle.fill" : @"arrow.triangle.2.circlepath";
     }
     UIButtonConfiguration *primary = self.primaryButton.configuration;
@@ -2112,20 +2113,20 @@ static const NSTimeInterval kLSMapHeld = 10;
     primary.image = [UIImage systemImageNamed:symbol];
     self.primaryButton.configuration = primary;
     self.primaryButton.accessibilityLabel = title;
-    self.primaryButton.accessibilityHint = applied ? @"This spot is applied. Closes LSpoof." : nil;
+    self.primaryButton.accessibilityHint = applied ? LSLoc(@"This spot is applied. Closes LSpoof.") : nil;
     // LSSetButtonEnabled fades the fallback glow too; Liquid Glass never gets one.
     LSSetButtonEnabled(self.primaryButton, self.tab == LSPickerTabRoute ? (controlsCurrentRoute || routeReady) : self.hasSelection);
     UIButtonConfiguration *hold = self.holdButton.configuration;
-    hold.title = controlsCurrentRoute ? @"Hold here" : @"Route controls";
+    hold.title = controlsCurrentRoute ? LSLoc(@"Hold here") : LSLoc(@"Route controls");
     hold.image = [UIImage systemImageNamed:controlsCurrentRoute ? @"stop.fill" : @"playpause.fill"];
     self.holdButton.configuration = hold;
     self.holdButton.accessibilityLabel = hold.title;
-    self.holdButton.accessibilityHint = controlsCurrentRoute ? @"Stops movement and holds the current point." : @"Pause, resume, or stop movement and hold here.";
+    self.holdButton.accessibilityHint = controlsCurrentRoute ? LSLoc(@"Stops movement and holds the current point.") : LSLoc(@"Pause, resume, or stop movement and hold here.");
     self.holdButton.showsMenuAsPrimaryAction = !controlsCurrentRoute;
     __weak typeof(self) weakSelf = self;
-    UIAction *pause = [UIAction actionWithTitle:mode == LSSessionModePaused ? @"Resume route" : @"Pause route" image:[UIImage systemImageNamed:mode == LSSessionModePaused ? @"play.fill" : @"pause.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf togglePause]; }];
-    UIAction *stop = [UIAction actionWithTitle:@"Stop route and hold here" image:[UIImage systemImageNamed:@"stop.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf holdHere]; }];
-    self.holdButton.menu = controlsCurrentRoute ? nil : [UIMenu menuWithTitle:@"Applied route" children:@[pause, stop]];
+    UIAction *pause = [UIAction actionWithTitle:mode == LSSessionModePaused ? LSLoc(@"Resume route") : LSLoc(@"Pause route") image:[UIImage systemImageNamed:mode == LSSessionModePaused ? @"play.fill" : @"pause.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf togglePause]; }];
+    UIAction *stop = [UIAction actionWithTitle:LSLoc(@"Stop route and hold here") image:[UIImage systemImageNamed:@"stop.fill"] identifier:nil handler:^(__unused UIAction *action) { [weakSelf holdHere]; }];
+    self.holdButton.menu = controlsCurrentRoute ? nil : [UIMenu menuWithTitle:LSLoc(@"Applied route") children:@[pause, stop]];
     self.savePlaceButton.enabled = self.hasSelection;
     // Rows spring in and out, so the footer glass grows and shrinks instead of jumping.
     BOOL animated = self.view.window != nil;
@@ -2193,9 +2194,9 @@ static const NSTimeInterval kLSMapHeld = 10;
         self.pendingApplyRipple = LSMapAnimationsEnabled();
         [self refreshSession];
         [self celebrateApply];
-        [self showMessage:named ? [NSString stringWithFormat:@"“%@” applied.", name] : @"Location applied." symbol:@"checkmark.circle.fill"];
+        [self showMessage:named ? [NSString stringWithFormat:LSLoc(@"“%@” applied."), name] : LSLoc(@"Location applied.") symbol:@"checkmark.circle.fill"];
     } else {
-        [self showMessage:@"This location could not be applied." symbol:@"exclamationmark.triangle.fill"];
+        [self showMessage:LSLoc(@"This location could not be applied.") symbol:@"exclamationmark.triangle.fill"];
         LSHapticWarning();
     }
 }
@@ -2240,7 +2241,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     [LSSessionController.shared stopAndHold];
     [self refreshSession];
     [self routeStoppedPartWay];
-    [self showMessage:@"Route stopped. Holding its current location." symbol:@"stop.circle.fill"];
+    [self showMessage:LSLoc(@"Route stopped. Holding its current location.") symbol:@"stop.circle.fill"];
 }
 - (void)turnOff {
     // A held spot and a route that is under way can come straight back from the message.
@@ -2255,10 +2256,10 @@ static const NSTimeInterval kLSMapHeld = 10;
     [LSSessionController.shared disable];
     LSHapticSuccess();
     [self refreshSession];
-    NSString *message = @"Spoofing is off. Your app sees its real location.";
+    NSString *message = LSLoc(@"Spoofing is off. Your app sees its real location.");
     if (!held && !route) { [self showMessage:message symbol:@"location.slash.fill"]; return; }
     __weak typeof(self) weakSelf = self;
-    LSShowActionToast(self.view, [self toastAnchorView], message, @"location.slash.fill", held ? @"Apply again" : @"Resume route", ^{
+    LSShowActionToast(self.view, [self toastAnchorView], message, @"location.slash.fill", held ? LSLoc(@"Apply again") : LSLoc(@"Resume route"), ^{
         typeof(self) self = weakSelf;
         if (!self || self.closed || LSSessionController.shared.snapshot.mode != LSSessionModeOff) return;
         if (!held) { [self resumeRouteOffer:route]; return; }
@@ -2272,7 +2273,7 @@ static const NSTimeInterval kLSMapHeld = 10;
 }
 - (void)confirmAction:(NSString *)title message:(NSString *)message button:(NSString *)button destructive:(BOOL)destructive action:(dispatch_block_t)action {
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:LSLoc(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     UIAlertAction *confirm = [UIAlertAction actionWithTitle:button style:destructive ? UIAlertActionStyleDestructive : UIAlertActionStyleDefault handler:^(__unused UIAlertAction *item) { action(); }];
     [alert addAction:confirm];
     if (!destructive) alert.preferredAction = confirm;
@@ -2345,7 +2346,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         self.scheduleButton.configuration = clock;
     }
     self.scheduleButton.accessibilityValue = scheduled ? summary : nil;
-    self.scheduleButton.accessibilityHint = scheduled ? @"Shows the schedule, with Change and Cancel." : @"Start this location or route later, and turn it off at a set time.";
+    self.scheduleButton.accessibilityHint = scheduled ? LSLoc(@"Shows the schedule, with Change and Cancel.") : LSLoc(@"Start this location or route later, and turn it off at a set time.");
     self.scheduleButton.showsMenuAsPrimaryAction = scheduled;
     self.scheduleButton.menu = scheduled ? [self scheduleMenuWithSummary:summary] : nil;
     [self updateFooter];
@@ -2360,16 +2361,16 @@ static const NSTimeInterval kLSMapHeld = 10;
 }
 - (UIMenu *)scheduleMenuWithSummary:(NSString *)summary {
     __weak typeof(self) weakSelf = self;
-    UIAction *change = [UIAction actionWithTitle:@"Change schedule" image:[UIImage systemImageNamed:@"clock.arrow.circlepath"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *change = [UIAction actionWithTitle:LSLoc(@"Change schedule") image:[UIImage systemImageNamed:@"clock.arrow.circlepath"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf openSchedule];
     }];
-    UIAction *cancel = [UIAction actionWithTitle:@"Cancel schedule" image:[UIImage systemImageNamed:@"xmark.circle"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *cancel = [UIAction actionWithTitle:LSLoc(@"Cancel schedule") image:[UIImage systemImageNamed:@"xmark.circle"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf cancelScheduleWithUndo];
     }];
     cancel.attributes = UIMenuElementAttributesDestructive;
     // The destructive choice sits in its own group, apart from Change.
     UIMenu *danger = [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[cancel]];
-    return [UIMenu menuWithTitle:summary ?: @"Schedule" children:@[change, danger]];
+    return [UIMenu menuWithTitle:summary ?: LSLoc(@"Schedule") children:@[change, danger]];
 }
 - (void)cancelScheduleWithUndo {
     if (self.closed) return;
@@ -2380,22 +2381,22 @@ static const NSTimeInterval kLSMapHeld = 10;
     LSHapticSuccess();
     [self updateScheduleBanner];
     if (!restore) {
-        NSString *message = activeRoute ? @"Schedule canceled. The route keeps playing."
-                          : active ? @"Schedule canceled. The location stays on." : @"Schedule canceled.";
+        NSString *message = activeRoute ? LSLoc(@"Schedule canceled. The route keeps playing.")
+                          : active ? LSLoc(@"Schedule canceled. The location stays on.") : LSLoc(@"Schedule canceled.");
         [self showMessage:message symbol:@"clock.badge.xmark"];
         return;
     }
     __weak typeof(self) weakSelf = self;
-    LSShowActionToast(self.view, [self toastAnchorView], @"Schedule canceled.", @"clock.badge.xmark", @"Undo", ^{
+    LSShowActionToast(self.view, [self toastAnchorView], LSLoc(@"Schedule canceled."), @"clock.badge.xmark", LSLoc(@"Undo"), ^{
         typeof(self) self = weakSelf;
         // Something scheduled since wins over the old one.
         if (!self || self.closed) return;
         if (LSScheduler.shared.schedule) {
-            [self showMessage:@"A newer schedule is already set." symbol:@"clock"];
+            [self showMessage:LSLoc(@"A newer schedule is already set.") symbol:@"clock"];
             return;
         }
         if (restore()) { LSHapticSuccess(); [self updateScheduleBanner]; }
-        else [self showMessage:@"The schedule could not be restored." symbol:@"exclamationmark.triangle.fill"];
+        else [self showMessage:LSLoc(@"The schedule could not be restored.") symbol:@"exclamationmark.triangle.fill"];
     });
 }
 // Rebuilds the current schedule through the scheduler's public calls, from its saved form
@@ -2443,7 +2444,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (self.tab == LSPickerTabRoute && self.fetchedRoute && !self.directions) {
         LSRoute *route = self.fetchedRoute;
         LSPlaybackOptions *options = [self draftOptions];
-        controller.subject = [NSString stringWithFormat:@"Play the route “%@”", route.title];
+        controller.subject = [NSString stringWithFormat:LSLoc(@"Play the route “%@”"), route.title];
         controller.subjectIsRoute = YES;
         __weak typeof(self) weakSelf = self;
         controller.schedule = ^BOOL(NSDate *start, NSDate *end, BOOL daily) {
@@ -2454,7 +2455,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         LSBookmark *saved = [BookmarksManager.shared bookmarkNearCoordinate:coordinate];
         NSString *name = saved.name ?: (LSIsPlaceholderName(self.selectedName) ? LSCoordinateText(coordinate) : self.selectedName);
         double radius = saved ? saved.radius : NAN;
-        controller.subject = [NSString stringWithFormat:@"Hold “%@”", name];
+        controller.subject = [NSString stringWithFormat:LSLoc(@"Hold “%@”"), name];
         controller.schedule = ^BOOL(NSDate *start, NSDate *end, BOOL daily) {
             return [LSScheduler.shared scheduleLocation:coordinate name:name radiusOverride:radius start:start end:end repeatsDaily:daily];
         };
@@ -2477,22 +2478,22 @@ static const NSTimeInterval kLSMapHeld = 10;
 - (void)updateSaveAction:(LSBookmark *)saved {
     UIButton *button = self.savePlaceButton;
     UIButtonConfiguration *config = button.configuration;
-    config.title = saved ? @"Saved" : @"Save";
+    config.title = saved ? LSLoc(@"Saved") : LSLoc(@"Save");
     config.image = [UIImage systemImageNamed:saved ? @"bookmark.fill" : @"bookmark"];
     button.configuration = config;
     button.largeContentTitle = config.title;
     button.showsMenuAsPrimaryAction = saved != nil;
     if (!saved) {
         button.menu = nil;
-        button.accessibilityLabel = @"Save place";
+        button.accessibilityLabel = LSLoc(@"Save place");
         button.accessibilityHint = nil;
         return;
     }
-    NSString *wander = !isfinite(saved.radius) ? @"default wander" : (saved.radius > 0 ? [NSString stringWithFormat:@"wanders %@ m", LSFormatDecimal(saved.radius, 0)] : @"stays put");
-    button.accessibilityLabel = [NSString stringWithFormat:@"Saved as %@, %@", saved.name, wander];
-    button.accessibilityHint = @"Shows the wander radius and save options.";
+    NSString *wander = !isfinite(saved.radius) ? LSLoc(@"default wander") : (saved.radius > 0 ? [NSString stringWithFormat:LSLoc(@"wanders %@ m"), LSFormatDecimal(saved.radius, 0)] : LSLoc(@"stays put"));
+    button.accessibilityLabel = [NSString stringWithFormat:LSLoc(@"Saved as %@, %@"), saved.name, wander];
+    button.accessibilityHint = LSLoc(@"Shows the wander radius and save options.");
     __weak typeof(self) weakSelf = self;
-    UIAction *copy = [UIAction actionWithTitle:@"Save another copy" image:[UIImage systemImageNamed:@"plus.square.on.square"] identifier:nil handler:^(__unused UIAction *action) {
+    UIAction *copy = [UIAction actionWithTitle:LSLoc(@"Save another copy") image:[UIImage systemImageNamed:@"plus.square.on.square"] identifier:nil handler:^(__unused UIAction *action) {
         [weakSelf saveSelectedPlace];
     }];
     button.menu = [UIMenu menuWithTitle:saved.name children:@[[self radiusMenuForBookmark:saved], copy]];
@@ -2506,7 +2507,7 @@ static const NSTimeInterval kLSMapHeld = 10;
 
 - (void)searchLocation {
     __weak typeof(self) weakSelf = self;
-    [self openPlaceChooser:@"Choose a location" coordinate:self.selectedCoordinate completion:^(CLLocationCoordinate2D coordinate, NSString *name) {
+    [self openPlaceChooser:LSLoc(@"Choose a location") coordinate:self.selectedCoordinate completion:^(CLLocationCoordinate2D coordinate, NSString *name) {
         typeof(self) self = weakSelf;
         [self setSelection:coordinate name:name];
         [self focusMapOnCoordinate:coordinate meters:2000 animated:YES];
@@ -2537,7 +2538,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     entry.didChooseNamed = ^(CLLocationCoordinate2D coordinate, NSString *name) {
         typeof(self) self = weakSelf;
         if (!self || self.closed || revision != self.selectionRevision) return;
-        [self setSelection:coordinate name:name.length ? name : @"Entered coordinates"];
+        [self setSelection:coordinate name:name.length ? name : LSLoc(@"Entered coordinates")];
         [self focusMapOnCoordinate:coordinate meters:2000 animated:YES];
         [self closeEditor];
     };
@@ -2598,20 +2599,20 @@ static const NSTimeInterval kLSMapHeld = 10;
 - (BOOL)accessibilityPerformEscape { [self dismissPicker]; return YES; }
 - (NSArray<UIKeyCommand *> *)keyCommands {
     UIKeyCommand *close = [UIKeyCommand keyCommandWithInput:UIKeyInputEscape modifierFlags:0 action:@selector(dismissPicker)];
-    close.discoverabilityTitle = @"Close location picker";
+    close.discoverabilityTitle = LSLoc(@"Close location picker");
     NSMutableArray<UIKeyCommand *> *commands = [NSMutableArray arrayWithObject:close];
-    NSArray<NSString *> *names = @[@"Location", @"Route", @"Saved"];
+    NSArray<NSString *> *names = @[LSLoc(@"Location"), LSLoc(@"Route"), LSLoc(@"Saved")];
     for (NSUInteger index = 0; index < names.count; index++) {
         UIKeyCommand *tab = [UIKeyCommand keyCommandWithInput:[NSString stringWithFormat:@"%lu", (unsigned long)index + 1] modifierFlags:UIKeyModifierCommand action:@selector(keyTab:)];
-        tab.discoverabilityTitle = [NSString stringWithFormat:@"Show %@", names[index]];
+        tab.discoverabilityTitle = [NSString stringWithFormat:LSLoc(@"Show %@"), names[index]];
         [commands addObject:tab];
     }
     UIKeyCommand *search = [UIKeyCommand keyCommandWithInput:@"f" modifierFlags:UIKeyModifierCommand action:@selector(keySearch)];
-    search.discoverabilityTitle = @"Search places";
+    search.discoverabilityTitle = LSLoc(@"Search places");
     [commands addObject:search];
     if (self.isDrawingPath || [self canUndoRouteEdit]) {
         UIKeyCommand *undo = [UIKeyCommand keyCommandWithInput:@"z" modifierFlags:UIKeyModifierCommand action:self.isDrawingPath ? @selector(undoDrawnPoint) : @selector(undoRouteEdit)];
-        undo.discoverabilityTitle = self.isDrawingPath ? @"Undo last point" : self.undoButton.accessibilityLabel ?: @"Undo";
+        undo.discoverabilityTitle = self.isDrawingPath ? LSLoc(@"Undo last point") : self.undoButton.accessibilityLabel ?: LSLoc(@"Undo");
         [commands addObject:undo];
     }
     return commands;
@@ -2620,7 +2621,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (!self.hasSelection) return;
     UIPasteboard.generalPasteboard.string = LSCoordinateText(self.selectedCoordinate);
     LSHapticSelection();
-    [self showMessage:@"Coordinates copied." symbol:@"doc.on.doc.fill"];
+    [self showMessage:LSLoc(@"Coordinates copied.") symbol:@"doc.on.doc.fill"];
     // The button itself confirms with a checkmark for a moment.
     [self setCopyButtonConfirmed:YES];
     NSUInteger revision = ++self.copyRevision;
@@ -2639,7 +2640,7 @@ static const NSTimeInterval kLSMapHeld = 10;
 }
 - (void)useRealLocation {
     if (!self.realPin) return;
-    [self setSelection:self.realPin.coordinate name:@"My real location"];
+    [self setSelection:self.realPin.coordinate name:LSLoc(@"My real location")];
     [self focusMapOnCoordinate:self.realPin.coordinate meters:2000 animated:YES];
     [self popPin];
 }
@@ -2656,7 +2657,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     }
     if (!CLLocationCoordinate2DIsValid(coordinate) && self.startPin) coordinate = self.startPin.coordinate;
     if (CLLocationCoordinate2DIsValid(coordinate)) [self focusMapOnCoordinate:coordinate meters:2000 animated:YES];
-    else [self showMessage:@"Choose a place or enter coordinates to center the map." symbol:@"scope"];
+    else [self showMessage:LSLoc(@"Choose a place or enter coordinates to center the map.") symbol:@"scope"];
 }
 - (void)centerReal {
     if (self.realPin) [self focusMapOnCoordinate:self.realPin.coordinate meters:2000 animated:YES];
@@ -2677,8 +2678,8 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (loading) [self.mapStateSpinner startAnimating];
     else [self.mapStateSpinner stopAnimating];
     self.mapRetryButton.hidden = !failed;
-    self.mapStateTitle.text = failed ? @"Map unavailable" : @"Loading map…";
-    self.mapErrorLabel.text = failed ? @"Check your connection and try again. Search, saved places and coordinates still work." : @"You can still search or enter coordinates.";
+    self.mapStateTitle.text = failed ? LSLoc(@"Map unavailable") : LSLoc(@"Loading map…");
+    self.mapErrorLabel.text = failed ? LSLoc(@"Check your connection and try again. Search, saved places and coordinates still work.") : LSLoc(@"You can still search or enter coordinates.");
 }
 - (void)traitCollectionDidChange:(UITraitCollection *)previous {
     [super traitCollectionDidChange:previous];
@@ -2700,7 +2701,7 @@ static const NSTimeInterval kLSMapHeld = 10;
     (void)error;
     if (map != self.mapView || self.closed) return;
     [self setMapState:LSMapStateFailed];
-    LSAnnounce(@"Map unavailable. Retry the map, search for a place, or enter coordinates.");
+    LSAnnounce(LSLoc(@"Map unavailable. Retry the map, search for a place, or enter coordinates."));
 }
 - (void)mapViewDidFinishLoadingMap:(MKMapView *)map {
     if (map == self.mapView && !self.mapFailed) [self setMapState:LSMapStateReady];
@@ -2738,7 +2739,7 @@ static const NSTimeInterval kLSMapHeld = 10;
         puck.zPriority = real ? MKAnnotationViewZPriorityMin : MKAnnotationViewZPriorityMax;
         if (real) [puck configureWithColor:UIColor.systemGrayColor symbol:@"person.fill" diameter:20 pulsing:NO];
         else [self stylePuck:puck mode:LSSessionController.shared.snapshot.mode];
-        puck.accessibilityLabel = [NSString stringWithFormat:@"%@. %@", annotation.title ?: @"Location", LSCoordinateText(annotation.coordinate)];
+        puck.accessibilityLabel = [NSString stringWithFormat:@"%@. %@", annotation.title ?: LSLoc(@"Location"), LSCoordinateText(annotation.coordinate)];
         return puck;
     }
     BOOL routeMarker = [self isRouteMarker:annotation];
@@ -2765,8 +2766,8 @@ static const NSTimeInterval kLSMapHeld = 10;
         view.glyphImage = nil;
         view.glyphText = index == NSNotFound ? nil : [NSString stringWithFormat:@"%lu", (unsigned long)index + 1];
     }
-    view.accessibilityLabel = [NSString stringWithFormat:@"%@. %@", annotation.title ?: @"Location", LSCoordinateText(annotation.coordinate)];
-    view.accessibilityHint = view.draggable ? kLSDragHint : nil;
+    view.accessibilityLabel = [NSString stringWithFormat:@"%@. %@", annotation.title ?: LSLoc(@"Location"), LSCoordinateText(annotation.coordinate)];
+    view.accessibilityHint = view.draggable ? LSLoc(kLSDragHint) : nil;
     // Last, so the route screen's own labels and colours win.
     if (routeMarker) [self styleRouteAnnotationView:view];
     return view;
@@ -2791,14 +2792,14 @@ static const NSTimeInterval kLSMapHeld = 10;
     }
     if (newState == MKAnnotationViewDragStateCanceling) self.routeDragPin = nil;
     if (newState != MKAnnotationViewDragStateEnding) return;
-    if (view.annotation == self.startPin) [self assignEndpoint:LSEndpointFrom coordinate:view.annotation.coordinate name:@"Map point"];
-    else if (view.annotation == self.endPin) [self assignEndpoint:LSEndpointTo coordinate:view.annotation.coordinate name:@"Map point"];
+    if (view.annotation == self.startPin) [self assignEndpoint:LSEndpointFrom coordinate:view.annotation.coordinate name:LSLoc(@"Map point")];
+    else if (view.annotation == self.endPin) [self assignEndpoint:LSEndpointTo coordinate:view.annotation.coordinate name:LSLoc(@"Map point")];
     else if (view.annotation == self.pin) {
-        [self setSelection:view.annotation.coordinate name:@"Dropped pin"];
+        [self setSelection:view.annotation.coordinate name:LSLoc(@"Dropped pin")];
         [self finishLocationHint];
         [self nameDroppedPinThen:nil];
     }
-    else if ([view.annotation isKindOfClass:LSStopAnnotation.class]) [self moveStop:(LSStopAnnotation *)view.annotation to:view.annotation.coordinate name:@"Map point"];
+    else if ([view.annotation isKindOfClass:LSStopAnnotation.class]) [self moveStop:(LSStopAnnotation *)view.annotation to:view.annotation.coordinate name:LSLoc(@"Map point")];
     self.routeDragPin = nil;
     LSHapticPinDrop();
     [view setDragState:MKAnnotationViewDragStateNone animated:LSMapAnimationsEnabled()];
@@ -2864,11 +2865,11 @@ static const NSTimeInterval kLSMapHeld = 10;
     CLAuthorizationStatus status = self.realManager.authorizationStatus;
     if (status != kCLAuthorizationStatusAuthorizedAlways && status != kCLAuthorizationStatusAuthorizedWhenInUse) {
         [self hideRealLocation];
-        [self showRealNotice:@"Real location is unavailable with the app’s current permission. You can still select a location."];
+        [self showRealNotice:LSLoc(@"Real location is unavailable with the app’s current permission. You can still select a location.")];
         return;
     }
     __weak typeof(self) weakSelf = self;
-    if (!self.realPin) [self showRealNotice:@"Updating real location…"]; // Known already, the note would only flicker.
+    if (!self.realPin) [self showRealNotice:LSLoc(@"Updating real location…")]; // Known already, the note would only flicker.
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
         BOOL available = CLLocationManager.locationServicesEnabled;
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -2876,7 +2877,7 @@ static const NSTimeInterval kLSMapHeld = 10;
             if (!self || self.closed || revision != self.realRevision || !self.view.window ||
                 (self.view.window.windowScene && self.view.window.windowScene.activationState != UISceneActivationStateForegroundActive)) return;
             if (available) [self.realManager startUpdatingLocation];
-            else [self showRealNotice:@"Location Services are off. You can still select a location manually."];
+            else [self showRealNotice:LSLoc(@"Location Services are off. You can still select a location manually.")];
         });
     });
 }
@@ -2886,15 +2887,15 @@ static const NSTimeInterval kLSMapHeld = 10;
     if (manager != self.realManager || !location || location.horizontalAccuracy < 0 || !CLLocationCoordinate2DIsValid(location.coordinate) || self.closed || !self.view.window || !PersistenceManager.shared.showRealLocation || UIApplication.sharedApplication.applicationState != UIApplicationStateActive ||
         (self.view.window.windowScene && self.view.window.windowScene.activationState != UISceneActivationStateForegroundActive)) return;
     BOOL added = !self.realPin;
-    if (added) { self.realPin = [[LSRealAnnotation alloc] init]; self.realPin.title = @"Real location"; }
+    if (added) { self.realPin = [[LSRealAnnotation alloc] init]; self.realPin.title = LSLoc(@"Real location"); }
     self.realPin.coordinate = location.coordinate;
     if (added) [self.mapView addAnnotation:self.realPin];
     [self setRealControlsVisible:YES];
-    [self showRealNotice:@"The gray dot is your real location. The app never receives it while spoofing."];
+    [self showRealNotice:LSLoc(@"The gray dot is your real location. The app never receives it while spoofing.")];
 }
 - (void)locationManager:(CLLocationManager *)manager didFailWithError:(NSError *)error {
     (void)error;
-    if (manager == self.realManager && !self.closed) [self showRealNotice:@"Real location could not be updated. Your selected location still works."];
+    if (manager == self.realManager && !self.closed) [self showRealNotice:LSLoc(@"Real location could not be updated. Your selected location still works.")];
 }
 
 #pragma mark - Saved table
