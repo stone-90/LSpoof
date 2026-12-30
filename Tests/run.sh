@@ -55,11 +55,13 @@ build_objc() {
         # GNUstep's headers look for objc/blocks_runtime.h, which the gcc runtime doesn't ship.
         mkdir -p "$OUT/shim/objc"
         echo '#include <Block.h>' > "$OUT/shim/objc/blocks_runtime.h"
-        local gccinc
+        local gccinc gcclib="" libobjc
         gccinc="$(gcc -print-file-name=include 2>/dev/null || true)"
+        libobjc="$(gcc -print-file-name=libobjc.so 2>/dev/null || true)"
+        case "$libobjc" in */*) gcclib="$(dirname "$libobjc")" ;; esac
         # shellcheck disable=SC2046
         clang $(gnustep-config --objc-flags) -fobjc-runtime=gcc -fblocks -I"$OUT/shim" ${gccinc:+-I"$gccinc"} \
-            -Wall -Wextra -Wno-unused-parameter -o "$out" "$@" $(gnustep-config --base-libs) -lBlocksRuntime -lm
+            -Wall -Wextra -Wno-unused-parameter -o "$out" "$@" ${gcclib:+-L"$gcclib"} $(gnustep-config --base-libs) -lBlocksRuntime -lm
     fi
 }
 
